@@ -83,7 +83,8 @@
   .work-figure dd { font-size: 4.6cqw; }
   /* the artwork spreads its wings behind the title, dimmed where the words are */
   .work-wings-art { object-position: 50% 50%; opacity: 0.8; }
-  .work-wings-shade { background: linear-gradient(to top, var(--ink) 28%, transparent 66%), linear-gradient(to right, var(--ink) 4%, color-mix(in oklab, var(--ink) 72%, transparent) 30%, transparent 58%); }
+  /* (one gradient, not two: this area is redrawn at every step of a pinch-zoom) */
+  .work-wings-shade { background: linear-gradient(68deg in srgb, var(--ink) 24%, color-mix(in srgb, var(--ink) 72%, transparent) 44%, transparent 68%); }
 }
 @container (min-width: 960px) {
   .work-meta, .work-summary { font-size: max(1rem, 1.3cqw); }
