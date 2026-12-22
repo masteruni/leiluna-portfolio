@@ -5,6 +5,7 @@ import { motion, useInView, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
 import { pieces } from "@/content/library";
 import { kindLabel, kindShort, monthPlan, taskState, tasksFor, today, type DayKind, type TaskState } from "@/content/month";
+import { Seam } from "./Seam";
 import { Eyebrow, MoonPhase } from "./Eyebrow";
 import { CallLink } from "./CallLink";
 import { site } from "@/content/site";
@@ -46,7 +47,9 @@ export function MonthPlan() {
   };
 
   return (
-    <section id="month" className="relative px-5 py-16 sm:px-10 md:py-24" aria-labelledby="month-title">
+    <section id="month" className="day relative px-5 py-16 sm:px-10 md:py-24" aria-labelledby="month-title">
+      <Seam edge="top" />
+      <Seam edge="bottom" />
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div>

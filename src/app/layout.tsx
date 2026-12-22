@@ -8,6 +8,11 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { founders, profileLinks, site } from "@/content/site";
 import { themeScript } from "@/lib/theme-script";
 import "./globals.css";
+import "./styles/loader.css";
+import "./styles/hero.css";
+import "./styles/work.css";
+import "./styles/story.css";
+import "./styles/close.css";
 
 const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"], display: "swap" });
 const instrument = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], weight: "400", style: "italic", display: "swap" });

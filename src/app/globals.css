@@ -4,7 +4,8 @@
 @custom-variant short (@media (max-height: 760px));
 
 /* Light mode: [data-theme="light"] on <html> (set before paint by the script in layout.tsx). */
-@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+/* (also inside .day, the pale "paper" sections of the dark theme) */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *, .day, .day *, .over-day, .over-day *));
 
 /* ───────────────────────────────────────────────────────────
    LEILUNA STUDIO — brand palette (sampled from the logo)
@@ -23,8 +24,12 @@
   color-scheme: dark;
 }
 
-/* Light mode: moonlight-white page, near-black text, the same pink */
-[data-theme="light"] {
+/* Light mode: moonlight-white page, near-black text, the same pink.
+   .day is one section of the dark theme printed on that same paper; .over-day switches only the colours, for the
+   header and the scroll moon while they float over one. */
+[data-theme="light"],
+.day,
+.over-day {
   --ink: #f6f2ef;
   --ink-2: #ece6e2;
   --ink-3: #ddd5d0;
@@ -73,6 +78,15 @@
   background-color: var(--ink);
   color: var(--paper);
 }
+
+.day {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+/* A deep plum night, one step warmer than black: a second dark, so long dark stretches have a change of air.
+   (Lighter than ink-2 only at its heart; flat gradients, no blur.) In light mode it is a warmer paper. */
+.plum { background: radial-gradient(120% 80% at 50% 0%, #1d0f1a 0%, #100910 45%, var(--ink) 100%); }
+[data-theme="light"] .plum { background: linear-gradient(#efe5e2, var(--ink)); }
 
 @theme inline {
   --color-ink: var(--ink);
@@ -264,6 +278,8 @@ html.lenis body { height: auto; }
 [data-theme="light"] .mark-night,
 [data-theme="light"] :is(.night, .over-night) .mark-day { display: none; }
 [data-theme="light"] :is(.night, .over-night) .mark-night { display: revert-layer; }
+:is(.day, .over-day) .mark-day { display: revert-layer; }
+:is(.day, .over-day) .mark-night { display: none; }
 
 /* A case-study cover morphing between the homepage card and its page (see SelectedWork + work/[slug]):
    unhurried enough to follow, with a soft blur mid-flight to hide the scaling. */

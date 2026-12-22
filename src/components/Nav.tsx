@@ -11,7 +11,7 @@ import { setBriefOpen } from "@/lib/brief";
 import { useFocusTrap } from "@/lib/focus";
 import { useTheme } from "@/lib/theme";
 import { useActiveSection } from "@/lib/useActiveSection";
-import { useOverNight } from "@/lib/useOverNight";
+import { useOver } from "@/lib/useOver";
 import { track } from "@/lib/track";
 import { MoonPhase } from "./Eyebrow";
 import { Magnetic } from "./Magnetic";
@@ -58,7 +58,7 @@ export function Nav() {
 
   // In light mode the header floats over both light sections and the dark "night" ones (hero, contact,
   // footer): it takes on the night colours while it's over one, so it always stays readable.
-  const overNight = useOverNight(() => 40);
+  const over = useOver(() => 40);
 
   // The phone's status bar and browser chrome take their colour from <meta name="theme-color">. The site's own
   // light/dark switch and its dark sections don't follow the device setting, so match the colour to whatever is
@@ -66,9 +66,9 @@ export function Nav() {
   const theme = useTheme();
   useEffect(() => {
     if (!theme) return;
-    const dark = theme === "dark" || (overNight && !open);
+    const dark = !open && over ? over === "over-night" : theme === "dark";
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#050506" : "#f6f2ef"));
-  }, [theme, overNight, open]);
+  }, [theme, over, open]);
 
   // Once the page has scrolled, the header gets a frosted background so nothing shows through it.
   useEffect(() => {
@@ -108,7 +108,7 @@ export function Nav() {
         onFocusCapture={() => setHidden(false)}
         className={`fixed inset-x-0 top-0 z-[80] flex items-center justify-between border-b px-5 py-5 text-paper transition-[transform,background-color,border-color] duration-400 ease-[var(--ease-out)] sm:px-10 ${
           hidden && !open ? "-translate-y-full" : ""
-        } ${overNight && !open ? "over-night" : ""} ${scrolled && !open ? "border-line bg-ink/75 backdrop-blur-xl pointer-coarse:bg-ink/95 pointer-coarse:backdrop-blur-none" : "border-transparent"}`}
+        } ${open ? "" : over} ${scrolled && !open ? "border-line bg-ink/75 backdrop-blur-xl pointer-coarse:bg-ink/95 pointer-coarse:backdrop-blur-none" : "border-transparent"}`}
       >
         <Link href="/" aria-label={`${site.name} home`} className="flex items-center gap-3 pointer-coarse:min-h-11 pointer-coarse:min-w-11" onClick={() => setOpen(false)}>
           <Mark width={36} height={38} priority className="h-9 w-auto" />
