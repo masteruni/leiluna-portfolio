@@ -71,8 +71,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="grain min-h-dvh overflow-x-clip">
         {/* Without JavaScript the intro curtain would never lift, so hide it and show the page. */}
+        {/* without JavaScript: no intro, and nothing waits hidden for its entrance */}
         <noscript>
-          <style>{`[data-loader]{display:none!important}`}</style>
+          <style>{`[data-loader]{display:none!important}[data-reveal]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
         <a href="#main" className="skip-link">
           Skip to content

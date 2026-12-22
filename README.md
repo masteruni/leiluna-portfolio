@@ -22,21 +22,25 @@ Anything marked `[PLACEHOLDER]` is sample content.
 
 ## The experience, section by section
 
-1. **Intro loader:** the two crescents of the logo spin in and lock together while the slogan "waxes" from hairline to full weight as the page loads; then the dark lifts like an eclipse ending (first visit per session).
-2. **Hero:** a real-time WebGL planet with the Leiluna pink atmosphere (`src/components/Planet.tsx`). The light follows the mouse and the eclipse shifts on scroll.
-3. **Manifesto:** the studio statement lights up word by word as you scroll.
-4. **Services ("five orbits"):** a pinned orbital system; each service lights up its own orbit.
-5. **Work:** vertical scroll drives a horizontal film-strip of brand case studies (a swipe carousel on phones).
-6. **The Library:** individual reels and graphics, filterable by format and industry. Videos autoplay silently when visible, and clicking opens a full-screen viewer with sound.
-7. **Numbers:** odometer-style rolling digits.
-8. **Process:** five phases of the moon, waxing as you scroll.
-9. **Founders:** Mj & Sven, framed by the logo's crescents; beside the heading the mark's two crescents come together as you scroll.
-10. **Testimonials:** cinematic serif quotes; appears automatically once `testimonials` in `site.ts` has an entry.
-11. **Contact:** the page ends in a curve (the mirror of the horizon under the hero, `src/components/Dusk.tsx`) and a planet rises over the horizon behind the call to action.
+1. **Intro:** an eclipse. The dark disc slides over the moon while the page loads, holds for a moment as a ring of light, and the ring opens onto the page (first visit per session; any key or tap skips it).
+2. **Hero:** a wall of our own reel covers riding slow arcs over a pink horizon, behind the headline (`src/components/HeroWall.tsx`). It holds still on touch screens.
+3. **Trusted by:** the brands we've worked with, over two rows drifting in opposite directions. They pause off screen.
+4. **Selected work:** each case study as a full-width scene in the client's own colours (`src/components/caseLook.ts` picks the staging from the project's content).
+5. **Founders:** Mj and Sven side by side, each in front of the moon, with tabs.
+6. **A month with us:** a sample content calendar on paper. Pick a day to see its production sheet.
+7. **Services ("five orbits"):** a pinned orbital system; each service brings its own small world to the front. On phones, a list that opens.
+8. **Recent work:** the newest client pieces, as a row to swipe.
+9. **The Library:** individual reels, videos and graphics on labelled shelves, filterable by format and industry. Videos autoplay silently when visible, and clicking opens a full-screen viewer with sound.
+10. **How we work:** the five phases as five real phases of the moon.
+11. **Testimonials:** large serif quotes; appears automatically once `testimonials` in `site.ts` has an entry.
+12. **Questions:** on paper, the headline staying beside the list on wide screens.
+13. **Contact:** the paper ends in a curve (`src/components/Dusk.tsx`) and a pink moon rises behind the call to action (`src/components/MoonRise.tsx`).
+
+The still moons and the five service worlds are drawn by a script, `src/assets/moons/draw.py` (Python with NumPy and Pillow; it takes a few minutes). Run it again only to change how they look.
 
 Motion respects the "reduce motion" accessibility setting, and effects that follow the pointer appear only on devices with a mouse.
 
-Also built in: a scroll-progress line and active-section underline in the header, smooth in-page anchor scrolling, focus-trapped dialogs (menu, library viewer, showreel), a project brief that keeps its draft for the session, Share buttons and previous/next links on case studies, an on-brand error page, a web-app manifest, and long-lived CDN caching for videos and images.
+Also built in: a scroll-progress line and a small moon marking the current section in the header, smooth in-page anchor scrolling, focus-trapped dialogs (menu, library viewer, showreel), a project brief that keeps its draft for the session, Share buttons and previous/next links on case studies, an on-brand error page, a web-app manifest, and long-lived CDN caching for videos and images.
 
 ## Components from shadcn and Aceternity UI
 

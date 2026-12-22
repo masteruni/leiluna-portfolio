@@ -24,10 +24,10 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
         vt.finished.finally(() => delete root.dataset.vt);
       }}
       aria-label={theme ? `Switch to ${next} mode` : "Switch theme"}
-      className={`grid size-10 place-items-center pointer-coarse:size-11 rounded-full border border-line bg-ink/80 text-paper transition-colors duration-300 hover:border-brand hover:text-accent ${className}`}
+      className={`grid size-11 place-items-center rounded-full border border-paper/15 bg-ink/85 text-paper press duration-300 hover:border-brand hover:text-accent ${className}`}
     >
-      <Sun aria-hidden className="hidden size-4 light:block" />
-      <Moon aria-hidden className="size-4 light:hidden" />
+      <Sun aria-hidden className="hidden size-[1.125rem] light:block" />
+      <Moon aria-hidden className="size-[1.125rem] light:hidden" />
     </button>
   );
 }

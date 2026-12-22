@@ -1,1 +1,246 @@
 /* The intro, page transitions and the header. Plain CSS (loaded after globals.css); the colours are the variables in globals.css. */
+
+/* ── The intro: an eclipse (Loader.tsx drives the phases) ──
+   Everything is measured from the moon's width (--d). Only transform and opacity move; the glows are drawn once. */
+.loader {
+  --d: min(56vh, 30vw);
+  --gap: calc(var(--d) * 0.13);
+  --type: min(5.4vw, 6.5rem);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  contain: strict;
+}
+.loader-sky,
+.loader-slogan { position: absolute; inset: 0; }
+
+/* The dark sky, a square big enough to cover any screen, with a crisp round opening the size of the moon. */
+.loader-sheet {
+  position: absolute;
+  left: calc(50% - 75vmax);
+  top: calc(50% - 75vmax);
+  width: 150vmax;
+  height: 150vmax;
+  background: radial-gradient(circle at 50% 50%, transparent calc(var(--d) / 2 - 1px), var(--brand-2) calc(var(--d) / 2 - 0.4px), var(--brand-2) calc(var(--d) / 2), var(--ink) calc(var(--d) / 2 + 0.6px));
+}
+.loader-moon,
+.loader-path,
+.loader-corona,
+.loader-mark { position: absolute; left: 50%; top: 50%; }
+.loader-moon,
+.loader-path { width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); }
+
+/* The moon: moonlight, with a blush towards the side the light will break from */
+.loader-moon { border-radius: 50%; background: linear-gradient(106deg, var(--paper) 22%, #f7e8e7 50%, #f4d6dc 76%, #f2bccb); }
+
+/* The dark disc crosses along a line tilted like the mark's own crescents. A hair smaller than the moon, which is what
+   leaves the thin bright rim at totality. Its first approach is CSS, so it is moving before the page's scripts run. */
+.loader-path { transform: rotate(16deg); }
+.loader-shadow {
+  position: absolute;
+  inset: 1.5px;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: translateX(98%);
+  animation: loader-approach 6s cubic-bezier(0.1, 0.7, 0.3, 1) both;
+}
+@keyframes loader-approach { from { transform: translateX(98%); } to { transform: translateX(48%); } }
+/* the disc's own faint edge, seen against the sky as it comes in */
+.loader-shadow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgb(246 242 239 / 0.22);
+  transition: opacity 0.4s;
+}
+.loader:not([data-phase="approach"]) .loader-shadow::after { opacity: 0; }
+
+/* The corona: engraved rays on a short, sharp-edged glow */
+.loader-corona {
+  width: calc(var(--d) * 1.5);
+  height: calc(var(--d) * 1.5);
+  margin: calc(var(--d) * -0.75) 0 0 calc(var(--d) * -0.75);
+  overflow: visible;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, transparent 66.4%, rgb(246 166 189 / 0.34) 66.8%, rgb(234 106 142 / 0.13) 74%, rgb(234 106 142 / 0.04) 86%, transparent 100%);
+  fill: none;
+  opacity: 0;
+  transform: scale(0.95) rotate(-5deg);
+}
+.loader-corona path:nth-of-type(1) { stroke-width: 1; }
+.loader-corona path:nth-of-type(2) { stroke-width: 0.7; }
+.loader-corona path:nth-of-type(3) { stroke-width: 0.45; }
+.loader[data-phase="total"] .loader-corona { animation: loader-corona 0.9s 0.12s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes loader-corona { to { opacity: 1; transform: none; } }
+
+/* The diamond ring: one bright point on the rim, where the dark disc will let go first */
+.loader-bead {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: calc(var(--d) * 0.5);
+  height: calc(var(--d) * 0.5);
+  margin: calc(var(--d) * -0.25) 0 0 calc(var(--d) * -0.25 - 1px);
+  background: radial-gradient(closest-side, #fff 3.6%, rgb(255 236 241 / 0.85) 5%, rgb(246 166 189 / 0.5) 9%, rgb(246 166 189 / 0.24) 18%, rgb(234 106 142 / 0.1) 38%, rgb(234 106 142 / 0.03) 66%, transparent);
+  opacity: 0;
+  transform: scale(0.1);
+}
+.loader[data-phase="total"] .loader-bead { animation: loader-flare 0.45s 0.36s cubic-bezier(0.3, 0, 0.2, 1) forwards; }
+@keyframes loader-flare { to { opacity: 1; transform: none; } }
+
+/* The mark: the moon's last sliver closes in from the rim and the pink half comes round to lock with it */
+.loader-mark {
+  width: calc(var(--d) * 0.46);
+  height: calc(var(--d) * 0.46);
+  margin: calc(var(--d) * -0.23) 0 0 calc(var(--d) * -0.23);
+}
+.loader-mark svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.loader:not([data-phase="approach"]) .loader-pale { animation: loader-pale 0.62s cubic-bezier(0.22, 0.9, 0.25, 1) forwards; }
+.loader:not([data-phase="approach"]) .loader-pink { animation: loader-pink 0.62s 0.04s cubic-bezier(0.22, 0.9, 0.25, 1) forwards; }
+@keyframes loader-pale { from { opacity: 0; transform: scale(2.5) rotate(-24deg); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes loader-pink { from { opacity: 0; transform: scale(2.2) rotate(110deg); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+
+/* The slogan, either side of the moon: "Your story." on its left, "Our creative orbit." on its right */
+.loader-slogan {
+  display: grid;
+  grid-template-columns: 1fr var(--d) 1fr;
+  column-gap: var(--gap);
+  align-items: center;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: var(--type);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+.loader-slogan > :first-child { text-align: right; }
+.loader-slogan > :last-child { grid-column: 3; }
+.loader-slogan .serif { font-size: 1.16em; letter-spacing: -0.02em; line-height: 0.8; }
+.loader-line { display: block; overflow: hidden; white-space: nowrap; margin: -0.1em -0.1em; padding: 0.1em 0.1em 0.14em; }
+.loader-line > span { display: block; animation: loader-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes loader-rise { from { transform: translateY(125%); } }
+
+/* Upright screens: the slogan above and below a larger moon */
+@media (max-aspect-ratio: 1/1) {
+  .loader { --d: min(70vw, 44vh); --gap: calc(var(--d) * 0.17); --type: min(11.2vw, 5.4rem); }
+  .loader-slogan { grid-template-columns: none; grid-template-rows: 1fr var(--d) 1fr; row-gap: var(--gap); column-gap: 0; text-align: center; }
+  .loader-slogan > :first-child { align-self: end; text-align: center; }
+  .loader-slogan > :last-child { grid-column: 1; grid-row: 3; align-self: start; }
+  .loader-line, .loader-line > span { display: inline-block; vertical-align: bottom; }
+}
+
+/* The light opens the page (0.95s, OPEN_MS in Loader.tsx): the dark disc moves on, the crescent of light behind it
+   clears to show the page, and the moon's outline grows past the edges of the screen. */
+.loader[data-phase="open"] .loader-sky { animation: loader-open 0.95s cubic-bezier(0.66, 0, 0.2, 1) forwards; }
+@keyframes loader-open { to { transform: scale(var(--open, 6)); } }
+.loader[data-phase="open"] .loader-moon { animation: loader-out 0.3s 0.2s cubic-bezier(0.3, 0.5, 0.4, 1) forwards; }
+/* (cooling to pink as it clears, so it reads as light rather than as grey mist over the page) */
+.loader-moon::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--brand); opacity: 0; }
+.loader[data-phase="open"] .loader-moon::after { animation: loader-in 0.2s 0.14s linear forwards; }
+@keyframes loader-in { to { opacity: 1; } }
+.loader[data-phase="open"] .loader-corona { opacity: 1; transform: none; animation: loader-out 0.35s ease-out forwards; }
+.loader[data-phase="open"] .loader-bead { opacity: 1; transform: none; animation: loader-out 0.4s 0.05s ease-out forwards; }
+.loader[data-phase="open"] .loader-slogan > :first-child { animation: loader-part-a 0.36s cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
+.loader[data-phase="open"] .loader-slogan > :last-child { animation: loader-part-b 0.36s cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
+@keyframes loader-out { to { opacity: 0; } }
+@keyframes loader-part-a { to { opacity: 0; transform: translateX(-0.6em); } }
+@keyframes loader-part-b { to { opacity: 0; transform: translateX(0.6em); } }
+/* …while the mark takes its place in the header (or fades, on a page without one) */
+.loader[data-phase="open"] .loader-mark { animation: loader-out 0.3s forwards; }
+.loader[data-phase="open"][data-dock] .loader-mark { animation: loader-dock 0.95s cubic-bezier(0.6, 0, 0.15, 1) forwards; }
+@keyframes loader-dock { to { transform: translate(var(--dock-x), var(--dock-y)) scale(var(--dock-scale)); } }
+[data-docking] .nav-mark { opacity: 0; }
+/* The grain and the starfield wait their turn behind the intro, so nothing hidden competes with it for frames. */
+:is([data-intro="pending"], [data-docking]) .grain::after,
+:is([data-intro="pending"], [data-docking]) .stars::before { animation-play-state: paused; }
+
+/* ── The header (Nav.tsx) ── */
+/* The section bar's moon: a bright point on the bar's lower edge, with the edge lit either side of it */
+.nav-moon {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 3.5rem;
+  height: 5px;
+  margin-left: -1.75rem;
+  background:
+    radial-gradient(circle at 50% 50%, var(--brand) 2.3px, transparent 2.9px),
+    linear-gradient(90deg, transparent, var(--brand) 40%, var(--brand) 60%, transparent) center / 100% 1px no-repeat;
+}
+
+/* ── The full-screen menu (Nav.tsx) ── */
+.menu {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 5.75rem 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+}
+.menu-sky { display: none; }
+.menu-list > li { overflow: hidden; border-bottom: 1px solid var(--line); }
+.menu-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.12em 0 0.16em;
+  font-family: var(--font-display), system-ui, sans-serif;
+  /* five names, the contact lines and the header always fit, whatever the screen's height */
+  transition: transform 0.3s var(--ease-out);
+  font-size: clamp(2.25rem, min(15vw, calc((100svh - 24rem) / 6.4)), 6rem);
+}
+.menu-name { font-weight: 700; line-height: 1; letter-spacing: -0.025em; transition: color 0.3s var(--ease-out); }
+.menu-link[aria-current] .menu-name { color: var(--accent); }
+/* (each name sits in a mask for its entrance, which would cut a focus ring, so focus underlines the name instead) */
+.menu-link:focus-visible { outline: 0; }
+.menu-link:focus-visible .menu-name { color: var(--accent); text-decoration: underline 0.05em; text-underline-offset: 0.08em; text-decoration-skip-ink: none; }
+.menu-about { display: none; }
+/* (moonlight, and pink for the section you're in) */
+.menu-phase { width: 0.62em; height: 0.62em; color: var(--muted); --accent: var(--paper); }
+.menu-link[aria-current] .menu-phase { --accent: var(--brand); }
+.menu-foot { display: flex; flex-direction: column; gap: 1.25rem; }
+.menu-contact { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-size: 0.9375rem; color: var(--muted); }
+.menu-people { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; }
+@media (pointer: coarse) { .menu-contact a { display: inline-flex; align-items: center; min-height: 2.75rem; } }
+
+@media (min-width: 640px) {
+  .menu { padding-inline: 2.5rem; padding-bottom: 2rem; }
+  .menu-foot > button { align-self: flex-start; }
+}
+
+/* Wide screens: the names large on the left, the moon on the right, one line of ways to reach us below */
+@media (min-width: 1024px) {
+  .menu { padding-top: 6rem; }
+  .menu-list { position: relative; margin-block: auto; }
+  .menu-list > li { border: 0; width: fit-content; padding-right: 1.5rem; }
+  .menu-link { justify-content: flex-start; align-items: last baseline; gap: 1.5rem; padding: 0 0.1em 0.06em 0; font-size: min(9.4vw, calc((100svh - 17.1rem) / 5.35)); }
+  .menu-phase { display: none; }
+  .menu-about {
+    display: block;
+    max-width: 15rem;
+    text-wrap: balance;
+    font-family: var(--font-sans), system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.35;
+    color: rgb(246 242 239 / 0.6);
+    transition: color 0.3s;
+  }
+  .menu-sky { display: block; position: absolute; right: 7vw; top: 50%; width: var(--moon); height: var(--moon); margin-top: calc(var(--moon) * -0.54); transform: rotate(16deg); --moon: min(58svh, 31vw); }
+  .menu-sky .menu-moon { position: absolute; inset: 0; }
+  /* no halo here: its unseen box would let the menu scroll past its last line */
+  .menu-sky .menu-moon::before { content: none; }
+  .menu-shadow { position: absolute; border-radius: 50%; inset: -1px; background: var(--ink); border: 1px solid; transition: transform 0.7s cubic-bezier(0.3, 0.8, 0.2, 1), border-color 0.7s ease; }
+  .menu-foot > button { align-self: auto; }
+  .menu-foot { flex-direction: row; align-items: center; gap: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); position: relative; }
+  .menu-people { margin-left: auto; gap: 2rem; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .menu-list:hover .menu-link:not(:hover) .menu-name { color: color-mix(in srgb, var(--paper) 42%, var(--ink)); }
+  .menu-link:hover { transform: translateX(0.12em); }
+  .menu-link:hover .menu-name { color: var(--accent); }
+  .menu-link:hover .menu-about { color: var(--paper); }
+}
+@media (prefers-reduced-motion: reduce) { .menu-shadow, .menu-link { transition: none; } }

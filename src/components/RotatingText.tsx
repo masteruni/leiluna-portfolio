@@ -1,98 +1,76 @@
 "use client";
 
-import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useInView, useReducedMotion } from "motion/react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
-const rise = { type: "spring", stiffness: 380, damping: 32 } as const;
+const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
-// Cycles through words in place: each word's letters rise in one after another while the old one lifts
-// away, and the space eases to the new word's width so the text after it slides along.
-// The page loads with the first word as plain text, so search engines and screen readers read the headline
-// as written; once it starts cycling, they keep getting that first word.
-// `boxed` sets the word on a tilted pink label, like a sticker, that tips as each new word arrives.
-export function RotatingText({
-  words,
-  play = true,
-  interval = 2600,
-  boxed = false,
-}: {
-  words: string[];
-  play?: boolean;
-  interval?: number;
-  boxed?: boolean;
-}) {
-  const [i, setI] = useState(0);
-  const [cycled, setCycled] = useState(false);
-  const [widths, setWidths] = useState<number[]>([]);
-  const ref = useRef<HTMLSpanElement>(null);
+// Cycles through words in place at the start of a centred line: the old word lifts away, the rest of the line
+// (`children`) glides to meet the new word, and the new word's letters rise in one after another. The line takes its new
+// width in one step and everything then moves with transforms alone, so nothing is laid out again frame by frame.
+// The words sit on the line like any other text (nothing here hides overflow, which would move the baseline).
+// The page loads with the first word as plain text, so search engines and screen readers read the headline as written;
+// once it starts cycling, they keep getting that first word.
+export function RotatingText({ words, play = true, interval = 2600, children }: { words: string[]; play?: boolean; interval?: number; children?: ReactNode }) {
+  // how many times the word has changed; 0 = still the headline as it loaded
+  const [turn, setTurn] = useState(0);
+  const box = useRef<HTMLSpanElement>(null);
+  const word = useRef<HTMLSpanElement>(null);
+  const old = useRef<HTMLSpanElement>(null);
+  const tail = useRef<HTMLSpanElement>(null);
   const reduce = useReducedMotion();
-  const onScreen = useInView(ref);
-
-  // Every word's width in the headline's font, measured on a canvas (no hidden copies of the words in the page).
-  useEffect(() => {
-    const ctx = document.createElement("canvas").getContext("2d");
-    const measure = () => {
-      if (!ctx || !ref.current) return;
-      const cs = getComputedStyle(ref.current);
-      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      const spacing = parseFloat(cs.letterSpacing) || 0;
-      const slack = parseFloat(cs.fontSize) * 0.04; // canvas runs a hair narrower than the page; never clip a letter
-      setWidths(words.map((w) => ctx.measureText(w).width + spacing * w.length + slack));
-    };
-    measure();
-    document.fonts.ready.then(measure);
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [words]);
+  const onScreen = useInView(box);
 
   useEffect(() => {
     if (!play || reduce || !onScreen || words.length < 2) return;
     const t = window.setInterval(() => {
-      setCycled(true);
-      setI((n) => (n + 1) % words.length);
+      // hold the word while the page is pinch-zoomed (set in Hero.tsx)
+      if (document.documentElement.dataset.zoomed === undefined) setTurn((n) => n + 1);
     }, interval);
     return () => window.clearInterval(t);
   }, [play, reduce, onScreen, words.length, interval]);
 
+  useLayoutEffect(() => {
+    if (!turn || !word.current || !old.current || !tail.current) return;
+    // The line is centred, so a longer or shorter word moves both its ends by half the difference.
+    const shift = (word.current.offsetWidth - old.current.offsetWidth) / 2;
+    const moves = [
+      old.current.animate([{ transform: `translate(${shift}px, 0)` }, { transform: `translate(${shift}px, -150%)` }], {
+        duration: 280,
+        easing: "cubic-bezier(0.5, 0, 0.75, 0)",
+        fill: "both",
+      }),
+      tail.current.animate([{ transform: `translateX(${-shift}px)` }, { transform: "none" }], { duration: 650, delay: 220, easing: EASE, fill: "backwards" }),
+      ...[...word.current.children].map((letter, k) =>
+        letter.animate([{ transform: "translateY(125%)" }, { transform: "none" }], { duration: 750, delay: 300 + k * 25, easing: EASE, fill: "backwards" }),
+      ),
+    ];
+    return () => moves.forEach((m) => m.cancel());
+  }, [turn]);
+
+  const now = words[turn % words.length];
   return (
-    <motion.span
-      ref={ref}
-      className={`inline-block align-bottom ${boxed ? "mr-[0.06em] rounded-[0.16em] bg-brand px-[0.14em] text-ink" : ""}`}
-      initial={false}
-      // each new word tips the label the other way, with a little spring
-      animate={boxed ? { rotate: reduce ? -2 : i % 2 ? 1.5 : -2.5 } : undefined}
-      transition={{ type: "spring", stiffness: 260, damping: 12 }}
-    >
-      {cycled && <span className="sr-only">{words[0]}</span>}
-      <motion.span
-        aria-hidden={cycled || undefined}
-        className="relative inline-flex overflow-hidden whitespace-pre pb-[0.08em] align-bottom"
-        animate={cycled && widths[i] ? { width: widths[i] } : undefined}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      >
-        <AnimatePresence mode="popLayout" initial={false}>
-          {cycled ? (
-            <motion.span key={i} className="inline-flex">
-              {[...words[i]].map((ch, k) => (
-                <motion.span
-                  key={k}
-                  className="inline-block"
-                  initial={{ y: "110%" }}
-                  animate={{ y: "0%" }}
-                  exit={{ y: "-120%" }}
-                  transition={{ ...rise, delay: k * 0.025 }}
-                >
-                  {ch === " " ? " " : ch}
-                </motion.span>
-              ))}
-            </motion.span>
-          ) : (
-            <motion.span key="first" className="inline-block" exit={{ y: "-120%" }} transition={rise}>
-              {words[0]}
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </motion.span>
-    </motion.span>
+    <>
+      {turn > 0 && <span className="sr-only">{words[0]}</span>}
+      <span ref={box} aria-hidden={turn > 0 || undefined} className="hero-word relative inline-block whitespace-pre">
+        {turn > 0 && (
+          <span key={`old-${turn}`} ref={old} className="absolute left-0 top-0">
+            {words[(turn - 1) % words.length]}
+          </span>
+        )}
+        <span key={turn} ref={word} className="inline-block">
+          {turn > 0
+            ? [...now].map((ch, k) => (
+                <span key={k} className="inline-block">
+                  {ch}
+                </span>
+              ))
+            : now}
+        </span>
+      </span>
+      <span ref={tail} className="inline-block whitespace-pre">
+        {children}
+      </span>
+    </>
   );
 }

@@ -88,9 +88,8 @@ export function ProjectCover({
         />
       )}
 
-      <span className="absolute bottom-4 left-5 text-xs text-paper/60">
-        {formatLabel[format]}
-      </span>
+      {/* only on the generated art: over a client's own screen it would sit on top of their words */}
+      {!project.cover && <span className="absolute bottom-4 left-5 text-xs text-paper/60">{formatLabel[format]}</span>}
     </div>
   );
 }

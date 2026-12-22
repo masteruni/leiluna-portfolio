@@ -28,7 +28,7 @@ const faqSchema = {
 export default function Home() {
   return (
     <>
-      <Nav />
+      <Nav start="over-night" />
       <main id="main">
         <Hero />
         <HorizonLoop />

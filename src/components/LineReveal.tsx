@@ -42,6 +42,7 @@ export function LineReveal({
           // With reduced motion the line is simply there: the start position is switched off in CSS rather than
           // left out of the markup, so the server's HTML and the browser's always match.
           <motion.span
+            data-reveal
             className="block origin-top-left motion-reduce:transform-none!"
             initial={{ y: "110%", rotate: 4 }}
             animate={shown ? { y: "0%", rotate: 0 } : undefined}

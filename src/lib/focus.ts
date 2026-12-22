@@ -6,8 +6,9 @@ const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])';
 
 // Keeps keyboard focus inside an open dialog (menu, lightbox, showreel): Tab wraps around instead of
-// escaping into the page behind it. Pass `active` so the trap only runs while the dialog is open.
-export function useFocusTrap<T extends HTMLElement>(ref: RefObject<T | null>, active: boolean) {
+// escaping into the page behind it. Pass `active` so the trap only runs while the dialog is open, and `before` for a
+// button outside the dialog that belongs to it (the header's Close button, which comes just before the menu).
+export function useFocusTrap<T extends HTMLElement>(ref: RefObject<T | null>, active: boolean, before?: RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!active) return;
     const root = ref.current;
@@ -18,12 +19,12 @@ export function useFocusTrap<T extends HTMLElement>(ref: RefObject<T | null>, ac
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Tab") return;
-      const list = items();
+      const list = before?.current ? [before.current, ...items()] : items();
       if (!list.length) return;
       const first = list[0];
       const last = list[list.length - 1];
       const current = document.activeElement;
-      if (!root.contains(current)) {
+      if (!list.includes(current as HTMLElement) && !root.contains(current)) {
         e.preventDefault();
         (e.shiftKey ? last : first).focus();
       } else if (e.shiftKey && current === first) {
@@ -37,5 +38,5 @@ export function useFocusTrap<T extends HTMLElement>(ref: RefObject<T | null>, ac
 
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [ref, active]);
+  }, [ref, active, before]);
 }

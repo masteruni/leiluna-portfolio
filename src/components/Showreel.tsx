@@ -24,6 +24,8 @@ export function ShowreelPlayer() {
 
   useEffect(() => {
     if (!open) return;
+    // the card it was opened from takes the keyboard back when it closes
+    const opener = document.activeElement as HTMLElement | null;
     lenis?.stop();
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeShowreel();
@@ -31,6 +33,7 @@ export function ShowreelPlayer() {
     return () => {
       window.removeEventListener("keydown", onKey);
       lenis?.start();
+      opener?.focus({ preventScroll: true });
     };
   }, [open, lenis]);
 
@@ -42,7 +45,7 @@ export function ShowreelPlayer() {
           role="dialog"
           aria-modal="true"
           aria-label={clip.title}
-          className="fixed inset-0 z-[95] grid place-items-center bg-ink/95 p-4 backdrop-blur-xl sm:p-10"
+          className="fixed inset-0 z-[95] grid place-items-center bg-ink p-4 sm:p-10 pointer-fine:bg-ink/95 pointer-fine:backdrop-blur-xl"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.3 } }}
@@ -63,6 +66,12 @@ export function ShowreelPlayer() {
               <video {...protect} key={clip.src} src={clip.src} poster={clip.poster} autoPlay controls playsInline className="size-full object-contain" />
             )}
           </motion.div>
+          {/* what's playing, in the free space beside a tall clip (the dialog already carries it as its name) */}
+          {clip.vertical && (
+            <p aria-hidden className="absolute bottom-10 left-10 hidden max-w-[16rem] text-balance text-2xl font-medium leading-tight tracking-[-0.02em] lg:block">
+              {clip.title}
+            </p>
+          )}
           <button
             ref={closeRef}
             type="button"

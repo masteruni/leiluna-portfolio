@@ -1,1 +1,233 @@
 /* Selected work, Recent work, the Library and the case-study pages. Plain CSS (loaded after globals.css); the colours are the variables in globals.css. */
+
+/* ── Case-study scenes (SelectedWork.tsx) ─────────────────────
+   Sizes are in cqw (a share of the scene's own width), so a scene keeps its composition at any size.
+   --c1 is the client's bright colour, --c2 their dark one (`palette` in src/content/projects.ts). */
+.work-scene {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  color: var(--paper);
+}
+.work-scene-link { position: relative; display: grid; padding: 1.5rem 1.25rem 0; }
+.work-scene .title-inner { margin-top: 0.9rem; font-size: min(11cqw, 3rem); } /* (.title-inner, in shares of the scene) */
+.work-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.9375rem; }
+.work-summary { font-size: 1.0625rem; line-height: 1.55; }
+.work-figures { display: flex; gap: 2.25rem; }
+.work-figure { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.work-figure dt { margin-top: 0.4rem; font-size: 0.875rem; line-height: 1.3; }
+.work-figure dd { font-family: var(--font-display); font-weight: 600; font-size: 2.9rem; line-height: 1; letter-spacing: -0.04em; }
+.work-cta {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 3.25rem;
+  padding: 0 0.7rem 0 1.4rem;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 500;
+  transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out);
+}
+.work-cta-arrow { background: var(--ink); color: var(--paper); }
+
+/* the client's own screen, running off the bottom of the scene */
+.work-screen { position: relative; perspective: 1100px; }
+.work-screen-face { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r-card); background: var(--c2); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14); }
+
+/* 1. staged on the client's brand artwork */
+.work-wings.night { --ink: color-mix(in oklab, var(--c2) 26%, #020308); background: var(--ink); }
+.work-wings-art { object-fit: cover; object-position: 50% 46%; opacity: 0.62; }
+.work-wings-shade { position: absolute; inset: 0; background: linear-gradient(to top, var(--ink) 30%, transparent 75%); }
+.work-wings .work-summary { margin-top: 1rem; }
+.work-wings .work-count { margin-top: 3rem; }
+.work-lead { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.work-lead dd { margin-left: -0.05em; font-family: var(--font-display); font-weight: 700; font-size: 36cqw; line-height: 0.8; letter-spacing: -0.045em; }
+.work-lead dt { margin-top: 1rem; font-size: 1.125rem; }
+.work-wings .work-figures { margin-top: 1.75rem; }
+.work-wings .work-cta { margin-top: 2rem; }
+.work-wings .work-screen { margin-top: 2.5rem; aspect-ratio: 941 / 1300; }
+.work-wings .work-screen-face { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+
+/* 2. drawn to scale on the client's bright colour */
+.work-scale { --ink: var(--c1); --paper: #04070d; background: var(--c1); }
+.work-scale .work-disc { margin-top: 2.25rem; width: 75cqw; }
+.work-scale .work-side { margin-top: 2rem; }
+.work-scale .work-figures { margin-top: 1.75rem; }
+.work-scale .work-cta { margin-top: 2rem; }
+.work-scale .work-screen { margin-top: 2.5rem; aspect-ratio: 941 / 1250; }
+.work-scale .work-screen-face { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  .work-scene:hover .work-cta { background: var(--brand); color: var(--on-brand); }
+}
+
+/* in between (a tablet held upright): the client's screen stays phone-sized */
+@container (min-width: 560px) {
+  .work-scene .work-screen { width: 24rem; }
+  .work-scale .work-side { max-width: 34rem; }
+}
+@container (min-width: 700px) {
+  .work-wings .work-scene-link { grid-template: "head screen" auto "count screen" 1fr / 1fr 29cqw; column-gap: 3cqw; }
+  .work-wings .work-head { grid-area: head; }
+  .work-scene .title-inner { font-size: 6.5cqw; }
+  .work-wings .work-summary { max-width: max(37cqw, 21rem); margin-top: 1.6cqw; }
+  .work-wings .work-count { grid-area: count; display: grid; align-content: end; margin-top: 3cqw; padding-bottom: 3.6cqw; }
+  .work-lead dd { font-size: 21.5cqw; }
+  .work-tally { display: flex; align-items: flex-end; gap: 3.5cqw; }
+  .work-wings .work-figures { flex-direction: column; gap: 1.6cqw; margin-top: 0; }
+  .work-wings .work-screen { grid-area: screen; width: auto; align-self: end; margin: 2cqw 0 0; aspect-ratio: 941 / 1600; }
+  .work-scene-link { padding: 3.4cqw 4cqw 0; }
+  .work-figure dd { font-size: 4.6cqw; }
+  /* the artwork spreads its wings behind the title, dimmed where the words are */
+  .work-wings-art { object-position: 50% 50%; opacity: 0.8; }
+  .work-wings-shade { background: linear-gradient(to top, var(--ink) 28%, transparent 66%), linear-gradient(to right, var(--ink) 4%, color-mix(in oklab, var(--ink) 72%, transparent) 30%, transparent 58%); }
+}
+@container (min-width: 960px) {
+  .work-meta, .work-summary { font-size: max(1rem, 1.3cqw); }
+  .work-figure dt { font-size: max(0.875rem, 1.1cqw); }
+  .work-scale .work-scene-link { grid-template: "head head head" auto "disc side screen" 1fr / 43cqw 1fr 25cqw; column-gap: 3cqw; }
+  .work-scale .work-head { grid-area: head; }
+  .work-scale .title-inner { white-space: nowrap; }
+  .work-scale .work-disc { grid-area: disc; width: 100%; margin: 3cqw 0 4cqw; }
+  .work-scale .work-side { grid-area: side; align-self: end; margin: 0 0 4cqw; }
+  .work-scale .work-figures { flex-direction: column; gap: 1.4cqw; margin-top: 2cqw; }
+  .work-scale .work-cta { margin-top: 2.2cqw; }
+  .work-scale .work-screen { grid-area: screen; width: auto; align-self: end; margin: 3cqw 0 0; aspect-ratio: 941 / 1590; }
+}
+
+/* A figure drawn to scale (ScaleDisc.tsx): --dot is the small dot's width as a share of the disc's. */
+.work-disc { position: relative; container-type: inline-size; aspect-ratio: 1; }
+.work-disc-body { position: absolute; inset: 0; border-radius: 50%; background: var(--c2); }
+.work-disc-words { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f6f2ef; }
+.work-disc-value { font-family: var(--font-display); font-weight: 700; font-size: 37cqw; line-height: 0.85; letter-spacing: -0.045em; }
+.work-disc-label { margin-top: 3cqw; font-size: max(1rem, 3.4cqw); }
+.work-disc-dot {
+  position: absolute;
+  left: 90%;
+  top: 10%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: max(1rem, 3cqw);
+  line-height: 1;
+}
+.work-disc-dot::before { content: ""; width: calc(var(--dot) * 100cqw); aspect-ratio: 1; border-radius: 50%; background: var(--c2); }
+
+/* ── Recent work (RecentWork.tsx) ─────────────────────────────
+   A row of pieces standing on one line, tall and a little less tall by turns, with their captions level beneath. */
+.work-rail { --tall: min(132vw, 34rem); }
+@media (min-width: 640px) { .work-rail { --tall: clamp(27rem, 74svh, 42rem); } }
+.work-piece { width: calc(var(--tall) * var(--size) * var(--shape)); }
+.work-piece-art { position: relative; aspect-ratio: var(--shape); overflow: hidden; border-radius: var(--r-media); background: color-mix(in oklab, #6a4c93 24%, var(--ink-2)); }
+/* a hairline over the picture, so a dark one still has an edge */
+.work-piece-art::after, .work-tile-art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+
+/* A tile's video sits over its poster and fades in once it's really playing, so there's never a black or empty frame. */
+.work-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.25s ease; }
+.work-video[data-on] { opacity: 1; }
+
+/* ── The Library (Library.tsx, libraryLayout.ts) ──────────────
+   Every tile carries its place for three screen widths; the media queries choose. */
+.work-tile { position: absolute; left: 0; top: 0; width: var(--w-s); transform: var(--at-s); container-type: inline-size; }
+.work-grid-height { height: var(--h-s); }
+@media (max-width: 767.98px) { .work-off-s { display: none; } }
+@media (min-width: 768px) {
+  .work-tile { width: var(--w-m); transform: var(--at-m); }
+  .work-grid-height { height: var(--h-m); }
+}
+@media (min-width: 768px) and (max-width: 1279.98px) { .work-off-m { display: none; } }
+@media (min-width: 1280px) {
+  .work-tile { width: var(--w-l); transform: var(--at-l); }
+  .work-grid-height { height: var(--h-l); }
+  .work-off-l { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work-tile { transition: transform 0.35s var(--ease-out); }
+}
+.work-tile-art { position: relative; display: block; overflow: hidden; border-radius: var(--r-media); }
+.work-tile-caption { display: block; height: 76px; padding-top: 0.7rem; overflow: hidden; font-size: 0.9375rem; } /* 76px: CAPTION in libraryLayout.ts */
+@container (min-width: 25rem) { .work-tile-caption { padding-top: 0.9rem; font-size: 1.1875rem; } } /* a shelf's lead piece */
+
+.work-tabs { display: flex; min-width: 0; flex: 1; gap: 1.5rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.work-tabs::-webkit-scrollbar { display: none; }
+.work-tab { position: relative; flex-shrink: 0; min-height: 3.5rem; font-size: 1.0625rem; white-space: nowrap; color: color-mix(in srgb, var(--paper) 65%, transparent); transition: color 0.2s ease; }
+.work-tab:disabled { opacity: 0.35; }
+.work-tab[aria-pressed="true"] { color: var(--paper); font-weight: 500; }
+.work-tab[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--brand); }
+.work-tab-count, .work-industry-count { margin-left: 0.4em; font-size: 0.8em; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--muted); }
+.work-tab:focus-visible { outline-offset: -4px; }
+
+/* the phone's industry picker: our own label with the real <select> laid over it */
+.work-pick { position: relative; display: flex; flex-shrink: 0; align-items: center; gap: 0.5rem; max-width: 9.5rem; padding-left: 1rem; margin-left: 0.75rem; border-left: 1px solid var(--line); font-size: 1rem; }
+.work-pick[data-on] { color: var(--accent); }
+.work-pick select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 1rem; }
+.work-pick:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -4px; }
+.work-pick-arrow { flex-shrink: 0; width: 0.45rem; height: 0.45rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+@media (min-width: 640px) {
+  .work-tabs { gap: 2.25rem; }
+  .work-tab { min-height: 4rem; font-size: 1.25rem; }
+  .work-pick { display: none; }
+}
+
+.work-industries { flex-wrap: wrap; column-gap: 1.5rem; padding-top: 1rem; }
+@media (max-width: 639.98px) { .work-industries { display: none; } }
+.work-industry { min-height: 2.25rem; font-size: 0.9375rem; color: color-mix(in srgb, var(--paper) 72%, transparent); transition: color 0.2s ease; }
+.work-industry:hover, .work-tab:hover { color: var(--paper); }
+.work-industry[aria-pressed="true"] { color: var(--accent); font-weight: 500; }
+@media (pointer: coarse) { .work-industry { min-height: 2.75rem; } }
+
+/* ── Case-study pages (app/work/[slug]/page.tsx) ──────────────
+   The opening is the homepage scene grown to a full screen: same colours, same artwork, same client screen. */
+.work-open { position: relative; overflow: hidden; color: var(--paper); }
+.work-open-grid { position: relative; display: grid; gap: 2.5rem; padding-top: 6.5rem; }
+.work-open h1 { font-size: clamp(3rem, 14.2vw, 6rem); }
+.work-open .work-wings-art { opacity: 0.45; }
+.work-open .work-screen { aspect-ratio: 941 / 1300; }
+.work-open .work-screen-face { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.work-open .work-wings-shade { background: linear-gradient(to top, var(--ink) 6%, transparent 50%), linear-gradient(to right, color-mix(in oklab, var(--ink) 80%, transparent), transparent 75%); }
+@media (min-width: 1024px) {
+  .work-open-grid { grid-template-columns: 1fr min(27rem, 30vw); column-gap: 4rem; min-height: calc(min(100svh, 62rem) - 7rem); padding-top: 7rem; }
+  .work-open h1 { font-size: clamp(5.5rem, 9.2vw, 9.25rem); }
+  .work-open .work-wings-art { object-position: 50% 47%; opacity: 0.75; }
+  .work-open .work-screen { align-self: end; aspect-ratio: 941 / 1560; }
+}
+
+/* the figures, as large as the page allows */
+.work-big { --figure: clamp(7rem, 37vw, 15rem); display: grid; gap: 2.5rem; }
+.work-big .work-lead dd { font-size: var(--figure); color: var(--c1); }
+[data-theme="light"] .work-big .work-lead dd { color: var(--c2); } /* the client's bright blue is too pale on the light page */
+.work-big .work-disc { width: min(70vw, 30rem); color: var(--paper); }
+.work-big .work-disc-body, .work-big .work-disc-dot::before { background: var(--c1); }
+.work-big .work-disc-words { color: #04070d; }
+.work-big .work-figures { gap: 2.5rem; }
+.work-big .work-figure dd { font-size: clamp(3.4rem, 15vw, 5rem); }
+.work-big .work-figure dt { font-size: 1rem; }
+@media (min-width: 1024px) {
+  .work-big { grid-template-columns: auto 1fr; align-items: end; column-gap: 6vw; --figure: min(32vw, 27rem); }
+  .work-big .work-disc { width: min(50vw, 40rem); }
+  .work-big .work-figures { flex-direction: column; gap: 3rem; }
+  .work-big .work-figure dd { font-size: min(9vw, 8rem); }
+  .work-big .work-figure dt { font-size: 1.125rem; }
+}
+
+/* the client's screens and artwork: the busiest one large, the others stacked beside it to the same height */
+.work-gallery { display: grid; gap: 1rem; }
+.work-shot { position: relative; overflow: hidden; border-radius: var(--r-media); background: var(--c2); }
+.work-shot-art { aspect-ratio: 1; }
+@media (min-width: 768px) {
+  .work-gallery { grid-template-columns: var(--cols, 1.6fr 1fr); gap: 1.25rem; }
+  .work-gallery-side { display: flex; flex-direction: column; gap: 1.25rem; }
+  .work-gallery-side .work-shot-art { flex: 1; aspect-ratio: auto; }
+}
+@media (max-width: 767.98px) { .work-gallery-side { display: grid; gap: 1rem; } }
+
+/* the next project, on its own colours */
+.work-next { position: relative; overflow: hidden; border-radius: var(--r-card); color: var(--paper); }
+/* (darker at the top left, where the small line crosses the artwork) */
+.work-next .work-wings-shade { background: linear-gradient(to top, var(--ink), transparent 80%), linear-gradient(to right, color-mix(in oklab, var(--ink) 88%, transparent) 35%, transparent 80%); }
+
+/* without JavaScript the site header never steps aside, so the Library's bar doesn't follow along beneath it */
+@media (scripting: none) { .work-filters { position: static; } }

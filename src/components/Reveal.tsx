@@ -33,6 +33,7 @@ export function Reveal({
     // With reduced motion the content is simply there: the hidden start is switched off in CSS rather than left out
     // of the markup, so the server's HTML and the browser's always match.
     <Tag
+      data-reveal
       className={`motion-reduce:opacity-100! motion-reduce:transform-none! ${className ?? ""}`}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}

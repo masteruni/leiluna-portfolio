@@ -5,60 +5,75 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import { useLenis } from "lenis/react";
-import { profileLinks, site } from "@/content/site";
-import { useAnchor } from "@/lib/anchor";
+import { projects } from "@/content/projects";
+import { founders, profileLinks, services, site } from "@/content/site";
+import { useAnchor, useGoToBrief } from "@/lib/anchor";
 import { setBriefOpen } from "@/lib/brief";
 import { useFocusTrap } from "@/lib/focus";
 import { useTheme } from "@/lib/theme";
 import { useActiveSection } from "@/lib/useActiveSection";
 import { useOver } from "@/lib/useOver";
 import { track } from "@/lib/track";
+import { CallLink } from "./CallLink";
 import { MoonPhase } from "./Eyebrow";
+import { FoundersLine } from "./FoundersLine";
 import { Magnetic } from "./Magnetic";
 import { Mark } from "./Mark";
+import { Moon } from "./MoonArt";
 import { ThemeToggle } from "./ThemeToggle";
 
+// `about` is the line beside each name in the menu, read from the site's own content.
 const links = [
-  { href: "/#work", id: "work", label: "Work" },
-  { href: "/#library", id: "library", label: "Library" },
-  { href: "/#services", id: "services", label: "Services" },
+  { href: "/#work", id: "work", label: "Work", about: projects.map((p) => p.client).join(", ") },
+  { href: "/#library", id: "library", label: "Library", about: "Reels, videos and graphics" },
+  { href: "/#services", id: "services", label: "Services", about: services.map((x) => x.short).join(", ") },
   // "Studio" is the people: it goes to the founders (the studio statement sits right under the hero anyway)
-  { href: "/#founders", id: "founders", label: "Studio" },
-  { href: "/#contact", id: "contact", label: "Contact" },
+  { href: "/#founders", id: "founders", label: "Studio", about: founders.map((f) => f.name).join(" and ") },
+  { href: "/#contact", id: "contact", label: "Contact", about: `We reply within ${site.replyTime}` },
 ];
 const ids = links.map((l) => l.id);
 
-export function Nav() {
+// `start` is the surface the page opens on, so the header has the right colours before the scripts load.
+export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) {
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  // The menu link under the pointer (or holding focus): its phase is the one the big moon shows.
+  const [pointed, setPointed] = useState<number | null>(null);
   const menu = useRef<HTMLElement>(null);
   const header = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const lenis = useLenis(({ direction, scroll }) => setHidden(direction === 1 && scroll > 200));
   const anchor = useAnchor();
+  const goToBrief = useGoToBrief();
 
   // The menu's main button: close the menu, open the project brief and glide to it.
   const startProject = () => {
     track("Start project", { from: "menu" });
     setOpen(false);
     setBriefOpen(true);
-    requestAnimationFrame(() => {
-      const target = document.querySelector<HTMLElement>("#project-brief") ?? document.querySelector<HTMLElement>("#contact");
-      if (!target) return;
-      if (lenis) lenis.scrollTo(target, { offset: -140, duration: 1.6, force: true });
-      else target.scrollIntoView({ behavior: "smooth" });
-    });
+    goToBrief();
   };
   const active = useActiveSection(ids);
   // Thin line under the header: how far down the page you are.
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.3 });
-  useFocusTrap(menu, open);
+  useFocusTrap(menu, open, menuButton);
+  // How much of the menu's moon is lit: the link being pointed at, else the section being read, else the first.
+  const phase = ((pointed ?? Math.max(ids.indexOf(active ?? ""), 0)) + 1) / links.length;
 
   // In light mode the header floats over both light sections and the dark "night" ones (hero, contact,
   // footer): it takes on the night colours while it's over one, so it always stays readable.
-  const over = useOver(() => 40);
+  const at = useOver(() => 40);
+  // Until the first check has run it takes the page's own word for it (in light mode the name was dark on dark until
+  // the page's scripts had loaded).
+  const [checked, setChecked] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setChecked(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const over = checked ? at : start;
 
   // The phone's status bar and browser chrome take their colour from <meta name="theme-color">. The site's own
   // light/dark switch and its dark sections don't follow the device setting, so match the colour to whatever is
@@ -66,7 +81,8 @@ export function Nav() {
   const theme = useTheme();
   useEffect(() => {
     if (!theme) return;
-    const dark = !open && over ? over === "over-night" : theme === "dark";
+    // (the open menu is always night)
+    const dark = open || (over ? over === "over-night" : theme === "dark");
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#050506" : "#f6f2ef"));
   }, [theme, over, open]);
 
@@ -95,7 +111,11 @@ export function Nav() {
   useEffect(() => {
     if (open) lenis?.stop();
     else lenis?.start();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || !open) return;
+      setOpen(false);
+      menuButton.current?.focus();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, lenis]);
@@ -106,23 +126,26 @@ export function Nav() {
         ref={header}
         // Keyboard users tabbing into the header bring it back even while scrolled down.
         onFocusCapture={() => setHidden(false)}
-        className={`fixed inset-x-0 top-0 z-[80] flex items-center justify-between border-b px-5 py-5 text-paper transition-[transform,background-color,border-color] duration-400 ease-[var(--ease-out)] sm:px-10 ${
+        className={`fixed inset-x-0 top-0 z-[80] flex items-center justify-between border-b px-5 py-4 text-paper transition-[transform,background-color,border-color] duration-400 ease-[var(--ease-out)] sm:px-10 ${
           hidden && !open ? "-translate-y-full" : ""
-        } ${open ? "" : over} ${scrolled && !open ? "border-line bg-ink/75 backdrop-blur-xl pointer-coarse:bg-ink/95 pointer-coarse:backdrop-blur-none" : "border-transparent"}`}
+        } ${open ? "over-night" : over} ${scrolled && !open ? "border-line bg-ink/85 backdrop-blur-lg pointer-coarse:bg-ink/95 pointer-coarse:backdrop-blur-none" : "border-transparent"}`}
       >
-        <Link href="/" aria-label={`${site.name} home`} className="flex items-center gap-3 pointer-coarse:min-h-11 pointer-coarse:min-w-11" onClick={() => setOpen(false)}>
-          <Mark width={36} height={38} priority className="h-9 w-auto" />
-          <span className="hidden font-display text-lg font-semibold tracking-tight sm:block">
-            leiluna<span className="ml-1.5 align-middle text-xs font-normal text-muted">studio</span>
+        <Link href="/" aria-label={`${site.name} home`} className="group flex items-center gap-3 pointer-coarse:min-h-11 pointer-coarse:min-w-11" onClick={() => setOpen(false)}>
+          {/* (.nav-mark: where the intro's mark lands, see Loader.tsx) */}
+          <span className="nav-mark">
+            <Mark width={36} height={38} priority className="h-9 w-auto" />
+          </span>
+          <span className="hidden items-baseline gap-1.5 font-display text-[1.375rem] font-semibold leading-none tracking-[-0.045em] sm:flex">
+            leiluna <span className="serif text-[1.05em] tracking-[-0.01em] text-paper/75 transition-colors duration-300 group-hover:text-accent">studio</span>
           </span>
         </Link>
 
-        {/* Desktop: the sections are one click away without opening the menu. A pink pill slides to the
-            section you're reading; a faint one follows the pointer. */}
+        {/* Desktop: the sections are one click away without opening the menu. The bar is an orbit: a small pink moon
+            rides its lower edge to the section you're reading, and a faint pill follows the pointer. */}
         <nav
           aria-label="Sections"
           onMouseLeave={() => setHovered(null)}
-          className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 rounded-full border border-line bg-ink/80 p-1.5 lg:flex"
+          className="absolute left-1/2 hidden h-12 -translate-x-1/2 items-center rounded-full border border-paper/15 bg-ink/85 px-1.5 lg:flex"
         >
           {links.map((l) => {
             const current = active === l.id;
@@ -133,9 +156,9 @@ export function Nav() {
                 onClick={anchor}
                 onMouseEnter={() => setHovered(l.id)}
                 aria-current={current ? "location" : undefined}
-                className={`relative rounded-full px-4 py-2 text-sm press duration-300 ${current ? "text-on-brand" : "text-paper/70 hover:text-paper"}`}
+                className={`relative flex h-9 items-center rounded-full px-[1.125rem] pointer-coarse:h-11 text-[15px] press duration-300 ${current ? "text-paper" : "text-paper/70 hover:text-paper"}`}
               >
-                {hovered === l.id && !current && (
+                {hovered === l.id && (
                   <motion.span
                     layoutId="nav-hover"
                     aria-hidden
@@ -143,99 +166,102 @@ export function Nav() {
                     transition={{ type: "spring", stiffness: 500, damping: 40 }}
                   />
                 )}
-                {current && (
-                  <motion.span
-                    layoutId="nav-pill"
-                    aria-hidden
-                    className="absolute inset-0 rounded-full bg-brand"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  />
-                )}
+                {current && <motion.span layoutId="nav-moon" aria-hidden className="nav-moon" transition={{ type: "spring", stiffness: 260, damping: 28 }} />}
                 <span className="relative">{l.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-2.5">
           <ThemeToggle />
           <Magnetic className="hidden sm:block">
             <Link
               href="/#contact"
-              onClick={anchor}
-              className="block rounded-full border border-line bg-ink/80 px-5 py-2.5 text-sm press duration-300 hover:border-brand hover:bg-brand hover:text-on-brand"
+              onClick={(e) => {
+                setOpen(false);
+                anchor(e);
+              }}
+              className="flex h-11 items-center rounded-full border border-paper/15 bg-ink/85 px-5 text-[15px] press duration-300 hover:border-brand hover:bg-brand hover:text-on-brand"
             >
               Let&apos;s talk
             </Link>
           </Magnetic>
           <Magnetic>
             <button
+              ref={menuButton}
               type="button"
-              onClick={() => setOpen((o) => !o)}
+              onClick={() => {
+                setPointed(null);
+                setOpen((o) => !o);
+              }}
               aria-expanded={open}
               aria-controls="menu"
-              className="flex items-center gap-3 press rounded-full bg-paper py-2.5 pl-5 pr-4 text-sm font-medium text-ink pointer-coarse:min-h-11"
+              className="group flex h-11 items-center gap-3 press rounded-full bg-paper pl-5 pr-[1.125rem] text-[15px] font-medium text-ink duration-300 hover:bg-brand hover:text-on-brand"
             >
-              <span>{open ? "Close" : "Menu"}</span>
-              <span className="relative block h-2.5 w-4">
-                <span className={`absolute left-0 top-1 block h-px w-4 bg-ink transition-[translate,rotate] duration-300 ease-[var(--ease-out)] ${open ? "rotate-45" : "-translate-y-1"}`} />
-                <span className={`absolute left-0 top-1 block h-px w-4 bg-ink transition-[translate,rotate] duration-300 ease-[var(--ease-out)] ${open ? "-rotate-45" : "translate-y-1"}`} />
+              {/* both words share one cell, so the button keeps its width when the menu opens */}
+              <span className="grid">
+                <span className={`col-start-1 row-start-1 ${open ? "invisible" : ""}`}>Menu</span>
+                <span className={`col-start-1 row-start-1 ${open ? "" : "invisible"}`}>Close</span>
+              </span>
+              <span aria-hidden className="relative block h-3 w-[1.125rem]">
+                <span className={`absolute left-0 top-[5px] block h-[1.5px] w-full rounded-full bg-current transition-[translate,rotate] duration-300 ease-[var(--ease-out)] ${open ? "rotate-45" : "-translate-y-[3.5px] group-hover:-translate-y-[2px]"}`} />
+                <span className={`absolute left-0 top-[5px] block h-[1.5px] w-full rounded-full bg-current transition-[translate,rotate] duration-300 ease-[var(--ease-out)] ${open ? "-rotate-45" : "translate-y-[3.5px] group-hover:translate-y-[2px]"}`} />
               </span>
             </button>
           </Magnetic>
         </div>
-        <motion.span aria-hidden className="scroll-progress" style={{ scaleX: progress }} />
+        {!open && <motion.span aria-hidden className="scroll-progress" style={{ scaleX: progress }} />}
       </header>
 
       <AnimatePresence>
         {open && (
-          // Slides in as one viewport-sized layer (transform only), so phones and tablets animate it on the GPU
-          // instead of repainting the whole screen every frame, which broke up into blocks on Android.
+          // Always night, in both themes. Slides in as one viewport-sized layer (transform only), so phones and
+          // tablets animate it on the GPU instead of repainting the whole screen every frame, which broke up into
+          // blocks on Android.
           <motion.nav
             ref={menu}
             id="menu"
             aria-label="Main"
-            className="fixed inset-0 z-[70] flex flex-col justify-between gap-6 overflow-y-auto overflow-x-hidden overscroll-contain bg-ink px-5 pb-8 pt-28 will-change-transform sm:px-10 short:pb-5 short:pt-20"
+            className="over-night menu fixed inset-0 z-[70] bg-ink text-paper will-change-transform"
             initial={{ y: "-100%" }}
             animate={{ y: 0 }}
             // Opens on the iOS drawer curve; closes faster than it opens, once the links have dropped away.
             exit={{ y: "-100%", transition: { duration: 0.35, ease: [0.77, 0, 0.175, 1], delay: 0.08 } }}
             transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
           >
-            {/* orbit decoration */}
-            <svg aria-hidden viewBox="0 0 600 600" className="animate-spin-slow pointer-events-none absolute -right-40 top-1/2 size-[110vmin] -translate-y-1/2 opacity-40">
-              <circle cx="300" cy="300" r="290" fill="none" stroke="var(--line)" />
-              <circle cx="300" cy="300" r="200" fill="none" stroke="var(--line)" />
-              <circle cx="300" cy="10" r="6" fill="var(--brand)" />
-              <circle cx="100" cy="300" r="4" fill="var(--paper)" />
-            </svg>
+            {/* The moon, beside the names on wide screens. The dark disc moves off it as you go down the
+                list, so each name has its phase: a thin crescent at Work, full at Contact. At rest it shows the
+                section you're in. */}
+            <div aria-hidden className="menu-sky">
+              <Moon phase="full" sizes="32rem" className="menu-moon" />
+              <span className="menu-shadow" style={{ transform: `translateX(${-104 * phase}%)`, borderColor: `rgb(246 242 239 / ${0.2 * (1 - phase)})` }} />
+            </div>
 
-            <ul className="relative">
+            <ul className="menu-list" onMouseLeave={() => setPointed(null)}>
               {links.map((l, i) => (
-                <li key={l.href} className="overflow-hidden">
+                <li key={l.href}>
                   <motion.div
-                    initial={{ y: "100%" }}
+                    initial={{ y: "105%" }}
                     animate={{ y: 0 }}
-                    exit={{ y: "100%", transition: { duration: 0.2, ease: [0.77, 0, 0.175, 1], delay: i * 0.02 } }}
-                    transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: 0.15 + i * 0.05 }}
+                    exit={{ y: "105%", transition: { duration: 0.2, ease: [0.77, 0, 0.175, 1], delay: i * 0.02 } }}
+                    transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.15 + i * 0.05 }}
                   >
                     <Link
                       href={l.href}
                       aria-current={active === l.id ? "location" : undefined}
+                      onMouseEnter={() => setPointed(i)}
+                      onFocus={() => setPointed(i)}
+                      onBlur={() => setPointed(null)}
                       onClick={(e) => {
                         setOpen(false);
                         anchor(e);
                       }}
-                      className="group flex items-baseline gap-4 py-1 font-display text-[clamp(2rem,min(11vw,calc((100svh-19rem)/4.8)),9rem)] font-semibold leading-[0.95] tracking-[-0.04em]"
+                      className="menu-link"
                     >
-                      {/* the moon fills down the list, full at Contact, like the section labels on the page */}
-                      <MoonPhase lit={(i + 1) / links.length} className="size-[0.4em] self-center text-muted" />
-                      <span className={`transition-[translate,color] duration-300 ease-[var(--ease-out)] group-hover:translate-x-4 group-hover:text-accent ${active === l.id ? "text-accent" : ""}`}>
-                        {l.label}
-                      </span>
-                      <span className="serif text-[0.5em] text-accent opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                        ✦
-                      </span>
+                      <span className="menu-name">{l.label}</span>
+                      <span className="menu-about">{l.about}</span>
+                      <MoonPhase lit={(i + 1) / links.length} className="menu-phase" />
                     </Link>
                   </motion.div>
                 </li>
@@ -243,38 +269,45 @@ export function Nav() {
             </ul>
 
             <motion.div
-              className="relative flex flex-col gap-6 border-t border-line pt-6 text-sm text-muted sm:flex-row sm:items-end sm:justify-between"
+              className="menu-foot"
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { delay: 0.6 } }}
+              animate={{ opacity: 1, transition: { delay: 0.45, duration: 0.4 } }}
               exit={{ opacity: 0, transition: { duration: 0.2 } }}
             >
-              <div className="flex flex-col gap-3">
-                <button
-                  type="button"
-                  onClick={startProject}
-                  className="group inline-flex min-h-12 items-center justify-between gap-6 self-start rounded-full bg-brand py-2 pl-6 pr-2 font-medium text-on-brand press hover:bg-paper hover:text-ink"
+              <button
+                type="button"
+                onClick={startProject}
+                className="group inline-flex min-h-14 items-center justify-between gap-6 rounded-full bg-brand py-2 pl-7 pr-2.5 text-base font-medium text-on-brand press duration-300 hover:bg-paper hover:text-ink"
+              >
+                Start a project
+                <span className="grid size-9 place-items-center rounded-full bg-ink text-paper">
+                  <ArrowRight aria-hidden className="size-4 -rotate-45 transition-transform duration-300 ease-[var(--ease-out)] group-hover:rotate-0" />
+                </span>
+              </button>
+              <div className="menu-contact">
+                <a
+                  href={`mailto:${site.email}`}
+                  onClick={() => track("Email clicked", { from: "menu" })}
+                  className="text-paper underline decoration-paper/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
                 >
-                  Start a project
-                  <span className="grid size-9 place-items-center rounded-full bg-ink text-paper">
-                    <ArrowRight aria-hidden className="size-4 -rotate-45 transition-transform duration-300 ease-[var(--ease-out)] group-hover:rotate-0" />
-                  </span>
-                </button>
-                {site.available && (
-                  <span className="flex items-center gap-2.5 text-xs text-paper/70">
-                    <span className="pulse relative size-1.5 rounded-full bg-brand" />
-                    Open for new projects
-                  </span>
-                )}
-                <a href={`mailto:${site.email}`} onClick={() => track("Email clicked", { from: "menu" })} className="text-paper hover:text-accent">
                   {site.email}
                 </a>
-              </div>
-              <div className="flex gap-6">
+                <CallLink from="menu">Book a free 30-min call</CallLink>
                 {profileLinks.map((s) => (
                   <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="hover:text-paper">
                     {s.label}
                   </a>
                 ))}
+              </div>
+              {/* (a click on the founders closes the menu on the way to their section) */}
+              <div className="menu-people" onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)}>
+                <FoundersLine />
+                {site.available && (
+                  <span className="flex items-center gap-2.5 text-[15px] text-paper/70">
+                    <span className="pulse relative size-1.5 rounded-full bg-brand" />
+                    Open for new projects
+                  </span>
+                )}
               </div>
             </motion.div>
           </motion.nav>

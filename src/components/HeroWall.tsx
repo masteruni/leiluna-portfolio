@@ -1,68 +1,61 @@
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import { pieces } from "@/content/library";
 
-// Vertical Library reels with a cover, for the wall behind the hero. Spec edits of other brands go last, so the
-// studio's own and client-style work fills the first screen.
-const reels = pieces
-  .filter((p) => p.kind === "video" && p.format === "reel" && p.poster)
-  .sort((a, b) => Number(!!a.sample) - Number(!!b.sample));
+const RINGS = 3;
+const PER_RING = 8;
 
-// A few tiles carry the piece's style as a tag, so the wall reads as real work rather than decoration.
-const TAGGED = new Set([5, 10, 17, 30, 34]);
-const COLS = 9;
-const PER_COL = 6;
-// how far each column starts shifted up, so the wall looks staggered (in % of one tile)
-const OFFSETS = [10, 62, 30, 78, 4, 55, 22, 70, 40];
+// The order the covers sit in, eight to a ring from the top ring down, set by eye: neighbours differ in colour, faces
+// and products take turns, and pieces for the same brand or with the same person are kept apart. The fifth in
+// each ring starts in the middle of the screen (on a phone, the first ring's is the one on show). Reels added to the
+// Library later follow after these.
+const ORDER = [
+  "kinetic-typography", "ramen-ad", "supreme-hoodie-film", "lipstick-ad", "promotion-reel", "dbtk-jersey-film", "lot-to-home", "trading-reel",
+  "lumiere-skincare-ad", "editor-tips-reel", "outfit-details", "spotify-waveform-logo", "sephora-haul", "supreme-vanson-puffer-film", "muse-beauty-edit", "overtrading-reel",
+  "relationship-story-reel", "capcut-ad", "masterclass-reel", "dior-foundation-review", "realestate-reel", "spotify-spec-ad", "fenty-foundation-review", "supreme-thermal-film",
+];
+const place = (id: string) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
 
-// The reel wall behind the hero: columns of real reel covers drifting slowly up and down (alternate columns in
-// opposite directions), dimmed in the middle so the headline reads. Decorative only: hidden from screen readers and
-// not clickable. Phones show five columns; reduced motion keeps it still.
+// Vertical Library reels with a cover, for the wall behind the hero.
+const reels = pieces.filter((p) => p.kind === "video" && p.format === "reel" && p.poster).sort((a, b) => place(a.id) - place(b.id));
+
+// The reel wall behind the hero: real reel covers riding three wide arcs over the horizon, like things in orbit, bright
+// at the edges of the screen and lost in the dark behind the headline. With a mouse the arcs turn very slowly, each the
+// opposite way to the next; on touch screens and with reduced motion they hold still. Every arc has eight covers of its
+// own, and eight span the screen, so no reel is seen twice at once. Decorative only: hidden from screen readers and not
+// clickable. The geometry is in hero.css.
 export function HeroWall() {
-  if (reels.length < 8) return null;
+  if (reels.length < PER_RING) return null;
   return (
     // (Its own stacking context and layer, under the copy: on a phone's pinch-zoom the browser otherwise reshuffles the
-    // moving columns and can flash a tile above the headline.)
-    <div aria-hidden className="pointer-events-none absolute inset-0 isolate z-0 overflow-hidden">
-      <div className="absolute -inset-x-6 -top-[10%] bottom-0 flex gap-2.5 sm:gap-3.5">
-        {Array.from({ length: COLS }, (_, c) => {
-          const tiles = Array.from({ length: PER_COL }, (_, r) => {
-            const k = c * PER_COL + r;
-            return { p: reels[k % reels.length], k };
-          });
-          return (
-            <div
-              key={c}
-              className={`hero-wall-col flex min-w-0 flex-1 flex-col gap-2.5 sm:gap-3.5 ${c >= 5 ? "max-sm:hidden" : ""} ${c % 2 ? "hero-wall-down" : ""}`}
-              style={{ marginTop: `calc(-${OFFSETS[c]}% * 0.35)`, animationDuration: `${70 + (c % 4) * 12}s` }}
-            >
-              {/* each column twice over, so the drift loops without a seam */}
-              {[0, 1].map((copy) =>
-                tiles.map(({ p, k }) => (
-                  <div key={`${copy}-${k}`} className="relative aspect-[9/16] shrink-0 overflow-hidden rounded-xl sm:rounded-2xl">
-                    <Image
-                      src={p.poster!}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 11vw, 20vw"
-                      className="object-cover"
-                      loading={copy ? "lazy" : "eager"}
-                    />
-                    {TAGGED.has(k) && copy === 0 && (
-                      <span className="absolute bottom-2.5 left-2.5 hidden items-center gap-1.5 rounded-full bg-ink/85 px-2.5 py-1.5 text-[11px] text-paper/85 lg:flex">
-                        <span className="size-1.5 rounded-full bg-brand" />
-                        {p.style.replace(" (sample edit)", "")}
-                      </span>
-                    )}
-                  </div>
-                )),
-              )}
-            </div>
-          );
-        })}
-      </div>
-      {/* dim the middle for the headline, and fade into the night at the top and bottom */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_46%_52%_at_50%_50%,rgb(5_5_6/0.96)_35%,rgb(5_5_6/0.62)_80%,rgb(5_5_6/0.42))] max-sm:bg-[radial-gradient(ellipse_90%_60%_at_50%_45%,rgb(5_5_6/0.95)_40%,rgb(5_5_6/0.7))]" />
-      <div className="absolute inset-0 bg-[linear-gradient(rgb(5_5_6/0.92),transparent_18%,transparent_68%,rgb(5_5_6)_98%)]" />
+    // moving rows and can flash a tile above the headline.)
+    <div aria-hidden className="hero-wall pointer-events-none absolute inset-0 isolate z-0 overflow-hidden">
+      {Array.from({ length: RINGS }, (_, r) => {
+        const set = Array.from({ length: PER_RING }, (_, k) => reels[(r * PER_RING + k) % reels.length]);
+        // Slots counted from the middle of the screen. Each arc turns by exactly one set, so it also carries a set's
+        // worth of tiles off screen to the left; still arcs don't need those (`hero-tile-spare`).
+        return (
+          <div key={r} className={`hero-ring ${r % 2 ? "hero-ring-back" : ""}`} style={{ "--k": r } as CSSProperties}>
+            {Array.from({ length: PER_RING * 2 + 1 }, (_, n) => {
+              const slot = n - PER_RING * 1.5;
+              const p = set[n % PER_RING];
+              return (
+                <div key={n} className={`hero-tile ${slot < -PER_RING / 2 ? "hero-tile-spare" : ""}`} style={{ "--slot": slot } as CSSProperties}>
+                  <Image
+                    src={p.poster!}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 15vw, 38vw"
+                    className="object-cover"
+                    loading={slot < -PER_RING / 2 ? "lazy" : "eager"}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
+      <div className="hero-shade absolute inset-0" />
     </div>
   );
 }

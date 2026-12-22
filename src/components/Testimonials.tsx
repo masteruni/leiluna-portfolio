@@ -1,12 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { testimonials } from "@/content/site";
-import { Eyebrow } from "./Eyebrow";
-import { LineReveal } from "./LineReveal";
+import { SectionHead } from "./SectionHead";
 
-// Client quotes, one at a time, in the same cinematic serif as the case studies.
+// Client quotes, one at a time, each set large enough to fill the section.
 // Renders nothing until `testimonials` in src/content/site.ts has at least one entry.
 export function Testimonials() {
   const [i, setI] = useState(0);
@@ -27,7 +26,7 @@ export function Testimonials() {
   return (
     <section
       id="testimonials"
-      className="px-5 py-16 sm:px-10 md:py-24"
+      className="section"
       aria-labelledby="testimonials-title"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -35,12 +34,9 @@ export function Testimonials() {
       onBlurCapture={() => setPaused(false)}
     >
       <div className="mx-auto max-w-7xl">
-        <Eyebrow id="testimonials" />
-        <h2 id="testimonials-title" className="mt-6 font-display text-[clamp(2.8rem,6vw,6rem)] font-bold leading-[0.9] tracking-[-0.045em]">
-          <LineReveal inView lines={["What clients", "say."]} />
-        </h2>
+        <SectionHead id="testimonials" titleId="testimonials-title" lines={["What clients", "say."]} />
 
-        <div className="relative mt-12 min-h-[14rem] md:min-h-[12rem]">
+        <div className="section-body relative min-h-[14rem] md:min-h-[12rem]">
           <AnimatePresence mode="wait" initial={false}>
             <motion.figure
               key={i}
@@ -48,39 +44,23 @@ export function Testimonials() {
               animate={{ opacity: 1, y: 0 }}
               exit={reduce ? undefined : { opacity: 0, y: -12, transition: { duration: 0.2, ease: [0.16, 1, 0.3, 1] } }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="max-w-4xl"
+              className="max-w-6xl"
             >
-              <blockquote className="serif text-[clamp(1.8rem,4vw,3.6rem)] leading-[1.15] text-paper">
+              <blockquote className="serif text-balance text-[clamp(2.1rem,5.2vw,5rem)] leading-[1.06] text-paper">
                 <span aria-hidden className="text-accent">“</span>
-                {/* the quote comes into focus word by word */}
-                {t.quote.split(" ").map((w, k) => (
-                  <Fragment key={k}>
-                    {k > 0 && " "}
-                    <motion.span
-                      className="inline-block"
-                      initial={reduce ? false : { opacity: 0, filter: "blur(4px)", y: 6 }}
-                      animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1], delay: 0.05 + Math.min(k, 30) * 0.025 }}
-                    >
-                      {w}
-                    </motion.span>
-                  </Fragment>
-                ))}
+                {t.quote}
                 <span aria-hidden className="text-accent">”</span>
               </blockquote>
-              <figcaption className="mt-8 flex items-center gap-4 text-sm">
-                <span aria-hidden className="h-px w-10 bg-brand" />
-                <span>
-                  <span className="font-medium text-paper">{t.name}</span>
-                  <span className="text-muted">, {t.role}</span>
-                </span>
+              <figcaption className="mt-10 text-lg">
+                <span className="font-medium text-paper">{t.name}</span>
+                <span className="text-paper/65">, {t.role}</span>
               </figcaption>
             </motion.figure>
           </AnimatePresence>
         </div>
 
         {total > 1 && (
-          <div className="mt-10 flex items-center gap-3" role="group" aria-label="Choose a quote">
+          <div className="-ml-3.5 mt-8 flex items-center" role="group" aria-label="Choose a quote">
             {testimonials.map((q, n) => (
               <button
                 key={q.name + n}
@@ -88,10 +68,13 @@ export function Testimonials() {
                 onClick={() => setI(n)}
                 aria-label={`Quote ${n + 1} of ${total}, ${q.name}`}
                 aria-current={n === i}
-                className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ease-[var(--ease-out)] ${n === i ? "w-10 bg-brand" : "w-4 bg-paper/25 hover:bg-paper/60"}`}
-              />
+                className="grid size-11 place-items-center"
+              >
+                {/* a small moon for each quote, full for the one showing */}
+                <span className={`size-3.5 rounded-full border transition-colors duration-300 ease-[var(--ease-out)] ${n === i ? "border-brand bg-brand" : "border-paper/50 hover:border-paper"}`} />
+              </button>
             ))}
-            <span className="ml-3 text-[13px] text-muted tabular-nums">
+            <span className="ml-3 text-[15px] text-paper/65 tabular-nums">
               {String(i + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
             </span>
           </div>

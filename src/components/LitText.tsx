@@ -9,7 +9,7 @@ function Word({ word, at, total, accent, progress }: { word: string; at: number;
   const opacity = useTransform(progress, [start, start + 1 / total], [accent ? 0.75 : 0.47, 1]);
   return (
     <>
-      <motion.span style={{ opacity }} className={`inline-block ${accent ? "serif text-accent" : ""}`}>
+      <motion.span style={{ opacity }} data-reveal className={`inline-block pointer-coarse:opacity-100! ${accent ? "serif text-accent" : ""}`}>
         {word}
       </motion.span>
       {/* a real space between words, so screen readers and search engines read a sentence, not one long word */}
@@ -19,7 +19,8 @@ function Word({ word, at, total, accent, progress }: { word: string; at: number;
 }
 
 // A statement that lights up word by word as it's read down the page: the studio statement on the homepage, and
-// the challenge that opens each case study. `accent` words are set in the pink serif.
+// the challenge that opens each case study. `accent` words are set in the pink serif. On touch screens it is simply lit:
+// large text changing with every step of a scroll is what flickered on Android.
 export function LitText({ text, accent, className }: { text: string; accent?: string[]; className?: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.45"] });

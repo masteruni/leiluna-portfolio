@@ -1,9 +1,12 @@
 "use client";
 
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, Check, Copy, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { brief as briefOptions, services, site } from "@/content/site";
+import { brief as briefOptions, founders, services, site } from "@/content/site";
+import { useAnchor, useGoToBrief } from "@/lib/anchor";
 import { clearBriefPrefill, peekBriefPrefill, setBriefOpen, useBriefOpen, useBriefVersion } from "@/lib/brief";
 import { briefSubject, briefText, type BriefData } from "@/lib/message";
 import { newKey, send } from "@/lib/send";
@@ -13,12 +16,12 @@ import { isEmail, LIMITS } from "@/lib/validate";
 import { Eyebrow, MoonPhase } from "./Eyebrow";
 import { LineReveal } from "./LineReveal";
 import { Magnetic } from "./Magnetic";
+import { MoonRise } from "./MoonRise";
 import { buttonClass, chipClass, SwapLabel } from "./ui";
 import { TrustLine } from "./TrustLine";
 import { CallLink } from "./CallLink";
-import { FoundersLine } from "./FoundersLine";
 
-const label = "text-sm text-muted";
+const label = "text-[15px] text-paper/70";
 const briefCopyLabels = [
   ["idle", "Copy the brief"],
   ["done", "Copied"],
@@ -28,13 +31,9 @@ const sendLabels = [
   ["sending", "Sending…"],
   ["retry", "Try again"],
 ] as const;
-const emailCopyLabels = [
-  ["idle", "Copy email"],
-  ["done", "Copied"],
-] as const;
 
 const field =
-  "w-full border-b border-line bg-transparent py-3 text-paper outline-none transition-colors placeholder:text-muted focus:border-brand";
+  "w-full border-b border-paper/20 bg-transparent py-3 text-xl text-paper outline-none transition-colors placeholder:text-muted focus:border-brand focus-visible:outline-none! focus:shadow-[0_1px_0_0_var(--brand)]";
 // A field's error eases in rather than popping (CSS @starting-style); reduced motion keeps only the fade.
 const fieldError =
   "mt-2 text-sm text-accent transition-[opacity,translate] duration-200 ease-[var(--ease-out)] starting:-translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0";
@@ -44,7 +43,7 @@ function Choice({ legend, options, value, onChange }: { legend: string; options:
   return (
     <fieldset>
       <legend className={label}>{legend}</legend>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         {options.map((o) => (
           <button
             key={o}
@@ -54,7 +53,7 @@ function Choice({ legend, options, value, onChange }: { legend: string; options:
               if (value !== o) spark(e);
               onChange(value === o ? "" : o);
             }}
-            className={chipClass(value === o, "paper", "sm")}
+            className={chipClass(value === o, "paper", "md", "text-base!")}
           >
             {o}
           </button>
@@ -93,7 +92,7 @@ const STEP_TITLES = ["Who are we talking to?", "What can we help with?", "When, 
 // What the earlier steps came to, in four lines: read back before sending, and again once it has gone.
 function ReadBack({ d }: { d: Draft }) {
   return (
-    <dl className="mt-6 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+    <dl className="mt-8 grid grid-cols-[auto_1fr] gap-x-8 gap-y-2.5 text-[15px]">
       {[
         ["From", [d.name, d.brand].filter(Boolean).join(", ") || "Not set"],
         ["Needs", d.needs.join(", ") || "Not set"],
@@ -103,7 +102,7 @@ function ReadBack({ d }: { d: Draft }) {
         <div key={k} className="contents">
           <dt className="text-muted">{k}</dt>
           {/* long names and brands wrap inside the card rather than running out of it */}
-          <dd className={`min-w-0 [overflow-wrap:anywhere] ${v === "Not set" ? "text-paper/50" : "text-paper/85"}`}>{v}</dd>
+          <dd className={`min-w-0 [overflow-wrap:anywhere] ${v === "Not set" ? "text-muted" : "text-paper/90"}`}>{v}</dd>
         </div>
       ))}
     </dl>
@@ -124,10 +123,10 @@ function BriefSent({ d, onDone }: { d: Draft; onDone: () => void }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.25, ease: [0.16, 1, 0.3, 1] } }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="mx-auto mt-14 w-full max-w-3xl overflow-hidden rounded-[2rem] border border-line bg-ink-2/70 p-6 text-left backdrop-blur-xl sm:p-10"
+      className="mx-auto mt-12 w-full max-w-3xl overflow-hidden rounded-card border border-line bg-ink-2 p-6 text-left sm:p-12"
     >
-      <MoonPhase lit={1} className="size-10 text-paper" />
-      <h3 ref={title} tabIndex={-1} className="mt-6 font-display text-3xl font-semibold tracking-[-0.03em] outline-none sm:text-4xl">
+      <MoonPhase lit={1} className="size-14 text-paper" />
+      <h3 ref={title} tabIndex={-1} className="mt-6 font-display text-4xl font-semibold tracking-[-0.035em] outline-none sm:text-5xl">
         Brief sent.
       </h3>
       <p className="mt-3 max-w-xl text-lg leading-relaxed text-paper/70 [overflow-wrap:anywhere]">
@@ -135,7 +134,7 @@ function BriefSent({ d, onDone }: { d: Draft; onDone: () => void }) {
       </p>
       <ReadBack d={d} />
       <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-paper/70">
+        <p className="text-[15px] text-paper/70">
           Want to talk sooner? <CallLink from="brief sent">Book a free 30-min call</CallLink>
         </p>
         <button type="button" onClick={onDone} className={buttonClass("solid", "lg")}>
@@ -259,31 +258,28 @@ function Brief({ onDone }: { onDone: () => void }) {
           }
         });
       }}
-      className="mx-auto mt-14 w-full max-w-3xl overflow-hidden rounded-[2rem] border border-line bg-ink-2/70 p-6 text-left backdrop-blur-xl sm:p-10"
+      className="mx-auto mt-12 w-full max-w-5xl overflow-hidden rounded-card border border-line bg-ink-2 text-left lg:grid lg:grid-cols-[17rem_1fr]"
       aria-label="Project brief"
     >
-      {/* progress: one segment per step; reached steps can be revisited */}
-      <ol className="grid grid-cols-4 gap-2" aria-label="Brief steps">
+      {/* progress: a moon per step, waxing to full at the last; reached steps can be revisited */}
+      <ol className="close-steps" aria-label="Brief steps">
         {STEPS.map((title, n) => (
           <li key={title}>
             <button
               type="button"
               onClick={() => n !== step && goTo(n)}
               aria-current={n === step ? "step" : undefined}
-              className="group block w-full text-left pointer-coarse:min-h-11"
+              className="group flex min-h-11 min-w-11 items-center gap-3.5 max-lg:justify-center text-left text-base"
             >
-              <span className="block h-1 overflow-hidden rounded-full bg-paper/10">
-                <span
-                  className={`block h-full origin-left rounded-full bg-brand transition-transform duration-500 ease-[var(--ease-out)] ${n <= step ? "scale-x-100" : "scale-x-0"}`}
-                />
-              </span>
-              <span className={`mt-2 block text-xs transition-colors max-sm:sr-only ${n === step ? "text-paper" : "text-muted group-hover:text-paper/80"}`}>{title}</span>
+              <MoonPhase lit={n <= step ? (n + 1) / STEPS.length : 0} className="relative size-6 text-paper" />
+              <span className={`transition-colors max-lg:sr-only ${n === step ? "font-medium text-paper" : "text-paper/65 group-hover:text-paper"}`}>{title}</span>
             </button>
           </li>
         ))}
       </ol>
 
-      <div className="mt-8 min-h-[18rem]">
+      <div className="p-6 pt-5 sm:p-10 lg:p-12">
+      <div className="min-h-[19rem]">
         <AnimatePresence mode="wait" initial={false} custom={dir}>
           <motion.div
             key={step}
@@ -293,10 +289,10 @@ function Brief({ onDone }: { onDone: () => void }) {
             exit={reduce ? undefined : { opacity: 0, x: dir * -40 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           >
-            <p className="text-sm text-muted">
+            <p className="text-[15px] text-paper/65 lg:sr-only">
               Step {step + 1} of {STEPS.length}
             </p>
-            <h3 ref={focusTitle} tabIndex={-1} className="mt-1 font-display text-3xl font-semibold tracking-[-0.03em] outline-none sm:text-4xl">
+            <h3 ref={focusTitle} tabIndex={-1} className="font-display text-[2rem] font-semibold leading-[1.05] tracking-[-0.035em] outline-none max-lg:mt-2 sm:text-[2.75rem]">
               {STEP_TITLES[step]}
             </h3>
 
@@ -375,7 +371,7 @@ function Brief({ onDone }: { onDone: () => void }) {
                   </div>
                   <div>
                     <label htmlFor={`${id}-link`} className={label}>
-                      Where can we see it? <span className="text-paper/50">(optional)</span>
+                      Where can we see it? <span className="text-muted">(optional)</span>
                     </label>
                     <input
                       id={`${id}-link`}
@@ -395,7 +391,7 @@ function Brief({ onDone }: { onDone: () => void }) {
 
             {step === 1 && (
               <fieldset className="mt-8">
-                <legend className="text-paper/70">Pick everything that applies. You can add more later.</legend>
+                <legend className="text-lg text-paper/70">Pick everything that applies. You can add more later.</legend>
                 <div className="mt-5 flex flex-wrap gap-2">
                   {services.map((s) => {
                     const on = needs.includes(s.title);
@@ -408,7 +404,7 @@ function Brief({ onDone }: { onDone: () => void }) {
                           if (!on) spark(e);
                           toggle(s.title);
                         }}
-                        className={chipClass(on, "brand", "md")}
+                        className={chipClass(on, "brand", "md", "text-base! sm:px-5 sm:py-3")}
                       >
                         {s.title}
                       </button>
@@ -419,7 +415,7 @@ function Brief({ onDone }: { onDone: () => void }) {
             )}
 
             {step === 2 && (
-              <div className="mt-8 grid gap-8 sm:grid-cols-2">
+              <div className="mt-8 grid gap-10">
                 <Choice legend="Timeline" options={briefOptions.timelines} value={timeline} onChange={setTimeline} />
                 <Choice legend="Budget" options={briefOptions.budgets} value={budget} onChange={setBudget} />
               </div>
@@ -449,7 +445,7 @@ function Brief({ onDone }: { onDone: () => void }) {
 
       {/* A send that didn't go through: said plainly, next to the buttons that fix it. Nothing typed is lost. */}
       {step === last && (sending === "failed" || sending === "busy") && (
-        <div role="alert" className="mt-8 text-sm leading-relaxed transition-opacity duration-200 ease-[var(--ease-out)] starting:opacity-0">
+        <div role="alert" className="mt-8 text-[15px] leading-relaxed transition-opacity duration-200 ease-[var(--ease-out)] starting:opacity-0">
           <p className="font-medium text-accent">{sending === "busy" ? "That's a lot of tries in a row." : "We couldn't send your brief."}</p>
           <p className="mt-1 max-w-xl text-paper/70">
             {sending === "busy" ? "Give it a few minutes, then try again. " : "Nothing is lost: everything you wrote is still here. Try again, "}
@@ -463,9 +459,9 @@ function Brief({ onDone }: { onDone: () => void }) {
       )}
 
       <div className="mt-10 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex gap-6 text-sm text-muted">
+        <div className="flex gap-6 text-[15px] text-paper/70 max-sm:justify-center">
           {step > 0 && (
-            <button type="button" onClick={() => goTo(step - 1)} className="hover:text-paper pointer-coarse:min-h-11">
+            <button type="button" onClick={() => goTo(step - 1)} className="min-h-11 transition-colors pointer-coarse:min-w-11 hover:text-paper">
               Back
             </button>
           )}
@@ -479,11 +475,11 @@ function Brief({ onDone }: { onDone: () => void }) {
               setDir(-1);
               setStep(0);
             }}
-            className="hover:text-paper pointer-coarse:min-h-11"
+            className="min-h-11 transition-colors pointer-coarse:min-w-11 hover:text-paper"
           >
             Clear
           </button>
-          <button type="button" onClick={onDone} className="hover:text-paper pointer-coarse:min-h-11">
+          <button type="button" onClick={onDone} className="min-h-11 transition-colors pointer-coarse:min-w-11 hover:text-paper">
             Close
           </button>
         </div>
@@ -491,7 +487,7 @@ function Brief({ onDone }: { onDone: () => void }) {
           // A submit button, so Enter in a field moves on too (the form turns any submit before the last step into "next").
           <button
             type="submit"
-            className={buttonClass("solid", "lg", "gap-3")}
+            className={buttonClass("solid", "lg", "min-h-13 gap-3 px-7 text-base!")}
           >
             {step === 1 && !needs.length ? "Skip for now" : `Next: ${STEPS[step + 1]}`}
             <ArrowRight aria-hidden className="size-4" />
@@ -504,7 +500,7 @@ function Brief({ onDone }: { onDone: () => void }) {
                 spark(e);
                 copy();
               }}
-              className={buttonClass("outline", "lg")}
+              className={buttonClass("outline", "lg", "min-h-13 text-base! max-sm:flex-1")}
             >
               <SwapLabel current={copied ? "done" : "idle"} labels={briefCopyLabels} />
             </button>
@@ -512,7 +508,7 @@ function Brief({ onDone }: { onDone: () => void }) {
               type="submit"
               onClick={(e) => sending !== "sending" && spark(e)}
               aria-disabled={sending === "sending" || undefined}
-              className={buttonClass("primary", "lg", `gap-3 ${sending === "sending" ? "cursor-progress opacity-70" : ""}`)}
+              className={buttonClass("primary", "lg", `min-h-13 gap-3 px-7 text-base! max-sm:flex-1 ${sending === "sending" ? "cursor-progress opacity-70" : ""}`)}
             >
               <SwapLabel current={sending === "sending" ? "sending" : sending === "failed" || sending === "busy" ? "retry" : "idle"} labels={sendLabels} />
             </button>
@@ -520,7 +516,7 @@ function Brief({ onDone }: { onDone: () => void }) {
         )}
       </div>
       {step === last && sending !== "failed" && sending !== "busy" && (
-        <p className="mt-6 text-xs text-muted" aria-live="polite">
+        <p className="mt-6 text-sm text-paper/65" aria-live="polite">
           {sending === "mailed"
             ? `Your mail app should have opened with the brief filled in. If it didn't, copy the brief and send it to ${site.email}. We reply within ${site.replyTime}.`
             : `Goes straight to the studio. We reply within ${site.replyTime}.`}
@@ -528,12 +524,13 @@ function Brief({ onDone }: { onDone: () => void }) {
       )}
       {/* never shown to people; a bot that fills it in gives itself away (see src/lib/send.ts) */}
       <input ref={website} type="text" name="lu_extra" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
+      </div>
     </motion.form>
   );
 }
 
-// The main call to action, the same pink pill as the hero's "Start a project" at a larger size, so the page's one
-// action looks the same wherever it appears. On hover a light fill rises through it and the arrow moves forward.
+// The main call to action, the same pill as the hero's "Start a project" at a larger size. It stands on the pink
+// surface of the moon, so here it is moonlight white (the site's button for pink backgrounds) and turns pink on hover.
 function StartButton({ open, onClick }: { open: boolean; onClick: () => void }) {
   return (
     <Magnetic strength={0.2} className="inline-block">
@@ -542,15 +539,15 @@ function StartButton({ open, onClick }: { open: boolean; onClick: () => void }) 
         onClick={onClick}
         aria-expanded={open}
         aria-controls="project-brief"
-        className="press group relative inline-flex h-16 items-center gap-6 overflow-hidden rounded-full bg-brand pl-8 pr-2 text-lg font-medium text-on-brand sm:h-[4.5rem] sm:pl-9 sm:text-xl"
+        className="press group relative inline-flex h-18 items-center gap-7 overflow-hidden rounded-full bg-paper pl-9 pr-2.5 text-xl font-semibold tracking-[-0.01em] text-ink hover:text-on-brand sm:h-21 sm:gap-9 sm:pl-11 sm:pr-3 sm:text-2xl"
       >
-        <span className="absolute inset-0 translate-y-full rounded-full bg-paper transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-y-0 group-focus-visible:translate-y-0" />
+        <span className="absolute inset-0 translate-y-full rounded-full bg-brand transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-y-0 group-focus-visible:translate-y-0" />
         <span className="relative">{open ? "Close the brief" : "Start a project"}</span>
-        <span className="relative grid size-12 place-items-center rounded-full bg-ink text-paper sm:size-14">
+        <span className="relative grid size-13 place-items-center rounded-full bg-ink text-paper sm:size-15">
           {open ? (
-            <X aria-hidden className="size-5" />
+            <X aria-hidden className="size-6" />
           ) : (
-            <ArrowRight aria-hidden className="size-5 transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-x-0.5" />
+            <ArrowRight aria-hidden className="size-6 transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-x-0.5" />
           )}
         </span>
       </button>
@@ -558,17 +555,48 @@ function StartButton({ open, onClick }: { open: boolean; onClick: () => void }) 
   );
 }
 
-// The finale: a planet rises over the horizon while the call to action lands.
+// The two people a visitor will be writing to, with their faces large enough to recognise. Links to the founders
+// section. Driven by `founders` in src/content/site.ts; it only shows once every founder has a photo.
+function Founders() {
+  const anchor = useAnchor();
+  if (founders.some((f) => !f.photo)) return null;
+  return (
+    <Link href="/#founders" onClick={anchor} className="close-way group">
+      <span className="flex shrink-0 -space-x-5">
+        {founders.map((f) => (
+          <span key={f.name} className="close-face">
+            {/* the whole portrait, enlarged and slid so the face lands in the middle of the circle */}
+            <Image
+              src={f.photo!}
+              alt=""
+              width={360}
+              height={540}
+              sizes="230px"
+              className="absolute left-1/2 top-1/2 h-auto max-w-none"
+              style={{ width: `${f.face.zoom * 100}%`, translate: `${-f.face.x * 100}% ${-f.face.y * 100}%` }}
+            />
+          </span>
+        ))}
+      </span>
+      <span>
+        <span className="close-way-label">You work directly with</span>
+        <span className="close-way-value">{founders.map((f) => f.name).join(" and ")}</span>
+      </span>
+    </Link>
+  );
+}
+
+// The finale: the moon that has been waxing down the page rises, full width, and the one thing to do stands on it.
 export function Contact() {
   const ref = useRef<HTMLElement>(null);
   const [copied, setCopied] = useState(false);
   const brief = useBriefOpen();
   const briefVersion = useBriefVersion();
-  const setBrief = setBriefOpen;
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
-  // With reduced motion the planet doesn't rise: that's switched off in CSS (below), so server and browser agree.
-  const rise = useTransform(scrollYProgress, [0, 1], ["35%", "0%"]);
-  const glow = useTransform(scrollYProgress, [0.3, 1], [0.2, 1]);
+  const goToBrief = useGoToBrief();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start start"] });
+  // The moon comes up a little as the section arrives. It stays put on touch screens and with reduced motion: that's
+  // switched off in CSS (.close-rise), so the server's HTML and the browser's always match.
+  const rise = useTransform(scrollYProgress, [0, 1], [220, 0]);
 
   const copy = async () => {
     try {
@@ -582,73 +610,75 @@ export function Contact() {
   };
 
   return (
-    <section ref={ref} id="contact" className="night relative flex min-h-[100svh] flex-col justify-center overflow-hidden px-5 pb-36 pt-24 sm:px-10 md:pb-40 md:pt-20">
-      {/* rising planet: its rim is measured up from the foot of the section, so it stays under the last line of content
-          (the padding above keeps them apart) however tall the section gets, brief open or closed */}
-      <motion.div aria-hidden style={{ y: rise }} className="pointer-events-none absolute left-1/2 top-[calc(100%-6.5rem)] w-[170vw] -translate-x-1/2 motion-reduce:transform-none! md:top-[calc(100%-7rem)] md:w-[150vw]">
-        <motion.div
-          style={{ opacity: glow }}
-          className="aspect-square w-full rounded-full"
-          // pink limb + atmosphere, like the header artwork
-        >
-          <div
-            className="size-full rounded-full bg-ink"
-            style={{
-              boxShadow:
-                "0 -1px 0 0 var(--brand-2), 0 -10px 40px -4px var(--brand), 0 -60px 160px -20px rgb(234 106 142 / 0.45), inset 0 30px 80px -40px rgb(234 106 142 / 0.6)",
-            }}
-          />
-        </motion.div>
-      </motion.div>
-
-      <div className="relative mx-auto w-full max-w-7xl text-center">
-        <Eyebrow id="contact" />
-        <h2 className="mt-8 font-display text-[clamp(3.6rem,min(12vw,16svh),12rem)] font-bold leading-[0.85] tracking-[-0.05em]">
+    <section ref={ref} id="contact" className="close-contact night section relative overflow-hidden">
+      <div className="relative z-10 mx-auto w-full max-w-7xl text-center">
+        <Eyebrow id="contact" className="text-paper/70" />
+        <h2 className="close-headline font-display font-bold">
           <LineReveal
             inView
-            lines={["Let's build", <span key="b">your brand.</span>]}
+            lines={["Let’s build", "your brand."]}
           />
         </h2>
-        <p className="mx-auto mt-8 max-w-md text-lg text-paper/60">
+        <p className="section-intro mx-auto md:max-w-none">
           Tell us about your story. We&apos;ll reply within {site.replyTime} with ideas, not a sales script.
         </p>
+      </div>
 
-        <div className="mt-12 flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-10">
-          <StartButton
-            open={brief}
-            onClick={() => {
-              if (!brief) track("Start project", { from: "contact" });
-              setBrief((b) => !b);
-            }}
-          />
-          <div className="flex flex-col items-center gap-1 sm:items-start sm:border-l sm:border-line sm:pl-10">
-            <a href={`mailto:${site.email}`} onClick={() => track("Email clicked", { from: "contact" })} className="font-display text-2xl font-medium transition-colors pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center hover:text-accent sm:text-3xl">
-              {site.email}
-            </a>
-            <button
-              type="button"
-              onClick={(e) => {
-                spark(e);
-                copy();
+      {/* the top of the moon is the top edge of this box, so it always clears the words above it */}
+      <div className="relative mt-10 md:mt-12">
+        <motion.div aria-hidden style={{ y: rise }} className="close-rise absolute -inset-x-5 top-0 sm:-inset-x-10">
+          <MoonRise />
+        </motion.div>
+
+        <div className="relative z-10 mx-auto w-full max-w-7xl text-center">
+          <div className="close-start">
+            <StartButton
+              open={brief}
+              onClick={() => {
+                if (!brief) track("Start project", { from: "contact" });
+                setBriefOpen(!brief);
+                if (!brief) goToBrief(true); // it opens under the button, which is often below the screen
               }}
-              className="text-sm text-muted transition-colors hover:text-paper pointer-coarse:min-h-11 pointer-coarse:px-3">
-              <SwapLabel current={copied ? "done" : "idle"} labels={emailCopyLabels} />
-            </button>
+            />
           </div>
-        </div>
 
-        <p className="mt-8 text-paper/70">
-          Not sure where to start? <CallLink from="contact">Book a free 30-min call</CallLink> and we&apos;ll talk it through.
-        </p>
+          <div id="project-brief">
+            <AnimatePresence>{brief && <Brief key={briefVersion} onDone={() => setBriefOpen(false)} />}</AnimatePresence>
+          </div>
 
-        {/* who you'd work with and the brands we've worked with, right where the decision is made */}
-        <div className="mt-8 flex flex-col items-center gap-x-8 gap-y-3 lg:flex-row lg:justify-center">
-          <FoundersLine align="center" />
-          <TrustLine align="center" />
-        </div>
+          {/* who answers, and the two smaller ways in */}
+          <div className="close-ways">
+            <Founders />
+            <p className="close-way">
+              <span>
+                <span className="close-way-label">Not sure where to start?</span>
+                <CallLink from="contact" className="close-way-value">
+                  Book a free 30-min call
+                </CallLink>
+              </span>
+            </p>
+            <div className="close-way">
+              <span>
+                <span className="close-way-label">Prefer email?</span>
+                <a href={`mailto:${site.email}`} onClick={() => track("Email clicked", { from: "contact" })} className="close-way-value transition-colors hover:text-accent">
+                  {site.email}
+                </a>
+              </span>
+              <button
+                type="button"
+                aria-label={copied ? "Email copied" : "Copy email"}
+                onClick={(e) => {
+                  spark(e);
+                  copy();
+                }}
+                className="press -ml-2 grid size-11 shrink-0 place-items-center rounded-full text-paper/70 hover:text-paper"
+              >
+                {copied ? <Check aria-hidden className="size-5 text-accent" /> : <Copy aria-hidden className="size-5" />}
+              </button>
+            </div>
+          </div>
 
-        <div id="project-brief">
-          <AnimatePresence>{brief && <Brief key={briefVersion} onDone={() => setBrief(false)} />}</AnimatePresence>
+          <TrustLine align="center" className="text-[15px]" />
         </div>
       </div>
     </section>

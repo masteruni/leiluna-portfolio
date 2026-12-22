@@ -22,7 +22,7 @@ export function ScrollOrbit() {
       style={{ opacity }}
       onClick={() => (lenis ? lenis.scrollTo(0, { duration: 2 }) : window.scrollTo({ top: 0, behavior: "smooth" }))}
       aria-label="Back to top"
-      className={`${over} fixed bottom-6 right-6 z-[60] hidden size-14 rounded-full bg-ink/60 backdrop-blur-md transition-transform duration-300 ease-[var(--ease-out)] hover:scale-110 active:scale-[0.97] md:block`}
+      className={`${over} group fixed bottom-6 right-6 z-[60] hidden size-14 rounded-full bg-ink/85 text-paper transition-transform duration-300 ease-[var(--ease-out)] hover:scale-105 active:scale-[0.97] md:block`}
     >
       <svg viewBox="0 0 56 56" className="size-full overflow-visible" aria-hidden>
         <circle cx="28" cy="28" r="21" fill="none" stroke="var(--line)" />
@@ -33,13 +33,20 @@ export function ScrollOrbit() {
           r="21"
           fill="none"
           stroke="var(--brand)"
-          strokeWidth="1.2"
+          strokeWidth="1.5"
           strokeDasharray={2 * Math.PI * 21}
           strokeDashoffset={dash}
           transform="rotate(-90 28 28)"
         />
-        <circle cx="28" cy="28" r="5" fill="var(--ink)" stroke="var(--brand)" />
-        <circle cx="26.5" cy="26.5" r="3.4" fill="var(--brand)" opacity="0.9" />
+        <path
+          d="M28 34V22.5M23 27l5-5 5 5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="transition-transform duration-300 ease-[var(--ease-out)] group-hover:-translate-y-0.5"
+        />
         <motion.circle cx={cx} cy={cy} r="3.2" fill="var(--paper)" />
       </svg>
     </motion.button>

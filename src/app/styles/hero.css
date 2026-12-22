@@ -1,1 +1,167 @@
 /* The front page and "Trusted by". Plain CSS (loaded after globals.css); the colours are the variables in globals.css. */
+
+/* ── The reel wall (HeroWall.tsx) ──
+   Three rings of 9:16 covers around one point far below the screen, so each row is an arc that follows the horizon.
+   Everything is counted in tile widths (--w): --far is the outer ring's radius, and each ring in is one tile height and
+   gap (1.85) smaller. --step is the angle from one tile to the next: 1.075 tile widths along the arc. */
+.hero {
+  --w: max(13.6vw, 22.5svh);
+  --far: 17;
+  --lift: -0.55; /* where the outer ring's middle tile starts, in tile widths from the top of the screen */
+  min-height: 100svh;
+}
+/* a phone is only three tiles wide: a tighter curve and a row that starts at the top, so the arc still shows */
+@media (max-width: 1023px) { .hero { --far: 7; --lift: 0.04; } }
+.hero-ring {
+  --radius: calc(var(--far) - var(--k) * 1.853);
+  --step: calc(1rad * 1.075 / var(--radius));
+  position: absolute;
+  left: 50%;
+  top: calc(var(--w) * (var(--lift) + 1.778 + var(--far)));
+  width: 0;
+  height: 0;
+  animation: hero-orbit 190s linear infinite;
+}
+.hero-ring-back { animation-direction: reverse; animation-duration: 230s; }
+@keyframes hero-orbit { to { transform: rotate(calc(8 * var(--step))); } }
+.hero-tile {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--w) / -2);
+  width: var(--w);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: calc(var(--w) * 0.075);
+  background: var(--ink-2);
+  transform: rotate(calc(var(--slot) * var(--step))) translateY(calc(var(--w) * var(--radius) * -1));
+  transform-origin: 50% 100%;
+}
+.hero[data-away] .hero-ring,
+[data-zoomed] .hero-ring { animation-play-state: paused; }
+
+/* Night behind the copy (with a little more behind the wide headline and the row of numbers), nothing at the edges: the
+   covers keep their own colours there. (Phones have no room beside the
+   words, so there the light is all above them.) */
+.hero-shade { background: linear-gradient(rgb(5 5 6 / 0.7), rgb(5 5 6 / 0.1) 13%, transparent 19%, rgb(5 5 6 / 0.9) 31%, var(--ink) 37%); }
+@media (min-width: 640px) { .hero-shade { background: linear-gradient(rgb(5 5 6 / 0.7), transparent 12%, transparent 22%, rgb(5 5 6 / 0.92) 38%, var(--ink) 48%); } }
+@media (min-width: 1024px) {
+  .hero-shade {
+    background:
+      linear-gradient(rgb(5 5 6 / 0.82), transparent 17%),
+      radial-gradient(ellipse 47% 22% at 50% 30%, rgb(5 5 6 / 0.88) 55%, transparent),
+      radial-gradient(ellipse 66% 17% at 50% 85%, rgb(5 5 6 / 0.93) 58%, transparent),
+      radial-gradient(ellipse 50% 60% at 50% 58%, var(--ink) 46%, rgb(5 5 6 / 0.93) 62%, rgb(5 5 6 / 0.6) 78%, rgb(5 5 6 / 0.2) 92%, transparent 103%);
+  }
+}
+
+/* Touch screens hold still: Chrome on Android redraws every moving layer at each step of a pinch-zoom, which showed as
+   flicker. The rings simply stay where they load, whole tiles at the edges, and the spare set isn't drawn. */
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .hero-ring { animation: none; }
+  .hero-tile-spare { display: none; }
+}
+
+/* ── The copy ── */
+.hero-copy {
+  min-height: 100svh;
+  justify-content: flex-end;
+  padding: 12.5rem 1.25rem 3rem;
+}
+.hero-title { align-self: stretch; margin-inline: -1.25rem; font-size: 13.3vw; line-height: 0.86; letter-spacing: -0.045em; white-space: nowrap; }
+/* (each line is as wide as the screen, so a long word isn't cut at the sides as it leaves) */
+/* each line's mask (LineReveal.tsx) reaches past the letters, so the top of the f and the tails of the p's aren't cut */
+.hero-line { padding-block: 0.12em 0.26em; margin-bottom: -0.32em; }
+.hero-line:last-child { margin-bottom: -0.2em; }
+.hero-word { clip-path: inset(-0.12em -100vw -0.16em); }
+.hero-aside { padding-right: 0.06em; font-size: 1.12em; line-height: 0; letter-spacing: -0.025em; }
+.hero-intro { margin-top: 1rem; max-width: 46rem; text-wrap: balance; font-size: 1.0625rem; line-height: 1.5; }
+.hero-actions { margin-top: 1.375rem; }
+/* side by side on all but the narrowest phones, so the numbers below make the first screen too */
+@media (min-width: 360px) and (max-width: 639px) {
+  .hero-actions { flex-direction: row; gap: 0.625rem; }
+  .hero-actions > * { flex: 1; }
+}
+.hero-start, .hero-browse { min-height: 3.5rem; padding-inline: 0.75rem; font-size: 1rem; white-space: nowrap; }
+.hero-start-moon {
+  left: 50%;
+  top: 50%;
+  width: 115%;
+  aspect-ratio: 1;
+  margin: calc(115% / -2) 0 0 calc(115% / -2);
+  border-radius: 50%;
+  transform: translateY(75%);
+  transition: transform 0.6s var(--ease-out);
+}
+@media (hover: hover) { .hero-start:hover .hero-start-moon { transform: none; } }
+.hero-start:focus-visible .hero-start-moon { transform: none; }
+.hero-ways { margin-top: 0.875rem; column-gap: 1.5rem; font-size: 1rem; line-height: 1.5; }
+@media (pointer: coarse) { .hero-ways > :is(a, button) { min-height: 2.75rem; display: inline-flex; align-items: center; } }
+
+.hero-proof { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; width: 100%; max-width: 34rem; margin-top: 1rem; }
+.hero-stat { display: flex; flex-direction: column-reverse; align-items: center; }
+.hero-stat dt { font-size: 0.8125rem; line-height: 1.3; }
+.hero-stat dd { font-size: 2.125rem; line-height: 1.05; letter-spacing: -0.045em; }
+
+@media (min-width: 640px) {
+  .hero-copy { padding-inline: 2.5rem; padding-bottom: 6rem; }
+  .hero-title { font-size: 12vw; margin-inline: -2.5rem; }
+  .hero-intro { font-size: 1.25rem; }
+  .hero-start, .hero-browse { padding-inline: 2rem; font-size: 1.0625rem; }
+  .hero-proof { margin-top: 2rem; }
+  .hero-stat dt { font-size: 1rem; }
+  .hero-stat dd { font-size: 3rem; }
+}
+@media (min-width: 1024px) {
+  .hero-copy { justify-content: center; padding-block: clamp(5.25rem, 12svh, 8rem) clamp(4.5rem, 11svh, 7rem); }
+  .hero-title { font-size: clamp(4rem, min(9.7vw, 18svh), 12rem); }
+  .hero-intro { margin-top: clamp(0.875rem, 2.6svh, 1.75rem); font-size: clamp(1.125rem, 2.3svh, 1.375rem); }
+  .hero-actions { margin-top: clamp(1.125rem, 3.2svh, 2.25rem); }
+  .hero-ways { margin-top: clamp(0.5rem, 1.8svh, 1.25rem); }
+  /* one line, a pink dot between the numbers */
+  .hero-proof { display: flex; width: auto; max-width: none; margin-top: clamp(0.75rem, 4svh, 3rem); }
+  .hero-stat { flex-direction: row-reverse; align-items: baseline; gap: 0.75rem; }
+  .hero-stat dt { font-size: 1.0625rem; }
+  .hero-stat dd { font-size: clamp(2.75rem, min(4vw, 6.6svh), 4.25rem); line-height: 1; }
+  .hero-stat + .hero-stat::after {
+    content: "";
+    align-self: center;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin-inline: 1.25rem 0.875rem;
+    border-radius: 50%;
+    background: var(--brand);
+  }
+}
+
+/* ── The horizon (HorizonLoop.tsx) ── */
+.hero-horizon { height: clamp(3.5rem, 7vw, 6.875rem); margin-top: calc(clamp(3.5rem, 7vw, 6.875rem) * -1); }
+.hero-dawn {
+  bottom: 0;
+  height: 230%;
+  background: radial-gradient(ellipse 46% 78% at 50% 100%, rgb(234 106 142 / 0.42), rgb(234 106 142 / 0.14) 50%, transparent);
+}
+
+/* ── "Trusted by" (TrustedBy.tsx) ── */
+.trusted-heading { font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1; letter-spacing: -0.045em; }
+.trusted-rows { margin-top: clamp(2rem, 3.6vw, 3.25rem); display: grid; gap: clamp(1.5rem, 2.6vw, 2.5rem); }
+/* the edges fade into the page with two flat overlays: cheaper than a mask over moving rows */
+.trusted-rows::before,
+.trusted-rows::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  width: 14%;
+  pointer-events: none;
+}
+.trusted-rows::before { left: 0; background: linear-gradient(90deg, var(--ink), transparent); }
+.trusted-rows::after { right: 0; background: linear-gradient(-90deg, var(--ink), transparent); }
+.trusted-brand { gap: clamp(0.875rem, 1.4vw, 1.375rem); padding-inline: clamp(1.25rem, 2.6vw, 2.75rem); font-size: clamp(1.5rem, 2.7vw, 2.5rem); letter-spacing: -0.035em; }
+.trusted-mark { width: clamp(3.25rem, 5.4vw, 5rem); aspect-ratio: 1; }
+.trusted-drift { animation: trusted-drift 90s linear infinite; }
+.trusted-drift-back { animation-direction: reverse; animation-duration: 104s; }
+@keyframes trusted-drift { to { transform: translate3d(-50%, 0, 0); } }
+.trusted-rows:hover .trusted-drift,
+.trusted-rows[data-away] .trusted-drift,
+[data-zoomed] .trusted-drift { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .trusted-drift { animation: none; } }

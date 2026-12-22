@@ -1,176 +1,152 @@
 "use client";
 
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTime, useTransform, type Variants } from "motion/react";
+import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useLenis } from "lenis/react";
 import { useRef, useState } from "react";
 import { services } from "@/content/site";
 import { Eyebrow } from "./Eyebrow";
+import { Globe } from "./Globe";
 import { Mark } from "./Mark";
 
-const CX = 300;
-const CY = 300;
+// The orbits are ellipses seen at an angle, measured as a share of the stage's width (see .orbit-stage in story.css).
+const radius = (i: number) => 0.185 + i * 0.067;
+const FLATTEN = 0.5;
+const TILT = -14; // degrees
+const STEP = 72; // how far everything turns from one service to the next
+// Where each planet comes to rest while its service is in view: at the front right, clear of the text, and set so the
+// next planet waiting its turn behind it is never hidden.
+const dock = [20, 8, 18, 25, 58];
 
-function OrbitPlanet({ i, active, label }: { i: number; active: boolean; label: string }) {
-  const time = useTime();
-  const reduce = useReducedMotion();
-  const rx = 80 + i * 48;
-  const ry = rx * 0.36;
-  const speed = 0.00022 / (1 + i * 0.35);
-  const phase = i * 1.7;
-  const angle = useTransform(time, (t) => (reduce ? phase : phase + t * speed * Math.PI * 2));
-  const x = useTransform(angle, (a) => CX + rx * Math.cos(a));
-  const y = useTransform(angle, (a) => CY + ry * Math.sin(a));
-  // the name tag rides just above its planet (and tilts with the whole system)
-  const labelY = useTransform(y, (v) => v - 18);
+const rad = (deg: number) => (deg * Math.PI) / 180;
+const px = (v: number) => (v * 100).toFixed(3); // as cqw, rounded so the server and the browser write the same thing
+
+// A planet's place on the stage for a given turn of the system, tilt included.
+function place(i: number, turn: number) {
+  const a = rad(dock[i] + (turn - i) * STEP);
+  const x = radius(i) * Math.cos(a);
+  const y = radius(i) * FLATTEN * Math.sin(a);
+  const t = rad(TILT);
+  return { x: x * Math.cos(t) - y * Math.sin(t), y: x * Math.sin(t) + y * Math.cos(t), front: Math.sin(a) };
+}
+
+// One service's planet. It grows as it comes to the front and its service takes over, and shrinks away behind the
+// light. Only transforms move, on small elements, and nothing runs while the system is at rest.
+function OrbitPlanet({ i, active, turn, onPick }: { i: number; active: boolean; turn: MotionValue<number>; onPick: () => void }) {
+  const near = (t: number) => Math.max(0, 1 - Math.abs(t - i));
+  const size = (t: number) => {
+    const n = near(t);
+    return 0.3 + 0.07 * place(i, t).front + 0.66 * n * n * (3 - 2 * n);
+  };
+  const at = (t: number) => {
+    const p = place(i, t);
+    return `translate(${px(p.x)}cqw, ${px(p.y)}cqw)`;
+  };
+  const transform = useTransform(turn, (t) => `${at(t)} scale(${size(t).toFixed(3)})`);
+  // the name sits just under its planet, whatever size that is. Only the service in view is named, so the names never
+  // pile up on the lines; with a mouse the others name themselves on hover (the five also run along the foot).
+  const tag = useTransform(turn, (t) => `${at(t)} translate(-50%, calc(${px(0.0775 * size(t))}cqw + 0.7rem))`);
+  const light = useTransform(turn, (t) => {
+    const p = place(i, t);
+    return `rotate(${((Math.atan2(-p.y, -p.x) * 180) / Math.PI).toFixed(2)}deg)`;
+  });
+  const zIndex = useTransform(turn, (t) => (place(i, t).front < 0 ? 1 : 3));
   return (
     <>
-      <ellipse
-        cx={CX}
-        cy={CY}
-        rx={rx}
-        ry={ry}
-        fill="none"
-        stroke={active ? "var(--brand)" : "var(--line)"}
-        strokeWidth={active ? 1.5 : 1}
-        className="transition-[stroke,stroke-width] duration-500"
-      />
-      <motion.circle cx={x} cy={y} r={active ? 9 : 4} fill={active ? "var(--brand)" : "var(--paper)"} className="transition-[r] duration-500" />
-      {active && (
-        <>
-          <motion.circle cx={x} cy={y} r={22} fill="var(--brand)" opacity={0.18} />
-          {/* a single ripple as this orbit lights up, so the eye lands on the planet that just took over (hidden in
-              CSS with reduced motion, rather than left out, so server and browser markup stay the same) */}
-          <motion.circle
-            cx={x}
-            cy={y}
-            fill="none"
-            stroke="var(--brand)"
-            strokeWidth={1}
-            className="motion-reduce:hidden"
-            initial={{ r: 10, opacity: 0.7 }}
-            animate={{ r: 46, opacity: 0 }}
-            transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-          />
-          <motion.text
-            x={x}
-            y={labelY}
-            textAnchor="middle"
-            fill="var(--paper)"
-            fontSize="13"
-            fontFamily="var(--font-outfit), sans-serif"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.9 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            {label}
-          </motion.text>
-        </>
-      )}
+      {/* a shortcut for the mouse; the list under the stage does the same for keyboards and screen readers */}
+      <motion.button type="button" aria-hidden tabIndex={-1} onClick={onPick} className="orbit-planet orbit-hit" data-on={active || undefined} style={{ transform, zIndex }}>
+        <Globe i={i} sizes="16vw" shade={<motion.span className="orbit-shade" style={{ transform: light }} />} />
+        {/* the four at rest sit back in the dusk, so one planet leads */}
+        <span className="orbit-rest" />
+      </motion.button>
+      <motion.span className="orbit-tag" data-on={active || undefined} style={{ transform: tag, zIndex }}>
+        {services[i].short}
+      </motion.span>
     </>
   );
 }
 
-function OrbitSystem({ active }: { active: number }) {
+function OrbitSystem({ active, turn, onPick }: { active: number; turn: MotionValue<number>; onPick: (i: number) => void }) {
   return (
-    <svg viewBox="0 0 600 600" className="h-auto w-full -rotate-12 scale-125 overflow-visible" aria-hidden>
-      <defs>
-        <radialGradient id="core">
-          <stop offset="0%" stopColor="var(--brand)" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="var(--brand)" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx={CX} cy={CY} r="90" fill="url(#core)" />
+    <div className="orbit-stage" aria-hidden>
+      <div className="orbit-core" />
+      <svg viewBox="-500 -500 1000 1000" className="absolute inset-0 size-full overflow-visible">
+        <defs>
+          {/* the lines fade out towards the text */}
+          <linearGradient id="orbit-line" gradientUnits="userSpaceOnUse" x1="-430" x2="60" y1="0" y2="0">
+            <stop offset="0" stopColor="var(--paper)" stopOpacity="0.05" />
+            <stop offset="1" stopColor="var(--paper)" stopOpacity="0.3" />
+          </linearGradient>
+          <linearGradient id="orbit-lit" gradientUnits="userSpaceOnUse" x1="-430" x2="100" y1="0" y2="0">
+            <stop offset="0" stopColor="var(--brand)" stopOpacity="0.2" />
+            <stop offset="1" stopColor="var(--brand)" />
+          </linearGradient>
+        </defs>
+        <g transform={`rotate(${TILT})`}>
+          {services.map((s, i) => (
+            <g key={s.id}>
+              <ellipse className="orbit-ring" rx={radius(i) * 1000} ry={radius(i) * 1000 * FLATTEN} />
+              <ellipse className="orbit-ring-lit" data-on={i === active || undefined} rx={radius(i) * 1000} ry={radius(i) * 1000 * FLATTEN} />
+            </g>
+          ))}
+        </g>
+      </svg>
+      <Mark width={184} height={192} className="absolute left-1/2 top-1/2 z-[2] h-auto w-[13%] -translate-x-1/2 -translate-y-1/2" />
       {services.map((s, i) => (
-        <OrbitPlanet key={s.id} i={i} active={i === active} label={s.short} />
+        <OrbitPlanet key={s.id} i={i} active={i === active} turn={turn} onPick={() => onPick(i)} />
       ))}
-    </svg>
+    </div>
   );
 }
 
-// One service handing over to the next. `dir` is the way the page is being scrolled (1 down, -1 up): the new
-// service arrives from that side and the old one leaves ahead of it, quickly, so a fast scroll through all five
-// never queues up half-faded text. With reduced motion it's a plain crossfade.
-const handOver: Variants = {
-  enter: (dir: number) => ({ opacity: 0, y: 36 * dir }),
-  center: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } },
-  exit: (dir: number) => ({ opacity: 0, y: -20 * dir, transition: { duration: 0.18, ease: [0.4, 0, 1, 1] } }),
-};
-
-function Detail({ i, dir }: { i: number; dir: number }) {
-  const s = services[i];
-  return (
-    <motion.div key={s.id} custom={dir} variants={handOver} initial="enter" animate="center" exit="exit">
-      <h3 className="font-display text-[clamp(2.4rem,4.6vw,4.8rem)] font-semibold leading-[0.95] tracking-[-0.04em] short:text-[clamp(1.9rem,6svh,3.4rem)]">{s.title}</h3>
-      <p className="mt-6 max-w-lg text-lg leading-relaxed text-paper/70 short:mt-3 short:text-base">{s.blurb}</p>
-      <ul className="mt-10 grid max-w-xl grid-cols-2 gap-x-6 gap-y-3 text-sm text-paper/80 short:mt-4 short:gap-y-1 short:text-xs">
-        {s.items.map((it, k) => (
-          <motion.li
-            key={it}
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.12 + k * 0.03, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="flex gap-3 border-t border-line pt-3 short:pt-1"
-          >
-            <span className="text-accent">✦</span>
-            {it}
-          </motion.li>
-        ))}
-      </ul>
-    </motion.div>
-  );
-}
-
-// Phones and tablets: one service open at a time, so the list stays scannable.
+// Phones and tablets: each service opens and closes on its own, so opening one never folds another away above it and
+// throws the tapped row off the screen. The closed ones keep their text in the page (folded away), for search engines.
 function MobileServices() {
-  const [openId, setOpenId] = useState<string | null>(services[0].id);
-  const reduce = useReducedMotion();
+  const [open, setOpen] = useState<string[]>([services[0].id]);
   return (
-    <ol className="divide-y divide-line border-t border-line">
-      {services.map((s) => {
-        const open = openId === s.id;
+    <ol className="-mx-2 grid gap-2 sm:mx-0">
+      {services.map((s, i) => {
+        const isOpen = open.includes(s.id);
         return (
-          <li key={s.id}>
-            <button
-              type="button"
-              aria-expanded={open}
-              aria-controls={`service-${s.id}`}
-              onClick={() => setOpenId(open ? null : s.id)}
-              className="flex w-full items-start gap-5 py-6 text-left"
-            >
-              <span className="flex-1">
-                <span className="block font-display text-3xl font-semibold leading-[0.95] tracking-[-0.03em] sm:text-4xl">{s.title}</span>
-                <span className="mt-3 block text-sm text-paper/60 sm:text-base">{s.blurb}</span>
-              </span>
-              <span
-                aria-hidden
-                className={`mt-1 grid size-9 shrink-0 place-items-center rounded-full border border-line text-lg transition-[rotate,background-color,border-color,color] duration-300 ease-[var(--ease-out)] ${
-                  open ? "rotate-45 border-brand bg-brand text-on-brand" : "text-paper/70"
-                }`}
+          <li key={s.id} className="orbit-row" data-open={isOpen || undefined}>
+            <svg viewBox="-368 -368 736 736" aria-hidden className="orbit-row-lines">
+              {[62, 104, 152].map((r, k) => (
+                <circle key={r} r={r} fill="none" stroke="var(--brand)" strokeOpacity={0.45 - k * 0.14} />
+              ))}
+            </svg>
+            <h3>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={`service-${s.id}`}
+                onClick={() => setOpen((ids) => (isOpen ? ids.filter((id) => id !== s.id) : [...ids, s.id]))}
+                className="relative flex w-full items-center gap-5 px-4 py-5 text-left sm:gap-7 sm:px-6"
               >
-                +
-              </span>
-            </button>
-            <AnimatePresence initial={false}>
-              {open && (
-                <motion.div
-                  id={`service-${s.id}`}
-                  key="items"
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0, transition: { duration: reduce ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] } }}
-                  transition={{ duration: reduce ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  className="overflow-hidden"
-                >
-                  <ul className="flex flex-wrap gap-2 pb-8 pl-9">
-                    {s.items.map((it) => (
-                      <li key={it} className="rounded-full border border-line px-3 py-1.5 text-xs text-paper/80">
-                        {it}
-                      </li>
-                    ))}
-                  </ul>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                <span aria-hidden className="orbit-row-globe">
+                  {/* (the ringed one a little smaller, so its ring stays clear of the name) */}
+                  <span className={`absolute inset-0 ${i === 2 ? "scale-[0.8]" : ""}`}>
+                    <Globe i={i} sizes="5rem" shade={<span className="orbit-shade rotate-[-35deg]" />} />
+                  </span>
+                </span>
+                <span className="flex-1 font-display text-[1.7rem] font-semibold leading-none tracking-[-0.035em] sm:text-4xl sm:leading-none">{s.title}</span>
+                {/* a plus that loses its upright when open */}
+                <svg viewBox="0 0 20 20" aria-hidden className={`size-5 shrink-0 transition-[rotate,color] duration-300 ease-[var(--ease-out)] ${isOpen ? "rotate-180 text-accent" : "text-paper/70"}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                  <path d="M3 10h14" />
+                  <path d="M10 3v14" className={`transition-opacity duration-200 ${isOpen ? "opacity-0" : ""}`} />
+                </svg>
+              </button>
+            </h3>
+            <div id={`service-${s.id}`} className="orbit-fold" data-open={isOpen || undefined}>
+              <div className="relative min-h-0 overflow-hidden px-5 sm:px-7">
+                <p className="pt-3 text-lg leading-relaxed text-paper/85">{s.blurb}</p>
+                <ul className="mt-4 pb-4 sm:grid sm:grid-cols-2 sm:gap-x-8">
+                  {s.items.map((it) => (
+                    <li key={it} className="border-t border-line py-3 text-base leading-snug text-paper/85">
+                      {it}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </li>
         );
       })}
@@ -178,25 +154,37 @@ function MobileServices() {
   );
 }
 
+// The system rests on each service for a while, then turns to the next: 0 to 0.3 and 0.7 to 1 of the way are still.
+const dwell = (pos: number) => {
+  const p = Math.min(services.length - 1, Math.max(0, pos));
+  const f = Math.min(1, Math.max(0, (p - Math.floor(p) - 0.3) / 0.4));
+  return Math.floor(p) + f * f * (3 - 2 * f);
+};
+
 export function Orbits() {
   const ref = useRef<HTMLDivElement>(null);
-  // the service in view, and which way the visitor was scrolling when it took over (1 down, -1 up)
-  const [{ active, dir }, setView] = useState({ active: 0, dir: 1 });
+  const [active, setActive] = useState(0);
   const reduce = useReducedMotion();
   const lenis = useLenis();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  // How far the system has turned, in services. With a mouse it follows the scroll; on touch screens, where scrolling
+  // runs ahead of the page's scripts, it turns once per service instead, so it never stutters behind the finger.
+  const wanted = useMotionValue(0);
+  const turn = useSpring(wanted, { stiffness: 70, damping: 19 });
   useMotionValueEvent(scrollYProgress, "change", (p) => {
     const next = Math.min(services.length - 1, Math.floor(p * services.length));
-    setView((v) => (v.active === next ? v : { active: next, dir: next > v.active ? 1 : -1 }));
+    setActive(next);
+    if (reduce) turn.jump(next);
+    else wanted.set(window.matchMedia("(pointer: coarse)").matches ? next : dwell(p * services.length - 0.5));
   });
-  const bar = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
 
   const jump = (i: number) => {
     const el = ref.current;
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    const span = el.offsetHeight - window.innerHeight;
-    lenis?.scrollTo(top + (span * (i + 0.5)) / services.length, { duration: 1.2 });
+    const to = top + ((el.offsetHeight - window.innerHeight) * (i + 0.5)) / services.length;
+    if (lenis) lenis.scrollTo(to, { duration: 1.2 });
+    else window.scrollTo({ top: to });
   };
 
   return (
@@ -204,56 +192,55 @@ export function Orbits() {
       {/* Desktop: pinned orbital system */}
       {/* One screen for the pinned view itself, then 28% of a screen of scrolling per service: long enough to read
           each one on the way past, short enough that five of them don't hold the page for three screens. */}
-      <div ref={ref} className="hidden lg:block" style={{ height: `${100 + services.length * 28}vh` }}>
-        <div className="sticky top-0 flex h-svh flex-col overflow-hidden px-10 pb-10 pt-28 short:pb-5 short:pt-20">
+      <div ref={ref} className="orbit-pin hidden lg:block" style={{ height: `${100 + services.length * 28}vh` }}>
+        <div className="sticky top-0 flex h-svh flex-col overflow-hidden px-10 pb-8 pt-28 short:pb-4 short:pt-20">
+          <OrbitSystem active={active} turn={turn} onPick={jump} />
           {/* the head and the foot share the content's width, so the eyebrow lines up with every other section's */}
-          <div className="mx-auto flex w-full max-w-7xl shrink-0 items-end justify-between">
+          <div className="pointer-events-none relative z-10 mx-auto w-full max-w-7xl shrink-0">
             <Eyebrow id="services" as="h2" />
-            <p className="font-display text-sm tabular-nums text-muted">
-              <span className="text-3xl font-semibold text-paper">{active + 1}</span> of {services.length}
-            </p>
           </div>
 
-          <div className="mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-cols-[1.1fr_1fr] items-center gap-16">
-            <div className="relative min-h-[460px] short:min-h-0">
-              <AnimatePresence mode="wait" custom={reduce ? 0 : dir} initial={false}>
-                <Detail key={active} i={active} dir={reduce ? 0 : dir} />
-              </AnimatePresence>
-            </div>
-            {/* on short screens the orbit is sized by the height left over, not the column width */}
-            <div className="relative short:mx-auto short:w-[min(100%,calc(100svh-15rem))]">
-              <OrbitSystem active={active} />
-              <Mark
-                width={92}
-                height={96}
-                className="absolute left-1/2 top-1/2 h-24 w-auto -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_0_30px_rgba(234,106,142,0.6)]"
-              />
-            </div>
+          <div className="pointer-events-none relative z-10 mx-auto grid min-h-0 w-full max-w-7xl flex-1 content-center">
+            {services.map((s, i) => (
+              <div key={s.id} className="orbit-detail" data-on={i === active || undefined}>
+                <h3 className="orbit-title title-inner">{s.title}</h3>
+                <p className="mt-6 max-w-[min(33rem,41vw)] text-xl leading-relaxed text-paper/80 max-xl:mt-4 max-xl:text-lg short:mt-4 short:text-[1.0625rem] short:leading-normal">{s.blurb}</p>
+                <ul className="mt-8 grid max-w-[min(33rem,41vw)] grid-cols-2 gap-x-7 max-xl:mt-5 max-xl:gap-x-5 short:mt-4">
+                  {s.items.map((it) => (
+                    <li key={it} className="border-t border-line py-2.5 text-[1.0625rem] leading-snug text-paper/90 max-xl:py-2 max-xl:text-[0.9375rem] short:py-[0.4rem] short:text-[0.9375rem]">
+                      {it}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
 
-          <div className="mx-auto flex w-full max-w-7xl shrink-0 items-center gap-8">
-            <div className="flex gap-6">
+          {/* where you are among the five, and a way to go straight to one (clear of the scroll moon in the corner) */}
+          <div className="relative z-10 mx-auto w-full max-w-7xl shrink-0 pr-16 2xl:pr-0">
+            <div className="relative h-0.5 overflow-hidden rounded-full bg-paper/15">
+              <motion.div className="absolute inset-0 origin-left bg-brand" style={{ scaleX: scrollYProgress }} />
+            </div>
+            <div className="grid grid-cols-5 gap-4">
               {services.map((s, i) => (
                 <button
                   key={s.id}
                   type="button"
+                  aria-current={i === active || undefined}
                   onClick={() => jump(i)}
-                  className={`text-sm transition-colors ${i === active ? "text-paper" : "text-muted hover:text-paper"}`}
+                  className={`min-h-11 pt-1 text-left text-base transition-colors duration-200 ${i === active ? "font-medium text-paper" : "text-muted hover:text-paper"}`}
                 >
                   {s.short}
                 </button>
               ))}
-            </div>
-            <div className="h-px flex-1 bg-line">
-              <motion.div className="h-px bg-brand" style={{ width: bar }} />
             </div>
           </div>
         </div>
       </div>
 
       {/* Mobile / tablet: stacked */}
-      <div className="px-5 py-16 md:py-24 sm:px-10 lg:hidden">
-        <Eyebrow id="services" as="h2" className="mb-10" />
+      <div className="section lg:hidden">
+        <Eyebrow id="services" as="h2" className="mb-6" />
         <MobileServices />
       </div>
     </section>

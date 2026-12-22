@@ -25,3 +25,19 @@ export function useAnchor() {
     [lenis, pathname],
   );
 }
+
+// Glides to the project brief once it has opened: every button that opens it ends here. With `unlessInView`, the page
+// stays put when the brief already starts in the upper half of the screen.
+export function useGoToBrief() {
+  const lenis = useLenis();
+  return useCallback(
+    (unlessInView = false) =>
+      requestAnimationFrame(() => {
+        const target = document.querySelector<HTMLElement>("#project-brief") ?? document.querySelector<HTMLElement>("#contact");
+        if (!target || (unlessInView && target.getBoundingClientRect().top < window.innerHeight / 2)) return;
+        if (lenis) lenis.scrollTo(target, { offset: -140, duration: 1.6, force: true });
+        else target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      }),
+    [lenis],
+  );
+}

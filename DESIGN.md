@@ -23,16 +23,16 @@ colors:
 typography:
   display:
     fontFamily: "Outfit, system-ui, sans-serif"
-    fontSize: "clamp(2.8rem, 6vw, 6rem)"
+    fontSize: "clamp(3.5rem, 8.2vw, 7.4rem)"
     fontWeight: 700
-    lineHeight: 0.9
-    letterSpacing: "-0.045em"
+    lineHeight: 0.92
+    letterSpacing: "-0.035em"
   headline:
     fontFamily: "Outfit, system-ui, sans-serif"
-    fontSize: "3rem"
+    fontSize: "clamp(3rem, 6.4vw, 5.75rem)"
     fontWeight: 700
-    lineHeight: 1
-    letterSpacing: "-0.04em"
+    lineHeight: 0.94
+    letterSpacing: "-0.035em"
   title:
     fontFamily: "Outfit, system-ui, sans-serif"
     fontSize: "1.875rem"
@@ -118,11 +118,6 @@ components:
   chip-selected-brand:
     backgroundColor: "{colors.brand}"
     textColor: "{colors.on-brand}"
-  tag:
-    backgroundColor: "rgb(5 5 6 / 0.6)"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.pill}"
-    padding: "0.25rem 0.75rem"
   icon-button:
     backgroundColor: "transparent"
     textColor: "{colors.paper}"
@@ -148,7 +143,7 @@ components:
 
 **Creative North Star: "The Eclipse"**
 
-The page is deep space, and almost all of it is dark. Light arrives at one edge: the glowing pink rim of the hero's planet, the horizon the contact section rises over, a hairline of pink under the header as the page scrolls. Because light is rare here, wherever it falls is where the eye goes. Every decision in the system follows from that: surfaces stay flat and quiet so the rim can do the pointing.
+The page is deep space, and almost all of it is dark. Light arrives at one edge: the pink horizon under the hero's wall of reels, the lit edge of the moon that rises in the contact section, a hairline of pink under the header as the page scrolls. Because light is rare here, wherever it falls is where the eye goes. Every decision in the system follows from that: surfaces stay flat and quiet so the rim can do the pointing.
 
 The mood is cinematic, confident, warm and precise. Cinematic in the dark stage and the slow, deliberate motion. Confident in very large, tightly set headlines that say plainly what the studio does. Warm in the pink itself, the soft moonlight off-white in place of pure white, the italic serif asides and the founders shown as people. Precise in the hairlines, the consistent pills and the small labels that never fight the headline.
 
@@ -156,7 +151,7 @@ The site must never read as a generic agency template. Its shapes come from its 
 
 **Key Characteristics:**
 - A near-black stage with a single warm accent, used as light and never as wallpaper.
-- Two themes: night by default, a moonlight-paper day theme, with the hero, contact, footer and 404 staying night in both.
+- Two themes: night by default, a moonlight-paper day theme, with the hero, the Library, contact, footer and 404 staying night in both. The page alternates its light: night, a plum dusk (the founders, how we work) and moonlight paper (the calendar, Questions).
 - One sans family for everything, plus one italic serif used only as an aside.
 - Fully rounded controls that dip when pressed; large soft-cornered cards; no sharp corners.
 - Flat surfaces; depth comes from glow and from shadows under the few things that float.
@@ -167,7 +162,7 @@ The site must never read as a generic agency template. Its shapes come from its 
 A near-monochrome night palette with one warm pink, and a day theme that swaps ink and paper while keeping the same pink.
 
 ### Primary
-- **Eclipse Pink** (`brand`, #ea6a8e): the light source. It fills the one main action in a section, marks selected and active states, draws progress, and glows at edges (the planet's rim, the horizon, the scroll line).
+- **Eclipse Pink** (`brand`, #ea6a8e): the light source. It fills the one main action in a section, marks selected and active states, draws progress, and glows at edges (the hero's horizon, the contact moon, the scroll line).
 - **Soft Corona** (`brand-2`, #f6a6bd): the paler pink at the bright end of a glow or gradient, and the sheen that follows the pointer over a portrait. Never used for text on the day theme.
 - **Deep Rose** (`brand-3`, #a8436a): the dark end of pink gradients and the scrollbar's hover state.
 - **Accent, night** (`accent`, #ea6a8e) and **Accent, day** (`accent-day`, #b0365f): pink for text. On night it is Eclipse Pink itself; on day it deepens so pink words stay readable on the paper background (5.3:1).
@@ -189,7 +184,9 @@ A near-monochrome night palette with one warm pink, and a day theme that swaps i
 
 **The Sixty Percent Rule.** Secondary text is Lunar Grey (`muted`) or the text colour at 60% opacity or more. Anything fainter fails contrast on the day theme, however fine it looks on night. Placeholders use Lunar Grey.
 
-**The Night Islands Rule.** The hero, the contact section, the footer and the 404 page stay night in the day theme. Anything laid over them (the header, a hover card) takes the night palette with them.
+**The Paper Sections Rule.** A month with us and Questions are printed on Moonlight paper in both themes, and their edges are a shallow curve, like the top or the foot of a moon (`Seam.tsx`, `Dusk.tsx`). In the day theme, where the page is already that paper, the calendar takes a slightly warmer, deeper stock (`.day-stock`) so its curves still show. The plum sections start and end in the page's own background, so they meet their neighbours without a line.
+
+**The Night Islands Rule.** The hero, the Library, the menu, the contact section, the footer and the 404 page stay night in the day theme. Anything laid over them (the header, a hover card) takes the night palette with them.
 
 ## Typography
 
@@ -200,8 +197,9 @@ A near-monochrome night palette with one warm pink, and a day theme that swaps i
 **Character:** One geometric sans carries the whole site, from 9rem headlines down to 12px labels, so the voice never changes register. A single italic serif steps in for asides: a quieter second voice beside the confident first one.
 
 ### Hierarchy
-- **Display** (700, `clamp(2.8rem, 6vw, 6rem)` and up to `clamp(3rem, 7vw, 7rem)`, line-height 0.88 to 0.95, tracking -0.045em): the hero and section headlines, set on two short lines.
-- **Headline** (700, 3rem, tracking -0.04em): names and titles inside a section, such as a founder's name.
+- **Finale** (`.close-headline`, 700, up to 14rem, tracking -0.03em): the contact section, the 404 and the error page. Only the hero is its equal.
+- **Display** (`.title-section`, 700, `clamp(3.5rem, 8.2vw, 7.4rem)`, on phones `clamp(2.5rem, 12.6vw, 3.5rem)`, line-height 0.92, tracking -0.035em): every other section headline, always through `SectionHead.tsx`, set on two short lines.
+- **Headline** (`.title-inner`, 700, `clamp(3rem, 6.4vw, 5.75rem)`, on phones `clamp(2.1rem, 10.4vw, 3rem)`, tracking -0.035em): the titles inside a section, such as a client's scene or a service. Always one step below the section's own headline.
 - **Title** (600, 1.875rem to 2.25rem, tracking -0.03em): dialog and form-step titles, and large numbers.
 - **Body** (400, 1.125rem, line-height 1.625): section intros and paragraphs, usually at 60 to 70% opacity of the text colour and held to about 65 characters by a max width.
 - **Label** (400, 0.75rem to 0.875rem): captions, tags and form labels.
@@ -210,7 +208,7 @@ A near-monochrome night palette with one warm pink, and a day theme that swaps i
 - **Aside** (Instrument Serif italic, 400, 1.25rem for section markers; up to 3rem for a case study's challenge and results): section markers beside their moon, a founder's full name, the one phrase a headline leans on.
 
 ### Named Rules
-**The Tight Headline Rule.** Display type is set tight (line-height under 1, tracking around -0.045em) and broken by hand into two lines. Never let a headline wrap on its own into three or more.
+**The Tight Headline Rule.** Display type is set tight (line-height under 1, tracking -0.035em, and no tighter: at these sizes closer letters run into each other) and broken by hand into two lines. Never let a headline wrap on its own into three or more.
 
 **The One Aside Rule.** The serif is always italic, always weight 400, and never used for body copy, buttons or labels inside controls.
 
@@ -218,17 +216,17 @@ A near-monochrome night palette with one warm pink, and a day theme that swaps i
 
 ## Layout
 
-Content sits in a centred column 80rem wide (the hero stretches to 90rem), with a 1.25rem gutter on phones and 2.5rem from the `sm` breakpoint. Sections are separated by 4rem of padding top and bottom, 6rem from `md`. The rhythm is generous rather than dense: each section opens with a small marker, a two-line headline and, on wide screens, a short intro set to the right of the headline's baseline.
+Content sits in a centred column 80rem wide (the hero stretches to 90rem), with a 1.25rem gutter on phones and 2.5rem from the `sm` breakpoint. Every section takes the same padding top and bottom (`.section`, 4rem on phones to 6rem on wide screens), plus the height of the curve where a paper section rises into its foot. The rhythm is generous rather than dense: each section opens with a small marker, a two-line headline and a short intro under it (`SectionHead.tsx`), then its content after one shared gap (`.section-body`).
 
-Most sections are a single column or an asymmetric two-column split (text beside a visual, or a narrow sticky sidebar beside long text). Lists of work are a horizontal rail (Recent work), a masonry grid of two, three or four columns by breakpoint (the Library), or a stack of full-width cards (Selected work). Identical card grids are not part of the system.
+Most sections are a single column or an asymmetric two-column split (text beside a visual, or a narrow sticky sidebar beside long text). Lists of work are a horizontal rail of pieces standing on one line (Recent work), labelled shelves that are each arranged their own way (the Library, `libraryLayout.ts`), or full-width scenes in each client's own colours, staged differently from one to the next (Selected work, `caseLook.ts`). Identical card grids are not part of the system.
 
-Two sections pin while the visitor scrolls through their content (the service orbits, the stacked case studies). On screens shorter than 760px (`short`), pinned sections and the menu tighten so nothing falls below the fold. Touch targets are at least 2.75rem tall on coarse pointers. Breakpoints are Tailwind's defaults: 640, 768, 1024 and 1280px.
+One section pins while the visitor scrolls through its content (the service orbits, on wide screens), and the Questions headline keeps its place beside the list. On screens shorter than 760px (`short`), pinned sections and the menu tighten so nothing falls below the fold. Touch targets are at least 2.75rem tall on coarse pointers. Breakpoints are Tailwind's defaults: 640, 768, 1024 and 1280px.
 
 ## Elevation & Depth
 
-Flat, lit by glow. Surfaces sit on the page without shadows; a raised surface is told apart by a slightly lighter ink and a hairline border. Depth comes from light instead: radial pink glows behind objects, the planet's rim, a slowly drifting starfield behind the page on night, and a faint film grain over everything.
+Flat, lit by glow. Surfaces sit on the page without shadows; a raised surface is told apart by a slightly lighter ink and a hairline border. Depth comes from light instead: radial pink glows behind objects, the lit horizon, a slowly drifting starfield behind the page on night, and a faint film grain over everything.
 
-Shadows are reserved for the few things that truly float above the page: the hero phone, a dialog, a hover preview, a tooltip, the magnifying lens.
+Shadows are reserved for the few things that truly float above the page: a dialog, a hover preview, a tooltip, the magnifying lens.
 
 ### Shadow Vocabulary
 - **Floating object** (`box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.9)`): a device or cover lifted off its card.
@@ -243,11 +241,13 @@ Shadows are reserved for the few things that truly float above the page: the her
 
 ## Shapes
 
-Soft and round, with no sharp corners anywhere. Every control is a full pill (9999px): buttons, chips, tags, icon buttons, the header's navigation. Cards, panels and dialogs take a large 2rem corner; media tiles take 1rem; tooltips 0.5rem.
+Soft and round, with no sharp corners anywhere. Every control is a full pill (9999px): buttons, chips, icon buttons, the header's navigation. Cards, panels and dialogs take a large 2rem corner; media tiles take 1rem; tooltips 0.5rem.
 
 Borders are a single 1px hairline at 10% of the text colour. There are no thick or coloured side borders. Form fields are the exception to the pill: they have no box at all, only a hairline along the bottom.
 
-The recurring geometry is the circle and its parts: crescents (the mark, the phase markers), full orbits (services, the scroll indicator, the light circling a button's rim) and long shallow arcs (the horizon that closes the hero and opens the contact section).
+The recurring geometry is the circle and its parts: crescents (the mark, the phase markers), full orbits (services, the scroll indicator, the light circling a button's rim) and long shallow arcs (the horizon that closes the hero, the curved edges of the paper sections, the moon that rises in the contact section).
+
+Wherever the moon itself is shown (the founders, how we work, the services, the menu) it is the same moon: still pictures drawn once by `src/assets/moons/draw.py`, one cratered ground under a light that moves. The contact section's is the same kind of surface seen up close, in Eclipse Pink.
 
 ## Components
 
@@ -256,7 +256,7 @@ Soft and tactile: fully rounded, quick to respond, and physical when pressed.
 ### Buttons
 - **Shape:** full pill (9999px). Three sizes: small (0.5rem 1rem, 12px text), medium (0.625rem 1.25rem, 14px), large (0.875rem 1.5rem, 14px).
 - **Primary:** Eclipse Pink fill with dark text; the one main action in a section. On hover it swaps to Moonlight with ink text.
-- **Solid:** Moonlight fill with ink text, for a strong action on a busy or pink background. On hover it swaps to pink.
+- **Solid:** Moonlight fill with ink text, for a strong action on a busy or pink background. On hover it swaps to pink. The contact section's "Start a project" is the deliberate exception to the pink main action: it stands on the pink moon, so it is Moonlight.
 - **Outline:** a hairline border and 80% text, for a secondary action beside a primary one. On hover the border and text go to full Moonlight.
 - **Glass:** 70% ink with a backdrop blur, only for buttons laid over photos and video.
 - **Press:** every button scales to 0.97 while held (160ms), so a tap is felt as it lands. Disabled buttons drop to 30% opacity.
@@ -266,12 +266,9 @@ Soft and tactile: fully rounded, quick to respond, and physical when pressed.
 - **Style:** a pill with a hairline border and 70% text, in two sizes.
 - **State:** selected fills with Moonlight (pick-one choices and filters) or Eclipse Pink (pick-several choices). The chip reports its pressed state to assistive technology itself.
 
-### Tags
-- **Style:** a small frosted pill (60% ink, backdrop blur, 12px medium text) laid over media to name an industry or format. Informational only, never a button. One tag per tile may use the accent colour.
-
 ### Cards / Containers
 - **Corner Style:** 2rem for cards, panels and dialogs; 1rem for media tiles.
-- **Background:** Raised Night, sometimes at 70% with a backdrop blur over the page behind; a case-study card adds soft radial washes in the client's own two colours.
+- **Background:** Raised Night, sometimes at 70% with a backdrop blur over the page behind; a case-study scene is staged on the client's own artwork or bright colour.
 - **Shadow Strategy:** none at rest (see Elevation & Depth). Dialogs take the pink Dialog glow.
 - **Border:** a single hairline.
 - **Internal Padding:** 1.5rem on phones, 2.5rem from `sm`, up to 3.5rem on large case-study cards.
@@ -282,8 +279,8 @@ Soft and tactile: fully rounded, quick to respond, and physical when pressed.
 - **Error:** the line turns pink and a short message appears below in the accent colour, naming what to fix. Fields are 16px on touch screens so the page doesn't zoom.
 
 ### Navigation
-- **Style:** a fixed header with the mark at the left, a pill of five section links in the centre (wide screens), and a theme toggle, a "Let's talk" pill and the Menu button at the right. A pink pill slides to the section being read, and a faint Moonlight one follows the pointer. A 1px pink gradient line along the header's bottom edge shows how far the page has been scrolled.
-- **Menu:** a full-screen layer that slides down, listing the sections in display type with a moon phase beside each.
+- **Style:** a fixed header with the mark at the left, a pill of five section links in the centre (wide screens), and a theme toggle, a "Let's talk" pill and the Menu button at the right. A small pink moon rides the pill's lower edge to the section being read, and a faint Moonlight pill follows the pointer. A 1px pink gradient line along the header's bottom edge shows how far the page has been scrolled.
+- **Menu:** a full-screen layer that slides down, night in both themes, listing the sections in display type. On wide screens the moon hangs beside the list and a dark disc moves off it from name to name, a crescent at Work and full at Contact; on phones each name carries its own small phase.
 
 ### Section marker
 Each section opens with a small moon beside its name in the italic serif. The moon's phase follows the section's place on the page, waxing from a thin crescent in the first section to full at the last, so the markers double as a sense of progress.
@@ -304,10 +301,10 @@ One easing curve for everything that moves under CSS: `cubic-bezier(0.16, 1, 0.3
 - **Do** use `brand` for fills and glow and `accent` for pink text, so the day theme keeps its contrast.
 - **Do** check every new piece of text in both themes; pink text on a pink tint passes on night and fails on day.
 - **Do** build every control as a full pill with the press dip (scale 0.97, 160ms).
-- **Do** set headlines in Outfit 700 on two hand-broken lines with tracking near -0.045em.
+- **Do** set headlines in Outfit 700 on two hand-broken lines with tracking at -0.035em.
 - **Do** open a new section with the moon marker and its name in the italic serif.
 - **Do** take shapes from the subject (crescents, orbits, horizons, phases) and give each one a job.
-- **Do** keep the hero, contact, footer and 404 night in both themes.
+- **Do** keep the hero, the Library, contact, footer and 404 night in both themes.
 - **Do** give every pointer-only effect a plain equivalent for touch and keyboard, and respect reduced motion.
 - **Do** keep touch targets at least 2.75rem tall and small labels at 11px or more on phones.
 
@@ -319,4 +316,5 @@ One easing curve for everything that moves under CSS: `cubic-bezier(0.16, 1, 0.3
 - **Don't** use sharp corners, thick borders or a coloured stripe down one side of a card.
 - **Don't** set labels in tracked-out capitals, or use the serif for body copy or controls.
 - **Don't** slide every section up as it enters; sections fade, and only headlines rise.
+- **Don't** give a section its own headline size, tracking or padding: use `SectionHead`, `.section` and `.section-body`.
 - **Don't** run `shadcn init` or let a component library write its own colour variables into `globals.css`: `--accent` and `--muted` are this system's own names.

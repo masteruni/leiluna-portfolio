@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ViewTransition } from "react";
-import { CountUp } from "@/components/CountUp";
+import { ViewTransition, type CSSProperties } from "react";
 import { ArrowLeft } from "lucide-react";
+import { caseLook } from "@/components/caseLook";
 import { Contact } from "@/components/Contact";
 import { Dusk } from "@/components/Dusk";
 import { LineReveal } from "@/components/LineReveal";
@@ -14,6 +14,7 @@ import { LitText } from "@/components/LitText";
 import { Nav } from "@/components/Nav";
 import { ProjectCover } from "@/components/ProjectCover";
 import { Reveal } from "@/components/Reveal";
+import { ScaleDisc } from "@/components/ScaleDisc";
 import { ShareButton } from "@/components/ShareButton";
 import { getProject, projects } from "@/content/projects";
 import { site } from "@/content/site";
@@ -27,6 +28,31 @@ function titleLines(title: string) {
   const words = title.split(" ");
   const half = Math.ceil(words.length / 2);
   return [words.slice(0, half).join(" "), words.slice(half).join(" ")].filter(Boolean);
+}
+
+// One piece of the gallery. The client's own screenshots carry the proof in their small print (likes, reposts, view
+// counts): with a mouse, a magnifying glass follows the pointer so it can be read, showing a sharper copy that's
+// fetched the first time it's used. `art` crops brand artwork to fill the space it's given.
+function Shot({ src, alt, sizes, art }: { src: string; alt: string; sizes: string; art?: boolean }) {
+  if (/\.(mp4|webm|mov)$/i.test(src))
+    return (
+      <Reveal className="work-shot">
+        <video controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture disableRemotePlayback src={src} autoPlay muted loop playsInline preload="metadata" className="block h-auto w-full" />
+      </Reveal>
+    );
+  if (art)
+    return (
+      <Reveal className="work-shot work-shot-art">
+        <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" />
+      </Reveal>
+    );
+  return (
+    <Reveal className="work-shot">
+      <Lens magnified={<Image src={src} alt="" width={1200} height={1500} sizes="(min-width: 1024px) 66vw, 100vw" className="block h-auto w-full" />}>
+        <Image src={src} alt={alt} width={1200} height={1500} sizes={sizes} className="block h-auto w-full" />
+      </Lens>
+    </Reveal>
+  );
 }
 
 export function generateStaticParams() {
@@ -90,194 +116,228 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
       ],
     },
   ];
-  // Landscape formats get a full-width hero; vertical ones sit beside the text.
-  const isTall = project.format === "reel" || project.format === "portrait";
+  const look = caseLook(project);
+  const nextLook = caseLook(next);
+  // The gallery leads with its busiest picture: the second one when there are three or more (the list of top reels),
+  // otherwise the client's page itself. The rest sit beside it, ending with the brand artwork.
+  const gallery = project.gallery ?? [];
+  const main = gallery.length > 2 ? 1 : 0;
+  const beside = gallery.map((src, i) => ({ src, i })).filter(({ i }) => i !== main);
 
   return (
     <>
-      <Nav />
-      <main id="main" className="pt-32 md:pt-40">
-        <article className="mx-auto max-w-7xl px-5 sm:px-10 xl:box-content">
-          <Reveal css>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <Link href="/#work" className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-paper pointer-coarse:min-h-11">
-                <ArrowLeft size={16} /> All work
-              </Link>
-              <ShareButton title={`${project.title}, ${project.client}`} text={project.summary} />
-            </div>
-          </Reveal>
-
-          <div className={`mt-10 grid gap-12 ${isTall ? "lg:grid-cols-[1.2fr_0.8fr] lg:items-end" : ""}`}>
-            <div>
-              {/* The title rises line by line on its own; the lines around it only fade in, so the words never move twice.
-                  All of this runs in CSS, so it shows the moment the page arrives, not after the scripts load. */}
-              <Reveal css y={0}>
-                <p className="text-xs text-muted">
-                  <span className="text-accent">{project.client}</span>, {project.year}
-                </p>
-              </Reveal>
-              <h1 className="mt-5 font-display text-[clamp(3.2rem,9vw,8rem)] font-bold leading-[0.88] tracking-[-0.045em]">
-                <LineReveal css delay={0.05} lines={titleLines(project.title)} />
-              </h1>
-              <Reveal css y={0} delay={0.15}>
-                <p className="mt-6 max-w-2xl text-xl leading-relaxed text-muted">{project.summary}</p>
-              </Reveal>
-
-              <Reveal css delay={0.1}>
-                <dl className="mt-12 grid grid-cols-3 gap-6 border-t border-line pt-6">
-                  {project.metrics.map((m) => (
-                    <div key={m.label} className="flex flex-col-reverse justify-end">
-                      <dt className="mt-2 text-xs text-muted sm:text-sm">{m.label}</dt>
-                      <dd className="font-display text-3xl font-semibold tracking-tight text-accent sm:text-5xl">
-                        <CountUp value={m.value} />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </Reveal>
-            </div>
-
-            {/* The cover arrives by morphing out of the card on the homepage (same view-transition name there),
-                so it isn't faded in like the text around it. */}
-            <div className={isTall ? "mx-auto w-full max-w-sm" : ""}>
-              <ViewTransition name={`cover-${project.slug}`} share="cover-morph" default="none">
-                {/* not a link, so no hover zoom (ProjectCover zooms inside a `group`) */}
-                <ProjectCover project={project} priority />
-              </ViewTransition>
-            </div>
-          </div>
-
-          <div className="mt-24 grid gap-16 lg:grid-cols-[1fr_280px]">
-            <div className="space-y-16">
-              <Reveal>
-                <section>
-                  <h2 className="text-xs text-accent">The challenge</h2>
-                  {/* lights up word by word as it's read, like the studio statement on the homepage */}
-                  <LitText text={project.challenge} className="serif mt-4 text-3xl leading-tight sm:text-5xl" />
-                </section>
-              </Reveal>
-              <Reveal>
-                <section>
-                  <h2 className="text-xs text-accent">The approach</h2>
-                  <ul className="mt-6 space-y-6">
-                    {project.approach.map((a) => {
-                      // "Video editing: cut quote reels…" reads as a name and what was done: set them side by side,
-                      // so the five disciplines can be scanned down the left edge.
-                      const cut = a.indexOf(": ");
-                      const [name, done] = cut > 0 ? [a.slice(0, cut), a.slice(cut + 2)] : ["", a];
-                      return (
-                        <li key={a} className="grid gap-x-8 gap-y-1.5 border-t border-line pt-5 sm:grid-cols-[12rem_1fr]">
-                          {name && <h3 className="font-display text-lg font-medium leading-relaxed">{name}</h3>}
-                          <p className={`text-lg leading-relaxed ${name ? "text-paper/70" : "sm:col-span-2"}`}>
-                            {name ? done.charAt(0).toUpperCase() + done.slice(1) : done}
-                          </p>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-              </Reveal>
-              <Reveal>
-                <section>
-                  <h2 className="text-xs text-accent">The results</h2>
-                  <p className="serif mt-4 text-3xl leading-tight text-brand-2 light:text-accent sm:text-5xl">{project.results}</p>
-                </section>
-              </Reveal>
-            </div>
-
-            <Reveal>
-              <div className="space-y-8 lg:sticky lg:top-28">
+      <Nav start={look.ratio ? "over-day" : "over-night"} />
+      <main id="main">
+        <article style={look.colors}>
+          {/* The opening: the project's homepage scene, grown to a full screen. */}
+          <header className={`work-open ${look.ratio ? "work-scale day" : "work-wings night"}`}>
+            {!look.ratio && look.art && (
+              <>
+                <Image src={look.art} alt="" fill preload sizes="100vw" className="work-wings-art" />
+                <div aria-hidden className="work-wings-shade" />
+              </>
+            )}
+            <div className="work-open-grid mx-auto box-content max-w-7xl px-5 sm:px-10">
+              <div className="flex flex-col justify-between gap-12 lg:pb-14">
+                <Reveal css>
+                  <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 lg:justify-start">
+                    <Link href="/#work" className="inline-flex items-center gap-2 text-base transition-opacity hover:opacity-70 pointer-coarse:min-h-11">
+                      <ArrowLeft size={18} /> All work
+                    </Link>
+                    <ShareButton title={`${project.title}, ${project.client}`} text={project.summary} className="border-paper/40 text-paper" />
+                  </div>
+                </Reveal>
                 <div>
-                  <h2 className="text-xs text-muted">Deliverables</h2>
-                  <ul className="mt-3 space-y-2">
-                    {project.deliverables.map((d) => (
-                      <li key={d} className="border-b border-line pb-2">{d}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h2 className="text-xs text-muted">Platforms</h2>
-                  <ul className="mt-3 flex flex-wrap gap-2">
-                    {project.platforms.map((p) => (
-                      <li key={p} className="rounded-full border border-line px-3 py-1.5 text-sm">{p}</li>
-                    ))}
-                  </ul>
+                  {/* The title rises line by line on its own; the lines around it only fade in, so the words never move
+                      twice. All of this runs in CSS, so it shows the moment the page arrives, not after the scripts load. */}
+                  <Reveal css y={0}>
+                    <p className="work-meta">
+                      <span className="font-medium">{project.client}</span>
+                      <span>{project.year}</span>
+                    </p>
+                  </Reveal>
+                  <h1 className="-ml-[0.04em] mt-4 font-display font-bold leading-[0.9] tracking-[-0.035em]">
+                    <LineReveal css delay={0.05} lines={titleLines(project.title)} />
+                  </h1>
+                  <Reveal css y={0} delay={0.15}>
+                    <p className="mt-6 max-w-2xl text-lg leading-relaxed sm:text-[1.375rem]">{project.summary}</p>
+                  </Reveal>
                 </div>
               </div>
+
+              {/* The cover arrives by morphing out of the scene on the homepage (same view-transition name there),
+                  so it isn't faded in like the text around it. */}
+              <ViewTransition name={`cover-${project.slug}`} share="cover-morph" default="none">
+                {project.cover ? (
+                  <div className="work-screen">
+                    <div className="work-screen-face">
+                      <Image
+                        src={project.cover}
+                        alt={`${project.client}'s page on ${project.platforms.join(" and ")}`}
+                        fill
+                        preload
+                        sizes="(min-width: 1024px) 30vw, 90vw"
+                        className="object-cover object-top"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <ProjectCover project={project} priority />
+                )}
+              </ViewTransition>
+            </div>
+          </header>
+
+          <div className="mx-auto box-content max-w-7xl px-5 sm:px-10">
+            {/* The figures. (Set, not counted up: they're the point of the page, so they're there at once.) */}
+            <section aria-label="The numbers" className="work-big py-20 md:py-32">
+              {look.ratio ? (
+                <ScaleDisc value={look.lead.value} ratio={look.ratio} label={look.lead.label} />
+              ) : (
+                <dl className="work-lead">
+                  <dt>{look.lead.label}</dt>
+                  <dd>{look.lead.value}</dd>
+                </dl>
+              )}
+              <dl className="work-figures">
+                {look.rest.map((m) => (
+                  <div key={m.label} className="work-figure">
+                    <dt>{m.label}</dt>
+                    <dd>{m.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            <Reveal>
+              <section className="border-t border-line py-14 md:py-24">
+                <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">The challenge</h2>
+                {/* lights up word by word as it's read, like the studio statement on the homepage */}
+                <LitText text={project.challenge} className="serif mt-6 text-[2rem] leading-[1.15] sm:text-5xl md:text-6xl md:leading-[1.08]" />
+              </section>
+            </Reveal>
+
+            <section className="grid gap-12 border-t border-line py-14 md:py-24 lg:grid-cols-[19rem_1fr] lg:gap-16">
+              <Reveal>
+                <div className="lg:sticky lg:top-28">
+                  <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">The approach</h2>
+                  <dl className="mt-8 grid grid-cols-[1.7fr_1fr] gap-6 text-[1.0625rem] lg:grid-cols-1 lg:gap-8">
+                    <div>
+                      <dt className="text-[15px] text-muted">Deliverables</dt>
+                      <dd className="mt-2">
+                        <ul className="space-y-1.5">
+                          {project.deliverables.map((d) => (
+                            <li key={d}>{d}</li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[15px] text-muted">Platforms</dt>
+                      <dd className="mt-2">{project.platforms.join(", ")}</dd>
+                    </div>
+                  </dl>
+                </div>
+              </Reveal>
+              <ul>
+                {project.approach.map((a) => {
+                  // "Video editing: cut quote reels…" reads as a name and what was done: the name is set large, so the
+                  // disciplines can be scanned down the page.
+                  const cut = a.indexOf(": ");
+                  const [name, done] = cut > 0 ? [a.slice(0, cut), a.slice(cut + 2)] : ["", a];
+                  return (
+                    <li key={a} className="border-b border-line py-7 first:pt-0 last:border-0 last:pb-0 sm:py-9">
+                      {name && <h3 className="font-display text-3xl font-semibold leading-tight tracking-[-0.03em] sm:text-[2.75rem]">{name}</h3>}
+                      <p className={`max-w-2xl text-lg leading-relaxed text-paper/75 sm:text-xl ${name ? "mt-3" : ""}`}>
+                        {name ? done.charAt(0).toUpperCase() + done.slice(1) : done}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+
+            {/* gallery: real media from `project.gallery`, or generated placeholders until a cover is added */}
+            {gallery.length ? (
+              <div className="work-gallery" style={{ "--cols": gallery.length === 2 ? "5fr 7fr" : undefined } as CSSProperties}>
+                <Shot src={gallery[main]} alt={`${project.title}, image ${main + 1}`} sizes={gallery.length === 2 ? "(min-width: 768px) 42vw, 100vw" : "(min-width: 768px) 58vw, 100vw"} />
+                {beside.length > 0 && (
+                  <div className="work-gallery-side">
+                    {beside.map(({ src, i }) => (
+                      <Shot
+                        key={src}
+                        src={src}
+                        alt={`${project.title}, image ${i + 1}`}
+                        sizes={gallery.length === 2 ? "(min-width: 768px) 58vw, 100vw" : "(min-width: 768px) 42vw, 100vw"}
+                        art={src === look.art}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              !project.cover && (
+                <Reveal>
+                  <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+                    <ProjectCover project={project} format="reel" variant={1} />
+                    <div className="flex flex-col gap-4">
+                      <ProjectCover project={project} format="square" variant={2} />
+                      <ProjectCover project={project} format="portrait" variant={3} />
+                    </div>
+                    <div className="hidden md:block"><ProjectCover project={project} format="reel" variant={4} /></div>
+                  </div>
+                </Reveal>
+              )
+            )}
+
+            <Reveal>
+              <section className="py-20 md:py-32">
+                <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">The results</h2>
+                <p className="serif mt-6 text-[2rem] leading-[1.15] sm:text-5xl md:text-6xl md:leading-[1.08]">{project.results}</p>
+              </section>
             </Reveal>
           </div>
 
-          {/* gallery: real media from `project.gallery`, or generated placeholders until a cover is added */}
-          {project.gallery?.length ? (
-            <div className="mt-24 columns-1 gap-4 sm:columns-2 lg:columns-3">
-              {project.gallery.map((src, i) => (
-                <Reveal key={src} className="mb-4 break-inside-avoid overflow-hidden rounded-2xl bg-ink-2">
-                  {/\.(mp4|webm|mov)$/i.test(src) ? (
-                    <video controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture disableRemotePlayback src={src} autoPlay muted loop playsInline preload="metadata" className="block h-auto w-full" />
-                  ) : (
-                    // These are the client's own screenshots, and the proof is in their small print (likes, reposts,
-                    // view counts): with a mouse, a magnifying glass follows the pointer so it can be read. The
-                    // glass shows a sharper copy, fetched the first time it's used.
-                    <Lens
-                      magnified={
-                        <Image src={src} alt="" width={1200} height={1500} sizes="(min-width: 1024px) 66vw, 100vw" className="block h-auto w-full" />
-                      }
-                    >
-                      <Image
-                        src={src}
-                        alt={`${project.title}, image ${i + 1}`}
-                        width={1200}
-                        height={1500}
-                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                        className="block h-auto w-full"
-                      />
-                    </Lens>
-                  )}
-                </Reveal>
-              ))}
-            </div>
-          ) : (
-            !project.cover && (
-              <Reveal>
-                <div className="mt-24 grid grid-cols-2 gap-4 md:grid-cols-3">
-                  <ProjectCover project={project} format="reel" variant={1} />
-                  <div className="flex flex-col gap-4">
-                    <ProjectCover project={project} format="square" variant={2} />
-                    <ProjectCover project={project} format="portrait" variant={3} />
-                  </div>
-                  <div className="hidden md:block"><ProjectCover project={project} format="reel" variant={4} /></div>
-                </div>
-              </Reveal>
-            )
-          )}
-
-          <nav aria-label="More case studies" className="mt-32 border-y border-line">
+          <nav aria-label="More case studies" className="mx-auto max-w-[100rem] px-2 sm:px-5">
             {/* with a mouse, the next project's cover trails the pointer over its title */}
             <HoverPreview preview={<ProjectCover project={next} />}>
-            <Link
-              href={`/work/${next.slug}`}
-              prefetch
-              className="group flex items-end justify-between gap-6 py-12"
-            >
-              <div>
-                <p className="text-xs text-muted">Next project: {next.client}</p>
-                <p className="mt-3 font-display text-5xl font-bold tracking-[-0.04em] transition-colors duration-300 group-hover:text-accent sm:text-8xl">
-                  {next.title}
-                </p>
-              </div>
-              <ArrowCircle size="lg" tone="outline" />
-            </Link>
+              <Link
+                href={`/work/${next.slug}`}
+                prefetch
+                style={nextLook.colors}
+                className={`work-next group block px-5 py-12 sm:px-16 sm:py-24 ${nextLook.ratio ? "work-scale day" : "work-wings night"}`}
+              >
+                {!nextLook.ratio && nextLook.art && (
+                  <>
+                    <Image src={nextLook.art} alt="" fill sizes="100vw" className="work-wings-art" />
+                    <div aria-hidden className="work-wings-shade" />
+                  </>
+                )}
+                <div className="relative flex items-end justify-between gap-6">
+                  <div>
+                    <p className="text-base sm:text-lg">Next project: {next.client}</p>
+                    <p className="mt-4 font-display text-[clamp(2.75rem,8.2vw,7.4rem)] font-bold leading-[0.92] tracking-[-0.035em]">
+                      {titleLines(next.title).map((line) => (
+                        <span key={line} className="block">
+                          {line}{" "}
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+                  <ArrowCircle size="lg" />
+                </div>
+              </Link>
             </HoverPreview>
             {prev.slug !== next.slug && (
               <Link
                 href={`/work/${prev.slug}`}
                 prefetch
-                className="group flex items-center justify-between gap-6 border-t border-line py-6 text-sm text-muted transition-colors hover:text-paper"
+                className="group flex min-h-11 items-center justify-between gap-6 px-5 py-6 text-base text-muted transition-colors hover:text-paper sm:px-16"
               >
                 <span className="inline-flex items-center gap-2">
-                  <ArrowLeft size={16} /> Previous: {prev.title}
+                  <ArrowLeft size={18} /> Previous: {prev.title}
                 </span>
-                <span className="text-xs">{prev.client}</span>
+                <span>{prev.client}</span>
               </Link>
             )}
           </nav>

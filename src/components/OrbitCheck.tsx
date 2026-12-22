@@ -20,7 +20,7 @@ const sendLabels = [
 ] as const;
 
 const field =
-  "w-full border-b border-line bg-transparent py-3 text-paper outline-none transition-colors placeholder:text-muted focus:border-brand focus-visible:outline-none! focus:shadow-[0_1px_0_0_var(--brand)] aria-invalid:border-brand";
+  "w-full border-b border-paper/20 bg-transparent py-3 text-xl text-paper outline-none transition-colors placeholder:text-muted focus:border-brand focus-visible:outline-none! focus:shadow-[0_1px_0_0_var(--brand)] aria-invalid:border-brand";
 
 // The Free Orbit Check: an Instagram handle and an email, sent to the studio by the site itself, the same way as
 // the project brief (src/app/api/send/route.ts). The visitor is told plainly when the request has gone and when it
@@ -118,7 +118,7 @@ function Dialog() {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[96] grid place-items-center overflow-y-auto bg-ink/85 p-4 backdrop-blur-xl"
+      className="fixed inset-0 z-[96] grid place-items-center overflow-y-auto bg-ink/92 p-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.2 } }}
@@ -129,45 +129,46 @@ function Dialog() {
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${id}-title`}
-        className="relative w-full max-w-md rounded-[2rem] border border-line bg-ink-2 p-6 shadow-[0_40px_120px_-20px_rgb(234_106_142/0.3)] sm:p-9"
+        className="relative w-full max-w-xl rounded-[2rem] border border-line bg-ink-2 p-6 shadow-[0_40px_120px_-20px_rgb(234_106_142/0.3)] sm:p-12"
         initial={{ opacity: 0, y: reduce ? 0 : 16, scale: reduce ? 1 : 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: reduce ? 0 : 8, transition: { duration: 0.2 } }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
         onClick={(e) => e.stopPropagation()}
       >
+        <div aria-hidden className="close-orbit" />
         <button
           type="button"
           onClick={closeOrbitCheck}
-          className={buttonClass("outline", "sm", "absolute right-5 top-5")}
+          className={buttonClass("outline", "md", "absolute right-5 top-5 z-10 bg-ink-2 sm:right-7 sm:top-7")}
         >
           Close<span className="sr-only"> the free audit</span>
         </button>
 
-        <p className="text-sm text-accent">For your Instagram feed</p>
-        <h2 id={`${id}-title`} className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+        <p className="relative pr-24 text-base text-accent">For your Instagram feed</p>
+        <h2 id={`${id}-title`} className="relative mt-3 font-display text-[3.25rem] font-bold leading-[0.9] tracking-[-0.045em] sm:text-7xl">
           Free audit
         </h2>
 
-        <div aria-live="polite">
+        <div aria-live="polite" className="relative">
           {state === "sent" && sent ? (
             // It has gone: the moon that waxes through the page's section markers is full.
-            <div className="mt-6">
-              <MoonPhase lit={1} className="size-9 text-paper" />
-              <h3 ref={done} tabIndex={-1} className="mt-5 font-display text-2xl font-semibold tracking-[-0.02em] outline-none">
+            <div className="mt-8">
+              <MoonPhase lit={1} className="size-14 text-paper" />
+              <h3 ref={done} tabIndex={-1} className="mt-5 font-display text-3xl font-semibold tracking-[-0.03em] outline-none">
                 Request sent.
               </h3>
-              <p className="mt-2 leading-relaxed text-paper/70 [overflow-wrap:anywhere]">
+              <p className="mt-2 text-lg leading-relaxed text-paper/75 [overflow-wrap:anywhere]">
                 We&apos;ll look at @{sent} and send 3 fixes to <span className="text-paper">{email.trim()}</span> within 48 hours.
               </p>
-              <button type="button" onClick={closeOrbitCheck} className={buttonClass("solid", "lg", "mt-8 w-full")}>
+              <button type="button" onClick={closeOrbitCheck} className={buttonClass("solid", "lg", "mt-8 min-h-15 w-full text-lg!")}>
                 Done
               </button>
             </div>
           ) : state === "mailed" && sent ? (
             <div className="mt-6">
               <p className="text-lg text-paper">Almost there. Your email app should open with the request for @{sent} written out. Just hit send.</p>
-              <p className="mt-3 text-sm leading-relaxed text-paper/60">
+              <p className="mt-3 text-[15px] leading-relaxed text-paper/70">
                 Didn&apos;t open? Copy it and send it to {site.email} from any email account.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
@@ -187,10 +188,10 @@ function Dialog() {
               </div>
             </div>
           ) : (
-            <form noValidate onSubmit={submit} className="mt-2">
-              <p className="text-paper/70">3 fixes for your feed in 48h. Free.</p>
-              <div className="mt-6">
-                <label htmlFor={`${id}-handle`} className="text-sm text-muted">
+            <form noValidate onSubmit={submit} className="mt-4">
+              <p className="text-lg text-paper/75 sm:text-xl">3 fixes for your feed in 48h. Free.</p>
+              <div className="mt-9">
+                <label htmlFor={`${id}-handle`} className="text-[15px] text-paper/70">
                   Your Instagram
                 </label>
                 <input
@@ -215,13 +216,13 @@ function Dialog() {
                   className={field}
                 />
                 {errors.handle && (
-                  <p id={`${id}-handle-error`} role="alert" className="mt-2 text-sm text-accent">
+                  <p id={`${id}-handle-error`} role="alert" className="mt-2 text-[15px] text-accent">
                     {errors.handle}
                   </p>
                 )}
               </div>
-              <div className="mt-5">
-                <label htmlFor={`${id}-email`} className="text-sm text-muted">
+              <div className="mt-7">
+                <label htmlFor={`${id}-email`} className="text-[15px] text-paper/70">
                   Where should we send your fixes?
                 </label>
                 <input
@@ -242,14 +243,14 @@ function Dialog() {
                   className={field}
                 />
                 {errors.email && (
-                  <p id={`${id}-email-error`} role="alert" className="mt-2 text-sm text-accent">
+                  <p id={`${id}-email-error`} role="alert" className="mt-2 text-[15px] text-accent">
                     {errors.email}
                   </p>
                 )}
               </div>
               {/* a send that didn't go through, said plainly beside the button that retries it; the fields keep their values */}
               {(state === "failed" || state === "busy") && (
-                <div role="alert" className="mt-6 text-sm leading-relaxed transition-opacity duration-200 ease-[var(--ease-out)] starting:opacity-0">
+                <div role="alert" className="mt-6 text-[15px] leading-relaxed transition-opacity duration-200 ease-[var(--ease-out)] starting:opacity-0">
                   <p className="font-medium text-accent">{state === "busy" ? "That's a lot of tries in a row." : "We couldn't send your request."}</p>
                   <p className="mt-1 text-paper/70">
                     {state === "busy" ? "Give it a few minutes, then try again, or" : "Try again, or"} email{" "}
@@ -263,7 +264,7 @@ function Dialog() {
               <button
                 type="submit"
                 aria-disabled={state === "sending" || undefined}
-                className={buttonClass("primary", "lg", `mt-8 w-full ${state === "sending" ? "cursor-progress opacity-70" : ""}`)}
+                className={buttonClass("primary", "lg", `mt-10 min-h-15 w-full text-lg! ${state === "sending" ? "cursor-progress opacity-70" : ""}`)}
               >
                 <SwapLabel current={state === "sending" ? "sending" : state === "failed" || state === "busy" ? "retry" : "idle"} labels={sendLabels} />
               </button>

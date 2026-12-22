@@ -1,52 +1,68 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { brands as demoBrands, recent as demoRecent, type Brand, type RecentPiece } from "@/content/recent";
 import { openClip } from "@/lib/showreel";
-import { Eyebrow } from "./Eyebrow";
-import { LineReveal } from "./LineReveal";
-import { ArrowCircle, IconButton, Tag } from "./ui";
+import { SectionHead } from "./SectionHead";
+import { ArrowCircle, IconButton } from "./ui";
 
 const isVideo = (src: string) => src.endsWith(".mp4");
+const tileSizes = "(min-width: 640px) 24rem, 75vw";
 
-// A video plays (muted, looping) only while its card is on screen, so a row of them doesn't all decode at once.
+// A video plays (muted, looping) only while its card is on screen, so a row of them doesn't all decode at once, and
+// its file is only fetched once the card is near. The poster is a normal image underneath, so there's always a picture.
 // A video without a `preview` only shows its poster here (the full file is often 15MB+); it still plays in full
 // when tapped.
 function Clip({ src, poster, still }: { src: string; poster?: string; still?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const box = useRef<HTMLSpanElement>(null);
+  const [near, setNear] = useState(false);
+  const [started, setStarted] = useState(false);
   useEffect(() => {
-    const v = ref.current;
-    if (!v || still) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const el = box.current;
+    if (!el || still) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const pre = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "50% 50%" });
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting && !reduce) v.play().catch(() => {});
-        else v.pause();
+        if (e.isIntersecting) ref.current?.play().catch(() => {});
+        else ref.current?.pause();
       },
       { threshold: 0.5 },
     );
-    io.observe(v);
-    return () => io.disconnect();
-  }, [still]);
+    pre.observe(el);
+    // (watched again once the video is there, so a card that's already on screen starts)
+    if (near) io.observe(el);
+    return () => {
+      pre.disconnect();
+      io.disconnect();
+    };
+  }, [still, near]);
   return (
-    <video
-      ref={ref}
-      src={still ? undefined : src}
-      poster={poster}
-      muted
-      loop
-      playsInline
-      preload={still ? "none" : "metadata"}
-      className="absolute inset-0 size-full object-cover"
-    />
+    <span ref={box} className="absolute inset-0">
+      {poster && <Image src={poster} alt="" fill sizes={tileSizes} className="object-cover" />}
+      {near && (
+        <video
+          ref={ref}
+          src={src}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          onPlaying={() => setStarted(true)}
+          data-on={started || !poster || undefined}
+          className="work-video"
+        />
+      )}
+    </span>
   );
 }
 
 // A brand's round logo, or its first letter when there's no logo or the file is missing (a typo, a forgotten upload).
-function BrandMark({ name, logo, size }: { name: string; logo?: string; size: 24 | 28 }) {
+function BrandMark({ name, logo, size }: { name: string; logo?: string; size: 28 | 40 }) {
   const [failed, setFailed] = useState(false);
-  const box = size === 24 ? "size-6 text-[11px]" : "size-7 text-xs";
+  const box = size === 28 ? "size-7 text-xs" : "size-10 text-base";
   if (!logo || failed) {
     const initial = Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(name.trim()))[0]?.segment ?? "?";
     return (
@@ -81,14 +97,14 @@ function CardImage({ src, alt, brand }: { src: string; alt: string; brand: strin
       src={src}
       alt={alt}
       fill
-      sizes="(min-width: 1024px) 22rem, 75vw"
+      sizes={tileSizes}
       onError={() => setFailed(true)}
-      className="object-cover object-top transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]"
+      className="object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]"
     />
   );
 }
 
-function Card({ p, brands }: { p: RecentPiece; brands: Brand[] }) {
+function Card({ p, brands, index }: { p: RecentPiece; brands: Brand[]; index: number }) {
   const brand = brands.find((b) => b.name === p.brand);
   const video = isVideo(p.src);
   // Development only: point out entries that will look unfinished, once per card.
@@ -97,44 +113,50 @@ function Card({ p, brands }: { p: RecentPiece; brands: Brand[] }) {
     if (!brand) console.warn(`Recent work: "${p.brand}" isn't in \`brands\` (src/content/recent.ts), so it has no logo.`);
     if (video && !p.preview) console.warn(`Recent work: "${p.title}" has no \`preview\`, so its card shows only the poster.`);
   }, [brand, video, p.brand, p.title, p.preview]);
+  const shape = video && p.vertical ? 9 / 16 : 4 / 5;
   const body = (
     <>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.4rem] border border-line bg-ink-2">
+      <div className="work-piece-art">
         {video ? (
           <Clip src={p.preview ?? p.src} poster={p.poster} still={!p.preview} />
         ) : (
           <CardImage src={p.src} alt={`${p.title}, for ${p.brand}`} brand={p.brand} />
         )}
-        <Tag className="absolute left-3 top-3">{p.kind}</Tag>
         {video && !p.link && (
           <span
             aria-hidden
-            className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-paper text-ink transition-colors duration-200 group-hover:bg-brand group-hover:text-on-brand"
+            className="absolute bottom-4 left-4 grid size-12 place-items-center rounded-full bg-paper text-ink transition-colors duration-200 group-hover:bg-brand group-hover:text-on-brand"
           >
-            <span className="ml-0.5 border-y-[5px] border-l-[8px] border-y-transparent border-l-current" />
+            <span className="ml-1 border-y-[7px] border-l-[11px] border-y-transparent border-l-current" />
           </span>
         )}
-        {p.link && (
-          <ArrowCircle size="sm" className="absolute right-3 top-3" />
-        )}
+        {p.link && <ArrowCircle size="md" className="absolute bottom-4 left-4" />}
       </div>
-      <div className="mt-4 flex min-w-0 items-center gap-2.5 text-sm">
-        <BrandMark name={p.brand} logo={brand?.logo} size={24} />
-        <span className="min-w-0 truncate text-paper/60" title={p.brand}>
-          {p.brand}
-        </span>
-        {p.date && <span className="-ml-2.5 shrink-0 whitespace-nowrap text-paper/60">, {p.date}</span>}
+      {/* a fixed height, so every picture in the row stands on the same line */}
+      <div className="h-[8.75rem] pt-5">
+        <p
+          title={p.title}
+          className="line-clamp-2 text-[1.3rem] font-medium leading-[1.2] tracking-[-0.02em] [overflow-wrap:anywhere] transition-colors duration-300 group-hover:text-accent"
+        >
+          {p.title}
+        </p>
+        <div className="mt-3 flex min-w-0 items-center gap-3 text-[15px] leading-snug">
+          <BrandMark name={p.brand} logo={brand?.logo} size={40} />
+          <span className="min-w-0">
+            <span className="block truncate" title={p.brand}>
+              {p.brand}
+            </span>
+            <span className="block truncate text-paper/65">
+              {p.kind}
+              {p.date && `, ${p.date}`}
+            </span>
+          </span>
+        </div>
       </div>
-      <p
-        title={p.title}
-        className="mt-1.5 line-clamp-3 text-lg font-medium leading-snug tracking-[-0.01em] [overflow-wrap:anywhere] transition-colors duration-300 group-hover:text-accent"
-      >
-        {p.title}
-      </p>
     </>
   );
   return (
-    <li data-focus className="w-[min(75vw,20rem)] shrink-0 snap-start lg:w-[22rem]">
+    <li data-focus className="work-piece shrink-0 snap-start" style={{ "--shape": shape, "--size": index % 2 ? 0.86 : 1 } as CSSProperties}>
       {p.link ? (
         <a href={p.link} target="_blank" rel="noopener noreferrer" className="group block">
           {body}
@@ -242,45 +264,14 @@ export function RecentWork() {
   if (!recent.length) return toggle;
 
   return (
-    <section id="recent" className="relative py-16 md:py-24">
+    <section id="recent" className="section relative px-0!">
       {/* box-content: the 80rem is the content's width, padding outside it, so this lines up with the other sections */}
       <div className="mx-auto box-content max-w-7xl px-5 sm:px-10">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <Eyebrow id="recent" />
-            <h2 className="mt-6 font-display text-[clamp(3rem,7vw,7rem)] font-bold leading-[0.88] tracking-[-0.045em]">
-              <LineReveal inView lines={["Fresh off", "the timeline."]} />
-            </h2>
-          </div>
-          <p className="max-w-sm text-lg text-paper/60">Our newest pieces for the brands we&rsquo;ve created for.</p>
-        </div>
-
-        <div className="mt-10 flex flex-col gap-5 border-y border-line py-5 sm:flex-row sm:items-center sm:justify-between">
-          {/* (a tighter gap on phones keeps the four logos on one line with the label) */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-6">
-            <span className="flex items-center gap-2 text-[13px] text-paper/60">
-              Brands we&rsquo;ve worked with
-            </span>
-            {brands.map((b) => {
-              // On phones the row shows logos only, so a long list doesn't push the work off the first screen;
-              // the names stay available to screen readers and as a hover title.
-              const inner = (
-                <>
-                  <BrandMark name={b.name} logo={b.logo} size={28} />
-                  <span className="max-sm:sr-only">{b.name}</span>
-                </>
-              );
-              return b.url ? (
-                <a key={b.name} href={b.url} target="_blank" rel="noopener noreferrer" title={b.name} className="flex items-center gap-2.5 text-sm transition-colors hover:text-accent">
-                  {inner}
-                </a>
-              ) : (
-                <span key={b.name} title={b.name} className="flex items-center gap-2.5 text-sm">
-                  {inner}
-                </span>
-              );
-            })}
-          </div>
+        <div className="flex items-end justify-between gap-6">
+          {/* one long line on a computer, two on a phone */}
+          <SectionHead id="recent" lines={["Fresh off", "the timeline."]} lineClassName="lg:mr-[0.16em] lg:inline-block lg:align-top">
+            Our newest pieces for the brands we&rsquo;ve created for.
+          </SectionHead>
           <div className={`hidden gap-2 ${edge.start && edge.end ? "" : "sm:flex"}`}>
             {([-1, 1] as const).map((d) => (
               <IconButton
@@ -288,6 +279,7 @@ export function RecentWork() {
                 onClick={() => step(d)}
                 disabled={d === -1 ? edge.start : edge.end}
                 label={d === -1 ? "Previous pieces" : "Next pieces"}
+                className="size-14 text-lg"
               >
                 {d === -1 ? "←" : "→"}
               </IconButton>
@@ -301,12 +293,38 @@ export function RecentWork() {
         data-focus-group
         ref={rail}
         aria-label="Recent pieces"
-        className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain px-5 pb-4 [scrollbar-width:none] sm:px-10 lg:scroll-px-[max(2.5rem,calc((100vw-80rem)/2))] lg:px-[max(2.5rem,calc((100vw-80rem)/2))] [&::-webkit-scrollbar]:hidden"
+        className="work-rail section-body flex snap-x snap-mandatory items-end gap-4 overflow-x-auto overscroll-x-contain scroll-px-5 px-5 pb-4 [scrollbar-width:none] sm:scroll-px-10 sm:gap-6 sm:px-10 lg:scroll-px-[max(2.5rem,calc((100vw-80rem)/2))] lg:px-[max(2.5rem,calc((100vw-80rem)/2))] [&::-webkit-scrollbar]:hidden"
       >
         {recent.map((p, i) => (
-          <Card key={`${p.src}-${i}`} p={p} brands={brands} />
+          <Card key={`${p.src}-${i}`} p={p} brands={brands} index={i} />
         ))}
       </ul>
+
+      <div className="mx-auto mt-6 box-content max-w-7xl px-5 sm:mt-10 sm:px-10">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-line pt-6 text-[15px] sm:gap-x-8">
+            {/* (on phones the label has its own line, and the four logos theirs) */}
+            <span className="text-paper/65 max-sm:w-full">Brands we&rsquo;ve worked with</span>
+            {brands.map((b) => {
+              // On phones the row shows logos only, to stay on one line; the names stay available to screen readers
+              // and as a hover title.
+              const inner = (
+                <>
+                  <BrandMark name={b.name} logo={b.logo} size={28} />
+                  <span className="max-sm:sr-only">{b.name}</span>
+                </>
+              );
+              return b.url ? (
+                <a key={b.name} href={b.url} target="_blank" rel="noopener noreferrer" title={b.name} className="flex items-center gap-2.5 transition-colors hover:text-accent pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:max-sm:justify-center">
+                  {inner}
+                </a>
+              ) : (
+                <span key={b.name} title={b.name} className="flex items-center gap-2.5">
+                  {inner}
+                </span>
+              );
+            })}
+        </div>
+      </div>
       {toggle}
     </section>
   );
