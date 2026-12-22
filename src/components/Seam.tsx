@@ -10,7 +10,8 @@ export function Seam({ edge }: { edge: "top" | "bottom" }) {
       preserveAspectRatio="none"
       className={`pointer-events-none absolute inset-x-0 z-10 block h-(--seam) w-full ${top ? "bottom-[calc(100%-1px)]" : "top-[calc(100%-1px)]"}`}
     >
-      <path d={top ? "M0 101 V100 Q720 -100 1440 100 V101 Z" : "M0 -1 V0 Q720 200 1440 0 V-1 Z"} fill="var(--ink)" />
+      {/* (the ends sit just off screen, so the 1px overlap leaves no flat step at the sides) */}
+      <path d={top ? "M-40 101 V100 Q720 -100 1480 100 V101 Z" : "M-40 -1 V0 Q720 200 1480 0 V-1 Z"} fill="var(--ink)" />
     </svg>
   );
 }
