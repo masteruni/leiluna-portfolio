@@ -3,8 +3,7 @@
   "framework": "nextjs",
   "git": {
     "deploymentEnabled": {
-      "claude/**": false,
-      "claude/peaceful-carson-ew9bv0": true
+      "claude/**": false
     }
   }
 }
