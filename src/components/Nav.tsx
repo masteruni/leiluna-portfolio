@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import { useLenis } from "lenis/react";
@@ -44,7 +44,31 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
   const menu = useRef<HTMLElement>(null);
   const header = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const lenis = useLenis(({ direction, scroll }) => setHidden(direction === 1 && scroll > 200));
+  // The header leaves on the way down and comes back on the way up, but only for a real move: 12px down, 32px up. A finger
+  // is never quite still on a touch screen, and answering every one-pixel step had the bar jumping in and out under the
+  // reader's thumb. It also stays as it is while the page is zoomed (see lib/zoom.ts) and while the keyboard is in it.
+  // One function for the life of the page: Lenis calls a new one straight away with the last scroll, which would undo
+  // the header coming back for the keyboard.
+  const turn = useRef(0); // how far the page has gone in the direction it's moving in
+  const away = useRef(false);
+  const show = useCallback((visible: boolean, scroll: number) => {
+    turn.current = scroll;
+    away.current = !visible;
+    setHidden(!visible);
+  }, []);
+  const lenis = useLenis(
+    useCallback(
+      ({ scroll }: { scroll: number }) => {
+        const moved = scroll - turn.current;
+        const zoomed = document.documentElement.hasAttribute("data-zoomed");
+        if (scroll <= 200) show(true, scroll);
+        else if (zoomed || (away.current ? moved > 0 : moved < 0)) turn.current = scroll;
+        else if (away.current && moved < -32) show(true, scroll);
+        else if (!away.current && moved > 12 && !header.current?.querySelector(":focus-visible")) show(false, scroll);
+      },
+      [show],
+    ),
+  );
   const anchor = useAnchor();
   const goToBrief = useGoToBrief();
 
@@ -125,7 +149,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
       <header
         ref={header}
         // Keyboard users tabbing into the header bring it back even while scrolled down.
-        onFocusCapture={() => setHidden(false)}
+        onFocusCapture={() => show(true, window.scrollY)}
         className={`fixed inset-x-0 top-0 z-[80] flex items-center justify-between border-b px-5 py-4 text-paper transition-[transform,background-color,border-color] duration-400 ease-[var(--ease-out)] sm:px-10 ${
           hidden && !open ? "-translate-y-full" : ""
         } ${open ? "over-night" : over} ${scrolled && !open ? "border-line bg-ink/85 backdrop-blur-lg pointer-coarse:bg-ink/95 pointer-coarse:backdrop-blur-none" : "border-transparent"}`}
@@ -223,6 +247,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
             ref={menu}
             id="menu"
             aria-label="Main"
+            data-lenis-prevent // (the page behind is held still, but a tall menu on a short screen still scrolls)
             className="over-night menu fixed inset-0 z-[70] bg-ink text-paper will-change-transform"
             initial={{ y: "-100%" }}
             animate={{ y: 0 }}

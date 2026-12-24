@@ -33,36 +33,6 @@ export function Hero() {
     return () => io.disconnect();
   }, []);
 
-  // While the page is pinch-zoomed (or a two-finger pinch is under way), everything that moves on its own in the hero
-  // holds still: phones redraw each moving layer at every zoom step, and with the reel wall drifting that shows as
-  // flicker. (See [data-zoomed] in globals.css.)
-  useEffect(() => {
-    const root = document.documentElement;
-    const vv = window.visualViewport;
-    let pinching = false;
-    const sync = () => {
-      const zoomed = pinching || (vv ? vv.scale > 1.01 : false);
-      if (zoomed) root.dataset.zoomed = "";
-      else delete root.dataset.zoomed;
-    };
-    const onTouch = (e: TouchEvent) => {
-      pinching = e.touches.length > 1;
-      sync();
-    };
-    vv?.addEventListener("resize", sync);
-    window.addEventListener("touchstart", onTouch, { passive: true });
-    window.addEventListener("touchend", onTouch, { passive: true });
-    window.addEventListener("touchcancel", onTouch, { passive: true });
-    sync();
-    return () => {
-      vv?.removeEventListener("resize", sync);
-      window.removeEventListener("touchstart", onTouch);
-      window.removeEventListener("touchend", onTouch);
-      window.removeEventListener("touchcancel", onTouch);
-      delete root.dataset.zoomed;
-    };
-  }, []);
-
   // The entrance runs in CSS (`hero-in` / `line-in` in globals.css, each with a --d delay), so the text shows the
   // moment the page arrives instead of waiting for JavaScript, which takes seconds on a mid-range phone. On a first
   // visit it waits, paused, behind the intro and plays as the intro opens.

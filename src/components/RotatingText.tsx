@@ -24,7 +24,7 @@ export function RotatingText({ words, play = true, interval = 2600, children }: 
   useEffect(() => {
     if (!play || reduce || !onScreen || words.length < 2) return;
     const t = window.setInterval(() => {
-      // hold the word while the page is pinch-zoomed (set in Hero.tsx)
+      // hold the word while the page is pinch-zoomed (set in lib/zoom.ts)
       if (document.documentElement.dataset.zoomed === undefined) setTurn((n) => n + 1);
     }, interval);
     return () => window.clearInterval(t);

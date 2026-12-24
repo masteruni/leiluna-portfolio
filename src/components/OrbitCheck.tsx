@@ -118,6 +118,7 @@ function Dialog() {
 
   return (
     <motion.div
+      data-lenis-prevent // (the page behind is held still, but this scrolls when it's taller than the screen)
       className="fixed inset-0 z-[96] grid place-items-center overflow-y-auto bg-ink/92 p-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}

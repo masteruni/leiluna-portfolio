@@ -78,7 +78,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <div aria-hidden className="stars" />
         <SmoothScroll>
           <Loader />
           <Protect />

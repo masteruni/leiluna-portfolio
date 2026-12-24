@@ -27,7 +27,8 @@ const nextConfig: NextConfig = {
       { source: "/(.*)", headers: securityHeaders },
       // Videos, posters and brand files change rarely and are large: let browsers keep them for a day and the
       // CDN for a year (Vercel clears its cache on every deploy, so a replaced file still goes live immediately).
-      { source: "/(library|brand|team|work|clients)/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=86400, s-maxage=31536000, stale-while-revalidate=604800" }] },
+      // (Files only: the case-study pages live under /work too, and a page has to change when the site does.)
+      { source: "/:dir(library|brand|team|work|clients|recent|certs)/:file(.*\\.(?:mp4|webm|webp|avif|jpg|jpeg|png|svg|pdf|vtt))", headers: [{ key: "Cache-Control", value: "public, max-age=86400, s-maxage=31536000, stale-while-revalidate=604800" }] },
     ];
   },
   experimental: {

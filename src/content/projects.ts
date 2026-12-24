@@ -65,7 +65,7 @@ export const projects: Project[] = [
       "SEO captions: written so reels get found in Instagram search, not just the feed.",
     ],
     results:
-      "The page now has 306K followers across 672 posts. Eleven reels have passed 3 million views each, led by 9M, 8.3M and 6.2M, and the top reel alone drew 1.1M likes and 147K reposts.",
+      "The page now has 306K followers across 672 posts. Eleven reels have passed 3 million views each, led by 9M, 8.3M and 6.2M. The 8.3M reel alone drew 1.1M likes and 147K reposts.",
     deliverables: ["Content strategy", "Short-form video editing", "Account management", "Branding & profile graphics", "SEO captions"],
     platforms: ["Instagram"],
   },

@@ -45,6 +45,7 @@ export function ShowreelPlayer() {
           role="dialog"
           aria-modal="true"
           aria-label={clip.title}
+          data-lenis-prevent
           className="fixed inset-0 z-[95] grid place-items-center bg-ink p-4 sm:p-10 pointer-fine:bg-ink/95 pointer-fine:backdrop-blur-xl"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

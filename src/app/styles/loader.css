@@ -87,7 +87,7 @@
   opacity: 0;
   transform: scale(0.1);
 }
-.loader[data-phase="total"] .loader-bead { animation: loader-flare 0.45s 0.36s cubic-bezier(0.3, 0, 0.2, 1) forwards; }
+.loader[data-phase="total"] .loader-bead { animation: loader-flare 0.42s 0.3s cubic-bezier(0.3, 0, 0.2, 1) forwards; }
 @keyframes loader-flare { to { opacity: 1; transform: none; } }
 
 /* The mark: the moon's last sliver closes in from the rim and the pink half comes round to lock with it */
@@ -130,9 +130,9 @@
   .loader-line, .loader-line > span { display: inline-block; vertical-align: bottom; }
 }
 
-/* The light opens the page (0.95s, OPEN_MS in Loader.tsx): the dark disc moves on, the crescent of light behind it
+/* The light opens the page (0.85s, OPEN_MS in Loader.tsx): the dark disc moves on, the crescent of light behind it
    clears to show the page, and the moon's outline grows past the edges of the screen. */
-.loader[data-phase="open"] .loader-sky { animation: loader-open 0.95s cubic-bezier(0.66, 0, 0.2, 1) forwards; }
+.loader[data-phase="open"] .loader-sky { animation: loader-open 0.85s cubic-bezier(0.66, 0, 0.2, 1) forwards; }
 @keyframes loader-open { to { transform: scale(var(--open, 6)); } }
 .loader[data-phase="open"] .loader-moon { animation: loader-out 0.3s 0.2s cubic-bezier(0.3, 0.5, 0.4, 1) forwards; }
 /* (cooling to pink as it clears, so it reads as light rather than as grey mist over the page) */
@@ -148,13 +148,9 @@
 @keyframes loader-part-b { to { opacity: 0; transform: translateX(0.6em); } }
 /* …while the mark takes its place in the header (or fades, on a page without one) */
 .loader[data-phase="open"] .loader-mark { animation: loader-out 0.3s forwards; }
-.loader[data-phase="open"][data-dock] .loader-mark { animation: loader-dock 0.95s cubic-bezier(0.6, 0, 0.15, 1) forwards; }
+.loader[data-phase="open"][data-dock] .loader-mark { animation: loader-dock 0.85s cubic-bezier(0.6, 0, 0.15, 1) forwards; }
 @keyframes loader-dock { to { transform: translate(var(--dock-x), var(--dock-y)) scale(var(--dock-scale)); } }
 [data-docking] .nav-mark { opacity: 0; }
-/* The grain and the starfield wait their turn behind the intro, so nothing hidden competes with it for frames. */
-:is([data-intro="pending"], [data-docking]) .grain::after,
-:is([data-intro="pending"], [data-docking]) .stars::before { animation-play-state: paused; }
-
 /* ── The header (Nav.tsx) ── */
 /* The section bar's moon: a bright point on the bar's lower edge, with the edge lit either side of it */
 .nav-moon {

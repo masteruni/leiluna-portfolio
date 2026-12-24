@@ -224,7 +224,7 @@ One section pins while the visitor scrolls through its content (the service orbi
 
 ## Elevation & Depth
 
-Flat, lit by glow. Surfaces sit on the page without shadows; a raised surface is told apart by a slightly lighter ink and a hairline border. Depth comes from light instead: radial pink glows behind objects, the lit horizon, a slowly drifting starfield behind the page on night, and a faint film grain over everything.
+Flat, lit by glow. Surfaces sit on the page without shadows; a raised surface is told apart by a slightly lighter ink and a hairline border. Depth comes from light instead: radial pink glows behind objects, the lit horizon, and a faint, still film grain over everything (left out on touch screens).
 
 Shadows are reserved for the few things that truly float above the page: a dialog, a hover preview, a tooltip, the magnifying lens.
 

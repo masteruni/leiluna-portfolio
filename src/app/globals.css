@@ -266,35 +266,6 @@ html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: clip; }
 
-/* Deep-space starfield behind every section (the hero has its wall of reels) */
-.stars {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-  opacity: 0.7;
-  mask-image: radial-gradient(120% 90% at 50% 40%, black 40%, transparent 100%);
-}
-/* The stars drift by moving an oversized layer with transform (composited on the GPU) rather than animating
-   background-position, which would repaint the whole screen every frame. The layer is one 900px tile larger
-   than the screen, so it always covers it, and moving exactly one tile makes the loop seamless. */
-.stars::before {
-  content: "";
-  position: absolute;
-  top: -450px;
-  left: 0;
-  right: -900px;
-  bottom: 0;
-  background-image: url("../assets/stars.webp"); /* a picture, not an SVG: far quicker to redraw while zooming */
-  background-size: 900px 900px;
-  will-change: transform;
-  animation: stars-drift 240s linear infinite;
-}
-@keyframes stars-drift {
-  to { transform: translate3d(-900px, 450px, 0); }
-}
-
 /* Pulsing "open for projects" dot */
 @keyframes pulse-ring {
   0% { transform: scale(1); opacity: 0.8; }
@@ -366,10 +337,7 @@ html[data-vt="theme"]::view-transition-new(root) {
 }
 [data-header="shown"] .sticky-below-header { top: var(--header-h, 5rem); }
 
-/* The starry backdrop belongs to the night: hidden in light mode (the night islands bring their own space) */
-[data-theme="light"] .stars { display: none; }
-
-/* Film grain */
+/* Film grain. It holds still: a full-screen layer that moves is redrawn all the time, for something this faint. */
 .grain::after {
   content: "";
   position: fixed;
@@ -378,15 +346,6 @@ html[data-vt="theme"]::view-transition-new(root) {
   pointer-events: none;
   opacity: 0.07;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grain 8s steps(10) infinite;
-}
-
-@keyframes grain {
-  0%, 100% { background-position: 0 0; }
-  20% { background-position: -40px 25px; }
-  40% { background-position: 30px -50px; }
-  60% { background-position: -25px 40px; }
-  80% { background-position: 50px -15px; }
 }
 
 @keyframes scrub {
@@ -409,17 +368,12 @@ html[data-vt="theme"]::view-transition-new(root) {
 .serif { font-family: var(--font-serif), Georgia, serif; font-style: italic; font-weight: 400; }
 
 @media (prefers-reduced-motion: reduce) {
-  .grain::after,
-  .stars::before,
   .pulse::after { animation: none !important; }
 }
 
-/* Touch screens: the page-wide film grain and the drifting starfield are fixed, full-screen layers that Chrome on
-   Android redraws at every step of a pinch-zoom and while scrolling, which showed as flicker across the whole site.
-   On touch, the grain is left out (it's barely visible on a phone) and the stars hold still, unmasked and no larger
-   than the screen. */
+/* Touch screens: the page-wide film grain is a fixed, full-screen layer that Chrome on Android redraws at every step of a
+   pinch-zoom and while scrolling, which showed as flicker across the whole site. It's barely visible on a phone, so on
+   touch it's left out. */
 @media (pointer: coarse) {
   .grain::after { display: none; }
-  .stars { mask-image: none; }
-  .stars::before { inset: 0; animation: none; will-change: auto; }
 }

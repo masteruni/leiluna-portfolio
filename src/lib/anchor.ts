@@ -26,17 +26,33 @@ export function useAnchor() {
   );
 }
 
-// Glides to the project brief once it has opened: every button that opens it ends here. With `unlessInView`, the page
-// stays put when the brief already starts in the upper half of the screen.
+// The element of the page the visitor is on. Next keeps the page they came from in the document, hidden, so the same id
+// can be there twice.
+export const onPage = (selector: string) =>
+  [...document.querySelectorAll<HTMLElement>(selector)].find((el) => el.getClientRects().length > 0) ?? null;
+
+export const wantsLessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Glides to the project brief once it has opened, until its card sits just under the header: every button that opens it
+// ends here, and so does each of its steps. The keyboard goes along: into the first field where there is a keyboard and
+// mouse, to the step's title on a touch screen (a field would throw up the on-screen keyboard).
+// `stay` leaves the page where it is if the card is already in place; `focus: false` leaves the keyboard alone.
 export function useGoToBrief() {
   const lenis = useLenis();
   return useCallback(
-    (unlessInView = false) =>
+    ({ stay = false, focus = true }: { stay?: boolean; focus?: boolean } = {}) =>
       requestAnimationFrame(() => {
-        const target = document.querySelector<HTMLElement>("#project-brief") ?? document.querySelector<HTMLElement>("#contact");
-        if (!target || (unlessInView && target.getBoundingClientRect().top < window.innerHeight / 2)) return;
-        if (lenis) lenis.scrollTo(target, { offset: -140, duration: 1.6, force: true });
-        else target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        const target = onPage("#project-brief") ?? onPage("#contact");
+        if (!target) return;
+        if (focus) {
+          const field = target.querySelector<HTMLElement>(window.matchMedia("(pointer: fine)").matches ? "form input" : "form h3");
+          field?.focus({ preventScroll: true });
+        }
+        const top = target.getBoundingClientRect().top;
+        if (stay && top > 80 && top < window.innerHeight / 4) return;
+        // (html's scroll-padding leaves the room for the header)
+        if (lenis) lenis.scrollTo(target, { duration: stay ? 0.8 : 1.6, immediate: wantsLessMotion(), force: true });
+        else target.scrollIntoView({ behavior: wantsLessMotion() ? "auto" : "smooth" });
       }),
     [lenis],
   );

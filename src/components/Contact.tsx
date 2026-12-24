@@ -1,12 +1,13 @@
 "use client";
 
 import { ArrowRight, Check, Copy, X } from "lucide-react";
+import { useLenis } from "lenis/react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type Ref } from "react";
 import { brief as briefOptions, founders, services, site } from "@/content/site";
-import { useAnchor, useGoToBrief } from "@/lib/anchor";
+import { useAnchor, useGoToBrief, wantsLessMotion } from "@/lib/anchor";
 import { clearBriefPrefill, peekBriefPrefill, setBriefOpen, useBriefOpen, useBriefVersion } from "@/lib/brief";
 import { briefSubject, briefText, type BriefData } from "@/lib/message";
 import { newKey, send } from "@/lib/send";
@@ -89,32 +90,61 @@ function loadDraft(): Draft {
 const STEPS = ["About you", "What you need", "Timing & budget", "Your story"];
 const STEP_TITLES = ["Who are we talking to?", "What can we help with?", "When, and roughly how much?", "Tell us your story."];
 
-// What the earlier steps came to, in four lines: read back before sending, and again once it has gone.
-function ReadBack({ d }: { d: Draft }) {
+// What the earlier steps came to, in four lines: read back before sending, and again once it has gone (then without the
+// questions that were skipped, which it's too late to answer).
+function ReadBack({ d, sent = false }: { d: Draft; sent?: boolean }) {
   return (
     <dl className="mt-8 grid grid-cols-[auto_1fr] gap-x-8 gap-y-2.5 text-[15px]">
       {[
-        ["From", [d.name, d.brand].filter(Boolean).join(", ") || "Not set"],
-        ["Needs", d.needs.join(", ") || "Not set"],
-        ["Timeline", d.timeline || "Not set"],
-        ["Budget", d.budget || "Not set"],
-      ].map(([k, v]) => (
-        <div key={k} className="contents">
-          <dt className="text-muted">{k}</dt>
-          {/* long names and brands wrap inside the card rather than running out of it */}
-          <dd className={`min-w-0 [overflow-wrap:anywhere] ${v === "Not set" ? "text-muted" : "text-paper/90"}`}>{v}</dd>
-        </div>
-      ))}
+        ["From", [d.name, d.brand].filter(Boolean).join(", ")],
+        ["Needs", d.needs.join(", ")],
+        ["Timeline", d.timeline],
+        ["Budget", d.budget],
+      ]
+        .filter(([, v]) => v || !sent)
+        .map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="text-muted">{k}</dt>
+            {/* long names and brands wrap inside the card rather than running out of it */}
+            <dd className={`min-w-0 [overflow-wrap:anywhere] ${v ? "text-paper/90" : "text-muted"}`}>{v || "Not set"}</dd>
+          </div>
+        ))}
     </dl>
+  );
+}
+
+// The way out of the brief, in the corner of its card.
+function CloseBrief({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={() => !disabled && onClick()}
+      aria-disabled={disabled || undefined}
+      className={buttonClass("outline", "md", "absolute right-4 top-3.5 z-10 h-11 max-sm:w-11 max-sm:px-0! sm:right-6 sm:top-6")}
+    >
+      <X aria-hidden className="size-5 sm:hidden" />
+      <span className="max-sm:sr-only">
+        Close<span className="sr-only"> the brief</span>
+      </span>
+    </button>
   );
 }
 
 // The brief has gone. This is the moment the whole page works toward, so it says so in the page's own terms: the
 // moon that waxes through the section markers is full. It confirms where the reply will go and what was sent, and
-// offers the one thing left to do. Focus moves to the heading so keyboard and screen-reader users hear it.
+// offers the one thing left to do. The card comes back into view (the last step was longer), and focus moves to the
+// heading so keyboard and screen-reader users hear it.
 function BriefSent({ d, onDone }: { d: Draft; onDone: () => void }) {
   const title = useRef<HTMLHeadingElement>(null);
-  useEffect(() => title.current?.focus({ preventScroll: true }), []);
+  // The second tap of a double tap on "Send brief" lands about here, and would close this before it was read.
+  const settling = useRef(true);
+  const goToBrief = useGoToBrief();
+  useEffect(() => {
+    const id = setTimeout(() => (settling.current = false), 600);
+    title.current?.focus({ preventScroll: true });
+    goToBrief({ stay: true, focus: false });
+    return () => clearTimeout(id);
+  }, [goToBrief]);
   const first = d.name.trim().split(/\s+/)[0];
   return (
     <motion.div
@@ -132,12 +162,12 @@ function BriefSent({ d, onDone }: { d: Draft; onDone: () => void }) {
       <p className="mt-3 max-w-xl text-lg leading-relaxed text-paper/70 [overflow-wrap:anywhere]">
         Thanks, {first}. It&apos;s with the studio now, and we&apos;ll reply to <span className="text-paper">{d.email.trim()}</span> within {site.replyTime}.
       </p>
-      <ReadBack d={d} />
+      <ReadBack d={d} sent />
       <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[15px] text-paper/70">
           Want to talk sooner? <CallLink from="brief sent">Book a free 30-min call</CallLink>
         </p>
-        <button type="button" onClick={onDone} className={buttonClass("solid", "lg")}>
+        <button type="button" onClick={() => !settling.current && onDone()} className={buttonClass("solid", "lg")}>
           Close
         </button>
       </div>
@@ -157,6 +187,9 @@ function Brief({ onDone }: { onDone: () => void }) {
   const setName = set("name"), setEmail = set("email"), setBrand = set("brand"), setLink = set("link"), setTimeline = set("timeline"), setBudget = set("budget"), setMessage = set("message");
   const [copied, setCopied] = useState(false);
   const [sending, setSending] = useState<Sending>("idle");
+  const busy = sending === "sending";
+  const [posted, setPosted] = useState<Draft>(empty); // the brief as it was sent, whatever happens to the form meanwhile
+  const goToBrief = useGoToBrief();
   const website = useRef<HTMLInputElement>(null); // the field only bots fill in (see send.ts)
 
   useEffect(() => {
@@ -199,14 +232,21 @@ function Brief({ onDone }: { onDone: () => void }) {
     return !noName && !badEmail;
   };
   const moved = useRef(false); // only move focus after the visitor changes step, not when the brief first opens
+  // True for half a second after the step changes. The button that moves on is in the same place on every step, so the
+  // second press of a double click would skip a question, and on the third step send the brief without a word about the
+  // project.
+  const settling = useRef(false);
   const reduce = useReducedMotion();
   const last = STEPS.length - 1;
 
   const goTo = (n: number) => {
-    if (n > 0 && step === 0 && !aboutYouOk()) return;
+    if (busy || (n > 0 && step === 0 && !aboutYouOk())) return;
     setDir(n > step ? 1 : -1);
     moved.current = true;
+    settling.current = true;
+    setTimeout(() => (settling.current = false), 500);
     setStep(n);
+    goToBrief({ stay: true, focus: false }); // each step starts at its question
     track("Brief step", { step: STEPS[n] });
   };
   // Focus follows the step, so keyboard and screen-reader users land on the new step's title. It's set as the
@@ -218,7 +258,7 @@ function Brief({ onDone }: { onDone: () => void }) {
     }
   };
 
-  if (sending === "sent") return <BriefSent d={draft} onDone={onDone} />;
+  if (sending === "sent") return <BriefSent d={posted} onDone={onDone} />;
 
   return (
     <motion.form
@@ -226,19 +266,28 @@ function Brief({ onDone }: { onDone: () => void }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 16, transition: { duration: 0.25, ease: [0.16, 1, 0.3, 1] } }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      noValidate // (the site checks the fields itself, in its own words)
+      // Holding Enter down doesn't run through the steps.
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && e.repeat && !(e.target instanceof HTMLTextAreaElement)) e.preventDefault();
+      }}
       onSubmit={(e) => {
         e.preventDefault();
+        if (busy || settling.current) return;
         // Enter in a field moves on to the next step; only the last step sends.
         if (step < last) return goTo(step + 1);
-        if (sending === "sending") return;
         if (!name.trim() || !isEmail(email)) {
           setDir(-1);
           setStep(0);
           aboutYouOk();
           return;
         }
+        setPosted(draft);
         setSending("sending");
-        send({ kind: "brief", ...draft }, key, website.current?.value).then((result) => {
+        // "Sending…" stays up for a moment however quick the answer, so the second tap of a double tap still lands on it
+        // and not on whatever moves into its place.
+        const moment = new Promise((done) => setTimeout(done, 700));
+        Promise.all([send({ kind: "brief", ...draft }, key, website.current?.value), moment]).then(([result]) => {
           if (result === "sent" || result === "unavailable") {
             track("Brief sent", { services: needs.length, timeline: timeline || "not set", budget: budget || "not set" });
           } else {
@@ -258,9 +307,10 @@ function Brief({ onDone }: { onDone: () => void }) {
           }
         });
       }}
-      className="mx-auto mt-12 w-full max-w-5xl overflow-hidden rounded-card border border-line bg-ink-2 text-left lg:grid lg:grid-cols-[17rem_1fr]"
+      className="relative mx-auto mt-12 w-full max-w-5xl overflow-hidden rounded-card border border-line bg-ink-2 text-left lg:grid lg:grid-cols-[17rem_1fr]"
       aria-label="Project brief"
     >
+      <CloseBrief onClick={onDone} disabled={busy} />
       {/* progress: a moon per step, waxing to full at the last; reached steps can be revisited */}
       <ol className="close-steps" aria-label="Brief steps">
         {STEPS.map((title, n) => (
@@ -459,30 +509,18 @@ function Brief({ onDone }: { onDone: () => void }) {
       )}
 
       <div className="mt-10 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex gap-6 text-[15px] text-paper/70 max-sm:justify-center">
-          {step > 0 && (
-            <button type="button" onClick={() => goTo(step - 1)} className="min-h-11 transition-colors pointer-coarse:min-w-11 hover:text-paper">
-              Back
-            </button>
-          )}
+        {step > 0 ? (
           <button
             type="button"
-            onClick={() => {
-              setDraft(empty);
-              setSending("idle");
-              setNameError(false);
-              setEmailError("");
-              setDir(-1);
-              setStep(0);
-            }}
-            className="min-h-11 transition-colors pointer-coarse:min-w-11 hover:text-paper"
+            onClick={() => goTo(step - 1)}
+            aria-disabled={busy || undefined}
+            className="min-h-11 min-w-11 text-[15px] text-paper/70 transition-colors hover:text-paper max-sm:self-center"
           >
-            Clear
+            Back
           </button>
-          <button type="button" onClick={onDone} className="min-h-11 transition-colors pointer-coarse:min-w-11 hover:text-paper">
-            Close
-          </button>
-        </div>
+        ) : (
+          <span className="max-sm:hidden" />
+        )}
         {step < last ? (
           // A submit button, so Enter in a field moves on too (the form turns any submit before the last step into "next").
           <button
@@ -506,11 +544,11 @@ function Brief({ onDone }: { onDone: () => void }) {
             </button>
             <button
               type="submit"
-              onClick={(e) => sending !== "sending" && spark(e)}
-              aria-disabled={sending === "sending" || undefined}
-              className={buttonClass("primary", "lg", `min-h-13 gap-3 px-7 text-base! max-sm:flex-1 ${sending === "sending" ? "cursor-progress opacity-70" : ""}`)}
+              onClick={(e) => !busy && spark(e)}
+              aria-disabled={busy || undefined}
+              className={buttonClass("primary", "lg", `min-h-13 gap-3 px-7 text-base! max-sm:flex-1 ${busy ? "cursor-progress opacity-70" : ""}`)}
             >
-              <SwapLabel current={sending === "sending" ? "sending" : sending === "failed" || sending === "busy" ? "retry" : "idle"} labels={sendLabels} />
+              <SwapLabel current={busy ? "sending" : sending === "failed" || sending === "busy" ? "retry" : "idle"} labels={sendLabels} />
             </button>
           </div>
         )}
@@ -531,24 +569,21 @@ function Brief({ onDone }: { onDone: () => void }) {
 
 // The main call to action, the same pill as the hero's "Start a project" at a larger size. It stands on the pink
 // surface of the moon, so here it is moonlight white (the site's button for pink backgrounds) and turns pink on hover.
-function StartButton({ open, onClick }: { open: boolean; onClick: () => void }) {
+function StartButton({ ref, onClick }: { ref: Ref<HTMLButtonElement>; onClick: () => void }) {
   return (
     <Magnetic strength={0.2} className="inline-block">
       <button
+        ref={ref}
         type="button"
         onClick={onClick}
-        aria-expanded={open}
+        aria-expanded={false}
         aria-controls="project-brief"
         className="press group relative inline-flex h-18 items-center gap-7 overflow-hidden rounded-full bg-paper pl-9 pr-2.5 text-xl font-semibold tracking-[-0.01em] text-ink hover:text-on-brand sm:h-21 sm:gap-9 sm:pl-11 sm:pr-3 sm:text-2xl"
       >
         <span className="absolute inset-0 translate-y-full rounded-full bg-brand transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-y-0 group-focus-visible:translate-y-0" />
-        <span className="relative">{open ? "Close the brief" : "Start a project"}</span>
+        <span className="relative">Start a project</span>
         <span className="relative grid size-13 place-items-center rounded-full bg-ink text-paper sm:size-15">
-          {open ? (
-            <X aria-hidden className="size-6" />
-          ) : (
-            <ArrowRight aria-hidden className="size-6 transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-x-0.5" />
-          )}
+          <ArrowRight aria-hidden className="size-6 transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-x-0.5" />
         </span>
       </button>
     </Magnetic>
@@ -593,10 +628,27 @@ export function Contact() {
   const brief = useBriefOpen();
   const briefVersion = useBriefVersion();
   const goToBrief = useGoToBrief();
+  const lenis = useLenis();
+  const start = useRef<HTMLButtonElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start start"] });
   // The moon comes up a little as the section arrives. It stays put on touch screens and with reduced motion: that's
   // switched off in CSS (.close-rise), so the server's HTML and the browser's always match.
   const rise = useTransform(scrollYProgress, [0, 1], [220, 0]);
+
+  // Closing the brief hands the keyboard back to the button that opens it again, and brings that button into view: at
+  // the foot of a long step it is far above the screen.
+  const closeBrief = () => {
+    setBriefOpen(false);
+    requestAnimationFrame(() => {
+      const button = start.current;
+      if (!button) return;
+      button.focus({ preventScroll: true });
+      const r = button.getBoundingClientRect();
+      if (r.top > 90 && r.bottom < window.innerHeight - 24) return;
+      if (lenis) lenis.scrollTo(button, { offset: -window.innerHeight / 4, duration: 0.8, immediate: wantsLessMotion(), force: true });
+      else button.scrollIntoView({ block: "center" });
+    });
+  };
 
   const copy = async () => {
     try {
@@ -631,19 +683,22 @@ export function Contact() {
         </motion.div>
 
         <div className="relative z-10 mx-auto w-full max-w-7xl text-center">
+          {/* The button makes way for the brief it opens: over the card it was the loudest thing in the form, and the way out. */}
           <div className="close-start">
-            <StartButton
-              open={brief}
-              onClick={() => {
-                if (!brief) track("Start project", { from: "contact" });
-                setBriefOpen(!brief);
-                if (!brief) goToBrief(true); // it opens under the button, which is often below the screen
-              }}
-            />
+            {!brief && (
+              <StartButton
+                ref={start}
+                onClick={() => {
+                  track("Start project", { from: "contact" });
+                  setBriefOpen(true);
+                  goToBrief();
+                }}
+              />
+            )}
           </div>
 
           <div id="project-brief">
-            <AnimatePresence>{brief && <Brief key={briefVersion} onDone={() => setBriefOpen(false)} />}</AnimatePresence>
+            <AnimatePresence>{brief && <Brief key={briefVersion} onDone={closeBrief} />}</AnimatePresence>
           </div>
 
           {/* who answers, and the two smaller ways in */}

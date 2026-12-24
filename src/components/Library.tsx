@@ -411,6 +411,7 @@ function Lightbox({
       role="dialog"
       aria-modal="true"
       aria-label={`${p.style}, ${industriesOf(p).join(", ")}`}
+      data-lenis-prevent // (the page behind is held still, but this scrolls and zooms)
       onFocusCapture={(e) => {
         lastFocus.current = e.target.getAttribute("aria-label");
       }}
@@ -432,13 +433,14 @@ function Lightbox({
         <motion.div
           ref={frame}
           style={{ opacity: landed || p.id !== openedOn ? 1 : 0, ...tintOf(p) }}
-          className={`relative max-w-full shrink-0 overflow-hidden rounded-2xl ${media} ${p.kind === "graphic" ? "touch-pan-y" : ""}`}
+          className={`relative max-w-full shrink-0 overflow-hidden rounded-2xl ${media} ${p.kind === "graphic" ? "[touch-action:pan-y_pinch-zoom]" : ""}`}
           // A horizontal swipe moves through slides, then on to the next piece. Videos are left alone so the
           // native scrub bar keeps working.
           // A quick flick counts as much as a long drag.
           onPanEnd={
             p.kind === "graphic"
               ? (_, info) => {
+                  if (document.documentElement.hasAttribute("data-zoomed")) return; // moving around a zoomed picture
                   const dx = Math.abs(info.offset.x) > 40 ? info.offset.x : Math.abs(info.velocity.x) > 500 ? info.velocity.x : 0;
                   if (dx) go(dx < 0 ? 1 : -1);
                 }
