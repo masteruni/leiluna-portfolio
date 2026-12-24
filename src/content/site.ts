@@ -16,7 +16,7 @@ export const site = {
   // three follow; the budget choices in the brief (`brief.budgets`, below) are separate.
   plansFrom: "$750/month",
   // Bump this when the content changes; it's the "last modified" date search engines see in the sitemap.
-  updated: "2026-11-18",
+  updated: "2026-12-24",
   headline: ["Your story.", "Our creative", "orbit."], // the slogan, shown small above the hero headline
   // The hero says plainly what the studio does; the slogan sits above it.
   hero: {
@@ -24,12 +24,12 @@ export const site = {
     // The first words of the headline cycle through these. Keep "Social media" first: it's what search engines read.
     rotating: ["Social media", "Reels", "Content", "Campaigns", "Ads"],
     intro:
-      "We plan, film, edit and post content for brands on Instagram, TikTok and YouTube, with strategy, design and AI workflows under one roof.",
+      "We plan, edit and post content for brands on Instagram, TikTok and YouTube, with strategy, design and AI workflows under one roof.",
   },
   tagline: "Let's build your brand.",
   description:
-    "Leiluna Studio is a social media and content studio. Strategy, content creation, and AI-powered workflows that keep your brand in everyone's orbit.",
-  pillars: ["Social Media Management", "Content Creation", "AI Workflows"],
+    "Leiluna Studio plans, edits and posts social media for brands: content strategy, video editing, graphics and AI workflows, by two founders you work with directly.",
+  pillars: ["Social media management", "Video editing", "Graphic design", "Content strategy", "AI workflows"],
   socials: [
     // Add the studio's profile URLs (e.g. https://instagram.com/leilunastudio); bare domains stay hidden.
     { label: "Instagram", href: "https://instagram.com/" },
@@ -39,13 +39,13 @@ export const site = {
   ],
 };
 
-// From the Leiluna Studio service sheet.
+// From the Leiluna Studio service sheet. The brief offers these titles as choices.
 export const services = [
   {
     id: "social",
-    title: "Social Media Management",
+    title: "Social media management",
     short: "Social",
-    blurb: "Always-on channels with a plan behind every post, run end to end from calendar to community.",
+    blurb: "We run your accounts for you: the monthly plan, the captions, the posting, and the replies to comments and messages.",
     items: [
       "Social media strategy",
       "Account management",
@@ -60,9 +60,9 @@ export const services = [
   },
   {
     id: "content",
-    title: "Content Creation & Production",
-    short: "Content",
-    blurb: "Scroll-stopping video and design, with hooks in the first second and your brand in every frame.",
+    title: "Video editing and graphics",
+    short: "Video",
+    blurb: "Reels, TikToks and Shorts, long videos, podcast clips, thumbnails, carousels and graphics, with captions and a strong first second.",
     items: [
       "Short-form editing (Reels, TikTok, Shorts)",
       "Long-form video editing",
@@ -77,9 +77,9 @@ export const services = [
   },
   {
     id: "ai",
-    title: "AI-Powered Content Generation",
-    short: "AI Content",
-    blurb: "More ideas, faster drafts, and fresh visuals, with human taste on every final cut.",
+    title: "AI images, video and voice",
+    short: "AI content",
+    blurb: "Images, video, voiceovers and scripts made with AI. A person makes the final cut every time.",
     items: [
       "AI-assisted writing & captions",
       "AI content ideation",
@@ -93,9 +93,9 @@ export const services = [
   },
   {
     id: "automation",
-    title: "AI Automation & Workflows",
+    title: "AI automation",
     short: "Automation",
-    blurb: "We wire up the busywork, from onboarding to reporting, so your team spends time on the work that matters.",
+    blurb: "We connect your tools with Make, Zapier and n8n, so new leads, client onboarding, follow-up emails and reports run on their own.",
     items: [
       "Social media workflow automation",
       "Automated content scheduling",
@@ -110,9 +110,9 @@ export const services = [
   },
   {
     id: "strategy",
-    title: "Content Strategy & Growth",
+    title: "Content strategy",
     short: "Strategy",
-    blurb: "Pillars, research and a monthly plan, so every post has a job and every month beats the last.",
+    blurb: "We look at your audience and your competitors, pick the themes worth posting about, and plan each month around them.",
     items: [
       "Content pillar development",
       "Audience research",
@@ -129,6 +129,8 @@ export const services = [
 
 // Choices in the "Start a project" brief. Budget ranges are a starting point: change them to match your pricing.
 export const brief = {
+  // Sits with the services under "What can we help with?", for someone filling a job rather than starting a project.
+  role: "Hiring for a role",
   timelines: ["As soon as possible", "Within a month", "1–3 months", "Just exploring"],
   budgets: ["Under $750 / mo", "$750–1,500 / mo", "$1,500–3,000 / mo", "$3,000+ / mo", "One-off project", "Not sure yet"],
 };
@@ -139,54 +141,59 @@ export const brief = {
 // the Work section. Leave `proof` out for a number with no case study behind it; it then shows as plain text.
 export const stats: { value: number; suffix: string; label: string; short: string; proof?: string[] }[] = [
   { value: 29, suffix: "M+", label: "views on our clients' six pinned reels", short: "views on pinned reels", proof: ["business-resilience-mindset", "the-ai-edge-daily"] },
-  { value: 680, suffix: "×", label: "top reel reach vs. the page's followers", short: "reach vs. followers", proof: ["the-ai-edge-daily"] },
-  { value: 306, suffix: "K", label: "followers on a page we grew and managed", short: "followers grown", proof: ["business-resilience-mindset"] },
+  { value: 680, suffix: "×", label: "the top reel's views vs. the page's followers", short: "views vs. followers", proof: ["the-ai-edge-daily"] },
+  { value: 306, suffix: "K", label: "followers on a page we grew and managed", short: "followers on one page", proof: ["business-resilience-mindset"] },
 ];
 
-// Clients, for the "Trusted by" line in the hero and the contact section. Add one by putting a square logo in
-// /public/clients/ and adding { name, logo } here (newest first); `mark` is an optional one-colour version of the
-// logo (white on transparent PNG), used where logos sit together in one colour. `short` is an optional shorter name for tight spots.
-export const clients = [
+// Clients, for "Trusted by". Add one by putting a square logo in /public/clients/ and adding { name, logo } here (newest
+// first); `mark` is an optional one-colour version of the logo (white on transparent), used where logos sit together in one
+// colour. `short` is an optional shorter name for tight spots. Without a logo the name itself is set as a signature.
+export const clients: { name: string; short?: string; logo?: string; mark?: string }[] = [
   { name: "Kabogera Beauty", logo: "/clients/kabogera-beauty.webp", mark: "/clients/marks/kabogera-beauty.png" },
   { name: "MD Raymundo Consulting Services", short: "MD Raymundo", logo: "/clients/md-raymundo.webp", mark: "/clients/marks/md-raymundo.png" },
   { name: "Business Resilience Mindset", logo: "/clients/business-resilience-mindset.webp", mark: "/clients/marks/business-resilience-mindset.png" },
   { name: "The AI Edge Daily", logo: "/clients/the-ai-edge-daily.webp", mark: "/clients/marks/the-ai-edge-daily.png" },
+  { name: "Kellsie Bain" },
 ];
 
 // Questions people ask before booking. Answers only use what the studio already states on this site.
-export const faqs = [
+export const faqs: { q: string; a: string; link?: { label: string; href: string } }[] = [
   {
-    q: "What exactly do you do?",
-    a: "Five things, together or on their own: social media management, content creation and production, AI-powered content generation, AI automation and workflows, and content strategy and growth. Most clients start with management and content, then add the rest.",
-  },
-  {
-    q: "Which platforms do you work on?",
-    a: "Instagram, TikTok, YouTube and Facebook. We edit short-form for Reels, TikTok and Shorts, cut long-form videos and repurpose podcasts into clips, carousels and thumbnails.",
+    q: "How much does it cost?",
+    a: `Plans start at ${site.plansFrom}. One-off projects are welcome too: choose “One-off project” in the brief. Every brand needs something different, so we work out the price with you on a free 30-minute call.`,
+    link: { label: "Book a call", href: site.callUrl },
   },
   {
     q: "How does a project start?",
-    a: "Send us a brief with the button below. We reply within one business day, then begin with a discovery call and an audit of your channels. From there we plan your content pillars and calendar before anything gets made.",
+    a: "Send a short brief through “Start a project”. We reply within one business day, then set up a call and look through your channels. After that we agree on the themes you'll post about and a calendar, before anything gets made.",
+  },
+  {
+    q: "What do you need from us to start?",
+    a: "Access to the accounts we'll manage, your brand assets (logo, fonts, colors, any past content) and time for a first call. If you don't have all of it yet, that's fine: building it is part of the work.",
+  },
+  {
+    q: "Can we hire you for a role?",
+    a: `Yes. Choose “${brief.role}” in the brief and add the link to your job post. We reply within one business day.`,
   },
   {
     q: "Will AI make my content look generic?",
     a: "No. AI speeds up ideas, drafts and visuals, but people make every call and every final cut. You get the pace of AI with human taste on top.",
   },
   {
-    q: "How much does it cost?",
-    a: `Plans start at ${site.plansFrom}. Every brand needs something different, so we'll shape the right plan with you on a free 30-minute call.`,
-    link: { label: "Book a call", href: "https://calendly.com/leilunastudio/30min" },
+    q: "Which platforms do you work on?",
+    a: "Instagram, TikTok, YouTube and Facebook. We edit short-form for Reels, TikTok and Shorts, cut long-form videos and repurpose podcasts into clips, carousels and thumbnails.",
   },
   {
-    q: "What do you need from us to start?",
-    a: "Access to the accounts we'll manage, your brand assets (logo, fonts, colors, any past content) and time for a discovery call. If you don't have all of it yet, that's fine: building it is part of the work.",
-  },
-  {
-    q: "Do you work with brands outside your country?",
+    q: "Do you work with brands in other countries?",
     a: "Yes. We work fully remotely with brands worldwide.",
   },
   {
     q: "Can I see more of your work?",
-    a: "Open any case study above for the full story and results, or browse the Library for single reels, edits and graphics filtered by industry.",
+    a: "Open a client story under Selected work for the full results, or browse the Library for single reels, edits and graphics by industry.",
+  },
+  {
+    q: "What exactly do you do?",
+    a: "Five things, together or on their own: social media management, video editing and graphics, AI images, video and voice, AI automation, and content strategy.",
   },
 ];
 
@@ -204,7 +211,7 @@ export const process = [
   },
   {
     title: "Create",
-    text: "We shoot, edit, design and write, with AI speeding up the drafts and humans making the calls.",
+    text: "We edit, design and write, with AI speeding up the drafts and people making the calls.",
     output: "Reels, graphics and captions, ready to post",
   },
   {
@@ -229,7 +236,7 @@ export const founders = [
     name: "Mj",
     fullName: "Marian Jurielle D. Raymundo",
     role: "Co-founder · Social Media & Client Strategy Lead",
-    bio: "Mj bridges strategy, creativity, and client relationships, helping brands build a stronger online presence through thoughtful social media management and content strategy. From understanding each client’s goals to shaping content direction and managing day-to-day social media, she ensures every project aligns with the brand’s vision and business objectives.",
+    bio: "Mj looks after every client. She asks what you want from social media, turns it into a content plan, and runs your accounts day to day. It's her job to make sure every project fits your brand and your business goals.",
     leads: [
       "Social media management",
       "Content strategy & planning",
@@ -253,7 +260,7 @@ export const founders = [
     name: "Sven",
     fullName: "Sven M. Laureno",
     role: "Co-founder · AI Creative & Operations Lead",
-    bio: "Sven combines AI-powered creativity with streamlined production systems to bring ideas to life. He leads creative execution, explores innovative AI tools and workflows, and oversees the processes that keep projects organized, efficient, and consistently delivered to a high standard.",
+    bio: "Sven leads the creative work. He uses AI to turn ideas into finished pieces, keeps trying new tools and workflows, and runs the systems that keep every project organized and the quality high.",
     leads: [
       "AI-powered creative production",
       "AI tools & workflow development",
@@ -267,9 +274,9 @@ export const founders = [
     // usual mark is white.
     certifications: [
       { name: "Certified User: The Editor's Guide to DaVinci Resolve 20", issuer: "Blackmagic Design", logo: "/certs/blackmagic.webp", logoLight: "/certs/blackmagic-ink.webp" },
-      { name: "The Beginner's Guide to DaVinci Resolve 20", issuer: "Blackmagic Design", logo: "/certs/blackmagic.webp", logoLight: "/certs/blackmagic-ink.webp" },
-      { name: "Social Media Marketing Crash Course", issuer: "Semrush", logo: "/certs/semrush.webp" },
       { name: "Google Ads Apps Certification", issuer: "Google", logo: "/certs/google.webp" },
+      { name: "Social Media Marketing Crash Course", issuer: "Semrush", logo: "/certs/semrush.webp" },
+      { name: "The Beginner's Guide to DaVinci Resolve 20", issuer: "Blackmagic Design", logo: "/certs/blackmagic.webp", logoLight: "/certs/blackmagic-ink.webp" },
     ] as { name: string; issuer: string; logo?: string; logoLight?: string }[],
   },
 ];

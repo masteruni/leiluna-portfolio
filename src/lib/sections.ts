@@ -11,7 +11,7 @@ export const sections: { id: SectionId; label: string }[] = [
   ...(recent.length ? [{ id: "recent" as const, label: "Recent work" }] : []),
   { id: "work", label: "Selected work" },
   { id: "founders", label: "The founders" },
-  { id: "month", label: "A month with us" },
+  { id: "month", label: "What you get" },
   { id: "services", label: "Services, five orbits" },
   { id: "library", label: "The library" },
   { id: "process", label: "How we work" },

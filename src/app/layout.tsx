@@ -12,8 +12,10 @@ import "./globals.css";
 import "./styles/loader.css";
 import "./styles/hero.css";
 import "./styles/work.css";
+import "./styles/library.css";
 import "./styles/viewer.css";
 import "./styles/story.css";
+import "./styles/orbits.css";
 import "./styles/close.css";
 
 const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"], display: "swap" });

@@ -208,7 +208,7 @@ export function Library() {
 
   // Open the project brief with a note about what the visitor wants, then glide to it.
   const askFor = (message: string) => {
-    openBriefWith({ need: "Content Creation & Production", message });
+    openBriefWith({ message });
     goToBrief();
   };
 

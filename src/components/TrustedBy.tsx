@@ -16,7 +16,9 @@ const href = recent.length ? "/#recent" : "/#work";
 
 // The client's logo as a one-colour mark, in the current text colour.
 function Mark({ c }: { c: Client }) {
-  const mask = `url(${"mark" in c && c.mark ? c.mark : c.logo}) center / contain no-repeat`;
+  const logo = c.mark ?? c.logo;
+  if (!logo) return null;
+  const mask = `url(${logo}) center / contain no-repeat`;
   return <span className="trusted-mark block shrink-0 bg-current" style={{ mask, WebkitMask: mask }} />;
 }
 
@@ -29,7 +31,7 @@ function Row({ list, back = false }: { list: Client[]; back?: boolean }) {
         list.map((c) => (
           <Link key={`${c.name}-${copy}`} href={href} onClick={anchor} tabIndex={-1} className="trusted-brand flex shrink-0 items-center text-paper transition-colors duration-300 hover:text-accent">
             <Mark c={c} />
-            <span className="whitespace-nowrap font-display font-semibold">{"short" in c && c.short ? c.short : c.name}</span>
+            <span className={`whitespace-nowrap ${c.mark || c.logo ? "font-display font-semibold" : "trusted-signature serif"}`}>{c.short ?? c.name}</span>
           </Link>
         )),
       )}

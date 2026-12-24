@@ -10,7 +10,7 @@ export const monthPlan = {
   name: "A sample month on a content plan",
   // What the month adds up to, shown beside the calendar.
   totals: [
-    { value: "12", label: "reels, scripted, filmed or animated, and edited" },
+    { value: "12", label: "reels, scripted and edited" },
     { value: "8", label: "carousels and graphic posts" },
     { value: "Daily", label: "stories, community replies and scheduling" },
     { value: "1", label: "monthly report and strategy call" },

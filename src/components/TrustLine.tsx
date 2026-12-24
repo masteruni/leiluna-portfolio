@@ -14,7 +14,7 @@ import { AnimatedTooltip } from "./ui/animated-tooltip";
 export function TrustLine({ align = "start", className = "" }: { align?: "start" | "center"; className?: string }) {
   const anchor = useAnchor();
   if (!clients.length) return null;
-  const [a, b] = clients.map((c) => ("short" in c && c.short ? c.short : c.name));
+  const [a, b] = clients.map((c) => c.short ?? c.name);
   const rest = clients.length - 2;
   const names = clients.length === 1 ? a : rest > 0 ? `${a}, ${b} and ${rest} more` : `${a} and ${b}`;
 
@@ -27,7 +27,7 @@ export function TrustLine({ align = "start", className = "" }: { align?: "start"
       } ${className}`}
     >
       <AnimatedTooltip
-        items={clients.slice(0, 4).map((c) => ({ name: c.name, image: c.logo }))}
+        items={clients.flatMap((c) => (c.logo ? { name: c.name, image: c.logo } : [])).slice(0, 4)}
         className="shrink-0 -space-x-2"
         itemClassName="transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-x-0.5 first:group-hover:translate-x-0"
         imageClassName="size-7 ring-2 ring-ink"
