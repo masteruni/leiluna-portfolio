@@ -42,7 +42,7 @@ export const opening = inOrder.slice(0, wall.length);
 
 // Once a visitor picks a kind of work or an industry: pieces made for clients come first, then the ones made for that
 // industry alone, then the ones it shares with others, then sample edits and our own logo.
-const rank = (p: Piece, v: View) => (p.client ? 0 : p.own ? 4 : p.sample ? 3 : v.industry && industriesOf(p).length > 1 ? 2 : 1) + (last.includes(p.id) ? 9 : 0);
+const rank = (p: Piece, v: View) => (p.client ? 0 : p.own && p.kind === "graphic" ? 4 : p.sample ? 3 : v.industry && industriesOf(p).length > 1 ? 2 : 1) + (last.includes(p.id) ? 9 : 0);
 
 export function piecesIn(v: View): Piece[] {
   const list = inOrder

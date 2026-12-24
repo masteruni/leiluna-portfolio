@@ -806,7 +806,7 @@ export function similarTo(p: Piece, count = 4): Piece[] {
     (p.kind === o.kind ? 0.6 : 0) +
     (p.format === o.format ? 0.4 : 0) -
     (o.sample && !p.sample ? 1 : 0) -
-    (o.own ? 2.5 : 0);
+    (o.own && o.kind === "graphic" ? 2.5 : 0);
   return pieces
     .filter((o) => o.id !== p.id)
     .map((o) => ({ o, s: score(o) }))

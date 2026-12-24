@@ -22,7 +22,7 @@ export function Closer({ picks }: { picks: Piece[] }) {
         </span>
       )}
       <p className="library-closer-title">Found your style?</p>
-      <StartLink from="library" service="content" className={buttonClass(picks.length ? "primary" : "outline", "lg", "text-base!")}>
+      <StartLink from="library" service="content" className={buttonClass("primary", "lg", "text-base!")}>
         {picks.length ? withPicks(picks.length) : "Start a project"}
       </StartLink>
     </div>

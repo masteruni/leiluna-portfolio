@@ -343,6 +343,8 @@
 /* ── A shortlist (/picks, PicksList.tsx) ──────────────────── */
 /* What it is and what to do with it, then the pieces. Side by side on a wide screen, where the words stay in sight. */
 .picks { min-height: 100svh; padding-block: 6.5rem 4rem; }
+/* (until the browser has said what's saved: room for it, so what follows doesn't jump for someone who scrolls at once) */
+@media (scripting: enabled) { .picks:has([data-wait]) { min-height: 220svh; } }
 .picks-count { margin-top: 1.25rem; font-size: 1.25rem; line-height: 1.4; text-wrap: balance; }
 .picks-note { margin-top: 0.375rem; font-size: 1.0625rem; line-height: 1.5; color: color-mix(in srgb, var(--paper) 70%, transparent); }
 .picks-do { display: grid; gap: 0.5rem; max-width: 26rem; margin-top: 1.5rem; }

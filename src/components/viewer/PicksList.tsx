@@ -139,7 +139,7 @@ function Empty() {
 // Until the browser has said what's saved: only what's true either way. (Without JavaScript nothing can be saved.)
 function Waiting() {
   return (
-    <div className="picks-empty">
+    <div data-wait className="picks-empty">
       <h1 className="title-inner picks-title">Your picks.</h1>
       <noscript>
         <p className="section-intro">

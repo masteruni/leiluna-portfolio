@@ -25,6 +25,7 @@
 .library-tabs { position: sticky; display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 0.5rem; margin: var(--library-gap) calc(var(--library-edge) * -1) 0; padding-inline: var(--library-edge); border-bottom: 1px solid var(--line); }
 .library-tab { position: relative; display: flex; align-items: center; min-height: 3.25rem; font-size: 1rem; white-space: nowrap; color: color-mix(in srgb, var(--paper) 68%, transparent); transition: color 0.2s ease; }
 .library-tab::before { content: ""; position: absolute; inset: 0 -0.5rem; } /* (more to tap than the word alone) */
+.library-tab:first-child::before { left: calc(max(var(--library-edge), 0.5rem) * -1); }
 .library-tab:hover, .library-tab[aria-selected="true"] { color: var(--paper); }
 .library-tab[aria-selected="true"] { font-weight: 500; }
 .library-tab[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--brand); }
