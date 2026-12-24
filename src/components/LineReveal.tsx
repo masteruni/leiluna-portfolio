@@ -33,23 +33,23 @@ export function LineReveal({
   return (
     <span ref={ref} className={className}>
       {lines.map((line, i) => (
-        <span key={i} className={`block overflow-hidden pb-[0.08em] ${lineClassName}`}>
+        // (the mask reaches below the line, so the tails of a g or a p aren't cut)
+        <span key={i} className={`-mb-[0.12em] block overflow-hidden pb-[0.2em] ${lineClassName}`}>
           {css ? (
             <span className="line-in block origin-top-left" style={{ "--d": `${delay + i * stagger}s` } as CSSProperties}>
               {line}
             </span>
           ) : (
-          // With reduced motion the line is simply there: the start position is switched off in CSS rather than
-          // left out of the markup, so the server's HTML and the browser's always match.
-          <motion.span
-            data-reveal
-            className="block origin-top-left motion-reduce:transform-none!"
-            initial={{ y: "110%", rotate: 4 }}
-            animate={shown ? { y: "0%", rotate: 0 } : undefined}
-            transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: delay + i * stagger }}
-          >
-            {line}
-          </motion.span>
+            // (data-reveal: simply there with motion paused or reduced, see globals.css)
+            <motion.span
+              data-reveal
+              className="block origin-top-left"
+              initial={{ y: "110%", rotate: 4 }}
+              animate={shown ? { y: "0%", rotate: 0 } : undefined}
+              transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: delay + i * stagger }}
+            >
+              {line}
+            </motion.span>
           )}
         </span>
       ))}

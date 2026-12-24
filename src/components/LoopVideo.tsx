@@ -1,20 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { addLoop } from "@/lib/loops";
+import { addLoop, goEasy } from "@/lib/loops";
 import { useStill } from "@/lib/still";
 
 // A silent, looping preview laid over its poster (put the poster under it, as an ordinary image). It's fetched when it
 // comes within a screen of the visitor and taken away again two screens off, so a long page never holds dozens of
 // players; it fades in once it's really playing, so there's never a flash or an empty frame. lib/loops.ts decides which
-// ones play. With motion paused or reduced, only the poster shows.
+// ones play. With motion paused or reduced, or on a slow connection, only the poster shows.
 export function LoopVideo({ src, className = "" }: { src: string; className?: string }) {
   const box = useRef<HTMLSpanElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
   const [started, setStarted] = useState(false);
   const still = useStill();
-  const mounted = near && !still;
+  const mounted = near && !still && !goEasy();
 
   useEffect(() => {
     const el = box.current;

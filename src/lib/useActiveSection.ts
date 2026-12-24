@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { onPage } from "./anchor";
 
 // Which of the given section ids is currently in the middle band of the viewport. The nav uses it to
 // underline the link for the section you are reading.
@@ -9,7 +10,7 @@ export function useActiveSection(ids: readonly string[]) {
   const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
-    const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+    const els = ids.map((id) => onPage(`#${id}`)).filter((el) => el !== null);
     if (!els.length) return;
     const visible = new Map<string, number>();
     const io = new IntersectionObserver(

@@ -14,7 +14,7 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "reac
 export type ButtonVariant = "primary" | "solid" | "outline" | "glass";
 export type ButtonSize = "sm" | "md" | "lg";
 
-const base = "press inline-flex items-center justify-center gap-2 rounded-full whitespace-nowrap pointer-coarse:min-h-11 disabled:opacity-30";
+const base = "press inline-flex items-center justify-center gap-2 rounded-full whitespace-nowrap pointer-coarse:min-h-11 disabled:opacity-30 forced-colors:border";
 
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-brand font-medium text-on-brand hover:bg-paper hover:text-ink",

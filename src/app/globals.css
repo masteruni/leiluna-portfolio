@@ -7,6 +7,12 @@
 /* (also inside .day, the pale "paper" sections of the dark theme) */
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *, .day, .day *, .over-day, .over-day *));
 
+/* The visitor's own "Pause motion" (lib/still.ts sets data-still on <html>) counts like the device's "reduce motion":
+   `still:` is for the switch alone, and Tailwind's motion-reduce: and motion-safe: follow both. */
+@custom-variant still (&:where([data-still] *));
+@custom-variant motion-reduce { @media (prefers-reduced-motion: reduce) { @slot; } &:where([data-still] *) { @slot; } }
+@custom-variant motion-safe { @media (prefers-reduced-motion: no-preference) { &:where(:not([data-still] *)) { @slot; } } }
+
 /* ───────────────────────────────────────────────────────────
    LEILUNA STUDIO — brand palette (sampled from the logo)
    "ink" is the background and "paper" the text, in both themes.
@@ -58,20 +64,37 @@
 
 /* The hero's entrance, in CSS so it shows the moment the page arrives (a JS entrance waits for the page's scripts,
    seconds on a mid-range phone). Each element sets its own delay in --d. On a first visit the intro is still
-   covering the page, so the entrance waits, paused, until the intro starts opening (Loader.tsx sets data-intro). */
+   covering the page, so the entrance waits, paused, until the intro starts opening (Loader.tsx sets data-intro).
+   (`backwards`, not `both`: one that holds its last frame keeps the text in a layer of its own for as long as the page is
+   open, redrawn separately at every step of a zoom.) */
 @keyframes hero-rise { from { opacity: 0; transform: translateY(16px); } }
 @keyframes line-rise { from { transform: translateY(110%) rotate(4deg); } }
 @keyframes fade { from { opacity: 0; } }
-.fade-in { animation: fade 0.7s var(--ease-out) var(--d, 0s) both; }
-.hero-in { animation: hero-rise 0.7s var(--ease-out) var(--d, 0s) both; }
-.line-in { animation: line-rise 1.1s var(--ease-out) var(--d, 0s) both; }
+.fade-in { animation: fade 0.7s var(--ease-out) var(--d, 0s) backwards; }
+.hero-in { animation: hero-rise 0.7s var(--ease-out) var(--d, 0s) backwards; }
+.line-in { animation: line-rise 1.1s var(--ease-out) var(--d, 0s) backwards; }
 [data-intro="pending"] :is(.hero-in, .fade-in, .line-in) { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .hero-in, .fade-in, .line-in { animation: none; }
 }
 
-/* The intro loader: hidden from the first paint for anyone who has seen it this session or prefers reduced
-   motion (Loader.tsx then removes it), so they never get a flash of the dark screen while the page starts up. */
+/* With motion paused, every CSS animation goes straight to its last frame, once, so nothing loops and nothing waits hidden
+   for its entrance. (A loop that should stop where it is instead says so itself: see .hero-ring in hero.css.) Transitions
+   stay: they answer something the visitor does. Videos, count-ups and other scripts ask useStill(). */
+[data-still] *,
+[data-still] *::before,
+[data-still] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+}
+/* What waits hidden to come in as the page scrolls (data-reveal) is simply there. The start position is switched off here
+   rather than left out of the markup, so the server's HTML and the browser's always match. */
+@media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1 !important; transform: none !important; } }
+[data-still] [data-reveal] { opacity: 1 !important; transform: none !important; }
+
+/* The intro loader: hidden from the first paint for everyone who doesn't get it (lib/theme-script.ts decides; Loader.tsx
+   then removes it), so they never get a flash of the dark screen while the page starts up. */
 [data-intro="seen"] [data-loader] { display: none; }
 @media (prefers-reduced-motion: reduce) {
   [data-loader] { display: none; }
@@ -160,12 +183,10 @@ body {
   color: var(--on-brand);
 }
 
-/* Keyboard focus is visible on the dark background */
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-  border-radius: 4px;
-}
+/* Keyboard focus: a ring that follows the shape of what it's on. The 4px are for plain text links, and in the base layer
+   they give way to the corners a pill or a card already has (a focused button used to turn into a box). */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@layer base { :focus-visible { border-radius: 4px; } }
 
 /* "Skip to content": invisible until a keyboard user tabs onto it */
 .skip-link {
@@ -199,18 +220,19 @@ body {
   font-weight: 700;
   letter-spacing: -0.035em;
 }
-.title-section { font-size: clamp(2.5rem, 12.6vw, 3.5rem); line-height: 0.92; }
-.title-inner { font-size: clamp(2.1rem, 10.4vw, 3rem); line-height: 0.94; }
-@media (min-width: 640px) {
+/* (on a phone in shares of the screen, so the longest word fits however large the visitor's text is) */
+.title-section { font-size: min(12.6vw, 3.5rem); line-height: 0.92; }
+.title-inner { font-size: min(10.4vw, 3rem); line-height: 0.94; }
+@media (min-width: 40rem) {
   .title-section { font-size: clamp(3.5rem, 8.2vw, 7.4rem); }
   .title-inner { font-size: clamp(3rem, 6.4vw, 5.75rem); }
 }
 /* (the negative margin: a link to a section lands on its words, not on the empty space above them) */
 .section { padding: var(--section) 1.25rem; scroll-margin-top: calc(var(--section) * -1); }
-@media (min-width: 640px) { .section { padding-inline: 2.5rem; } }
+@media (min-width: 40rem) { .section { padding-inline: 2.5rem; } }
 .section-head > .title-section { margin-top: 1.5rem; }
 .section-intro { margin-top: 1.5rem; max-width: 38rem; font-size: 1.125rem; line-height: 1.6; color: color-mix(in srgb, var(--paper) 75%, transparent); }
-@media (min-width: 640px) { .section-intro { font-size: 1.25rem; } }
+@media (min-width: 40rem) { .section-intro { font-size: 1.25rem; } }
 .section-body { margin-top: clamp(2.5rem, 4.2vw, 3.75rem); }
 
 /* Nicer line breaks: balanced headlines, no orphans in paragraphs */
@@ -311,15 +333,9 @@ html[data-vt="theme"]::view-transition-new(root) {
   ::view-transition-old(*),
   ::view-transition-new(*) { animation: none !important; }
 }
-
-/* Phones: the small spaced-out labels (mono eyebrows, tags, counts) never drop below 11-12px, so they stay
-   readable on a small screen. Larger screens keep the original sizes. */
-@media (max-width: 639px) {
-  .text-\[8\.5px\],
-  .text-\[9px\] { font-size: 11px; }
-  .text-\[10px\],
-  .text-\[11px\] { font-size: 12px; }
-}
+[data-still]::view-transition-group(*),
+[data-still]::view-transition-old(*),
+[data-still]::view-transition-new(*) { animation: none !important; }
 
 /* Focus cards (after Aceternity UI's Focus Cards, as plain CSS so it works on the site's own grids): with a mouse,
    the card under the pointer stays lit and the rest of its group dims, so one piece holds the eye in a wall of

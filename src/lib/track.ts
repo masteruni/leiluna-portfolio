@@ -1,10 +1,27 @@
 import { track as send } from "@vercel/analytics";
 
+export type StartedFrom =
+  | "header"
+  | "menu"
+  | "hero"
+  | "recent"
+  | "work"
+  | "case"
+  | "month"
+  | "services"
+  | "library"
+  | "picks"
+  | "process"
+  | "faq"
+  | "contact"
+  | "job post";
+
 // Every conversion the site reports to Vercel Analytics (Analytics → Events), in one place. Properties stay
 // short and never include anything a visitor typed.
 type Events = {
-  "Start project": { from: "hero" | "contact" | "menu" };
-  "Brief sent": { services: number; timeline: string; budget: string };
+  // where on the site the visitor decided to start
+  "Start project": { from: StartedFrom };
+  "Brief sent": { services: number; timeline: string; budget: string; role: boolean };
   "Brief copied": Record<string, never>;
   "Brief step": { step: string };
   "Free audit": { from: string };
@@ -19,7 +36,7 @@ type Events = {
   "Library expanded": { pieces: number };
   "Style requested": { piece: string };
   "Piece saved": { piece: string };
-  Shared: { what: string; how: "share sheet" | "link copied" };
+  Shared: { what: string; how: "share sheet" | "link copied" | "text copied" };
   "Theme changed": { to: string };
 };
 

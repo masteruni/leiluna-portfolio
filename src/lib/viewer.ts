@@ -12,8 +12,9 @@ export type ViewerState = {
   index: number;
   // the picture of the tile that opened it, and where it sits on screen: it flies from there into the viewer
   from: { rect: DOMRect; picture?: string } | null;
+  tile: HTMLElement | null; // that tile
 };
-const initial: ViewerState = { open: false, list: [], index: 0, from: null };
+const initial: ViewerState = { open: false, list: [], index: 0, from: null, tile: null };
 
 // `list` and `index` stay set after closing, so the viewer keeps showing the same piece while it fades out.
 let state = initial;
@@ -35,10 +36,24 @@ export function openViewer(list: Piece[], piece: Piece, tile?: HTMLElement | nul
     list,
     index: Math.max(list.findIndex((p) => p.id === piece.id), 0),
     from: art ? { rect: art.getBoundingClientRect(), picture: art.querySelector("img")?.currentSrc } : null,
+    tile: tile ?? null,
   });
 }
 export const stepViewer = (by: number) => set({ index: (state.index + by + state.list.length) % state.list.length });
 export const closeViewer = () => state.open && set({ open: false });
+
+// Where the visitor finds themselves again when it closes: the tile of the piece on show, in the part of the page they came
+// from (a piece can be on a page twice). If that part doesn't show it, the nearest one before it in the list that it does.
+// (Next keeps the page before in the document, hidden: those don't count.)
+export function tileOnShow() {
+  const { list, index, tile } = state;
+  const place = (tile?.isConnected && tile.closest("section")) || document;
+  for (let i = index; i >= 0; i--) {
+    const found = [...place.querySelectorAll<HTMLElement>(`[data-piece="${list[i].id}"]`)].find((el) => el.getClientRects().length > 0);
+    if (found) return found;
+  }
+  return tile;
+}
 // Forward, after Back closed it: the piece whose address the browser went to.
 export const reopenViewer = (id: string) => {
   const list = state.list.some((p) => p.id === id) ? state.list : pieces;

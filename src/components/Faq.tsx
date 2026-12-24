@@ -1,34 +1,86 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
+import { motion } from "motion/react";
 import { useId, useState } from "react";
-import { faqs } from "@/content/site";
+import { brief, faqs, site } from "@/content/site";
+import { useGoToBrief } from "@/lib/anchor";
+import { openBriefWith, type BriefPrefill } from "@/lib/brief";
+import { useStill } from "@/lib/still";
+import { track } from "@/lib/track";
 import { CallLink } from "./CallLink";
 import { Seam } from "./Seam";
 import { SectionHead } from "./SectionHead";
+import { buttonClass } from "./ui";
 
-// Printed on paper, like the questions page of a magazine: on wide screens the headline keeps its place in the margin
-// while the questions run beside it, and each answer opens straight under its question. The small moon at the end of each row is new while the answer
-// is closed and full while it is open.
+// An answer that sends the reader to the brief takes them there itself.
+const offers: { names: string; label: string; opens: BriefPrefill }[] = [
+  { names: `“${brief.role}”`, label: "Send us the job post", opens: { role: true } },
+  { names: "“Start a project”", label: "Start a project", opens: {} },
+];
+
+// "One-off" and "30-minute" stay in one piece at the end of a line.
+const whole = (text: string) =>
+  text.split(/(\S*\w-\w\S*)/).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+
+// Printed on paper, like the questions page of a magazine: on wide screens the headline keeps its place in the margin,
+// with the way to ask something else under it, while the questions run beside it. Each answer opens straight under its
+// question and leaves the others as they are, so what's being read never jumps. The small moon at the end of each row is
+// new while the answer is closed and full while it is open.
 export function Faq() {
-  const [open, setOpen] = useState<number | null>(0);
+  const [open, setOpen] = useState([0]);
   const id = useId();
+  const still = useStill();
+  const goToBrief = useGoToBrief();
+  const ask = (opens: BriefPrefill) => {
+    track("Start project", { from: "faq" });
+    openBriefWith(opens);
+    goToBrief();
+  };
   return (
     <section id="faq" className="close-faq day section relative" aria-labelledby={`${id}-title`}>
       <Seam edge="top" />
       <div className="close-faq-page mx-auto max-w-7xl">
-        {/* (on small screens the closing line comes after the questions instead) */}
+        {/* (on small screens the way to ask comes after the questions instead) */}
         <div className="close-faq-side">
-          <SectionHead id="faq" titleId={`${id}-title`} lines={["Before you", "ask."]} />
-          <p className="section-intro">Still wondering about something? Ask it in your brief and we&apos;ll answer within one business day.</p>
+          <SectionHead id="faq" titleId={`${id}-title`} lines={["Before", "you ask."]} />
+          <div className="close-faq-ask">
+            <p className="section-intro">Still wondering about something? We answer within {site.replyTime}.</p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <button type="button" onClick={() => ask({ question: true })} className={buttonClass("solid", "lg", "min-h-13 text-base!")}>
+                Ask it in your brief
+                <ArrowRight aria-hidden className="size-4" />
+              </button>
+              <CallLink from="faq" className="text-base">
+                Book a free 30-min call
+              </CallLink>
+            </div>
+          </div>
         </div>
 
         <ul className="close-faq-list">
           {faqs.map((f, i) => {
-            const isOpen = open === i;
+            const isOpen = open.includes(i);
+            const offer = offers.find((o) => f.a.includes(o.names));
             return (
-              <li key={f.q} className="close-q" data-open={isOpen || undefined}>
+              // (the rows below an answer slide to their new place)
+              <motion.li key={f.q} layout={still ? false : "position"} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }} className="close-q" data-open={isOpen || undefined}>
                 <h3>
-                  <button type="button" id={`${id}-q${i}`} aria-expanded={isOpen} aria-controls={`${id}-a${i}`} onClick={() => setOpen(isOpen ? null : i)}>
+                  <button
+                    type="button"
+                    id={`${id}-q${i}`}
+                    aria-expanded={isOpen}
+                    aria-controls={`${id}-a${i}`}
+                    onClick={() => setOpen(isOpen ? open.filter((n) => n !== i) : [...open, i])}
+                  >
                     <span className="close-q-text font-display">{f.q}</span>
                     <span aria-hidden className="close-q-moon">
                       <span className="close-q-shade" />
@@ -36,21 +88,27 @@ export function Faq() {
                     </span>
                   </button>
                 </h3>
-                {/* the answers are always in the page (closed ones hidden from everyone), so opening one is pure CSS */}
+                {/* the answers are always in the page, closed ones hidden from everyone */}
                 <div id={`${id}-a${i}`} role="region" aria-labelledby={`${id}-q${i}`} className="close-a">
-                  <div className="close-a-clip">
-                    <p>
-                      {f.a}
-                      {f.link && (
-                        <>
-                          {" "}
-                          <CallLink from="faq">{f.link.label}</CallLink>
-                        </>
-                      )}
-                    </p>
-                  </div>
+                  <p>
+                    {whole(f.a)}
+                    {f.link && (
+                      <>
+                        {" "}
+                        <CallLink from="faq" className="close-a-link">
+                          {f.link.label}
+                        </CallLink>
+                      </>
+                    )}
+                  </p>
+                  {offer && (
+                    <button type="button" onClick={() => ask(offer.opens)} className={buttonClass("outline", "lg", "mt-5 min-h-12 text-base! text-paper!")}>
+                      {offer.label}
+                      <ArrowRight aria-hidden className="size-4" />
+                    </button>
+                  )}
                 </div>
-              </li>
+              </motion.li>
             );
           })}
         </ul>

@@ -1,43 +1,141 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { briefSubject, briefText, mailto, type BriefData } from "./message";
+import { clearPicks } from "./picks";
+import { newKey, send } from "./send";
+import { track } from "./track";
+import { isEmail } from "./validate";
+import { recall, remember } from "./visit";
 
-// Whether the project brief in the contact section is open. Shared so other sections can open it directly,
-// optionally pre-filled (e.g. "I want this" on a format in the explorer).
-export type BriefPrefill = { need?: string; message?: string };
+// The project brief in the contact section: whether it's open, what's in it so far, how far the visitor got, how sending
+// it went, and the one they've sent. It lives here and not in the form, so any section can open it with something filled
+// in, and is kept for the visit (sessionStorage), so a reload, another page or closing it by accident loses nothing.
 
-let open = false;
-let version = 0; // bumps on every pre-filled open, so an already-open brief remounts with the new details
-let prefill: BriefPrefill | null = null;
+export type Draft = Omit<BriefData, "pieces">; // (the pieces they picked are kept in lib/picks.ts)
+type Progress = { draft: Draft; step: number };
+
+type State = Progress & {
+  open: boolean;
+  asked: number; // counts the times a button asked for the brief, so it knows to take the keyboard
+  question: boolean; // opened to ask something, so the last step asks for that
+  // Where a send stands. "mailed": the site has no email service set up, so the brief was handed to the visitor's own
+  // email app instead.
+  sending: "idle" | "sending" | "failed" | "busy" | "mailed";
+  sent: BriefData | null;
+  justSent: boolean; // on this very page, so its confirmation makes an entrance
+  cleared: Progress | null; // what "Start over" cleared, for "Undo"
+};
+
+export const LAST_STEP = 3;
+const blank: Draft = { name: "", email: "", brand: "", link: "", needs: [], role: false, roleLink: "", timeline: "", budget: "", message: "" };
+const initial: State = { draft: blank, step: 0, open: false, asked: 0, question: false, sending: "idle", sent: null, justSent: false, cleared: null };
+
+const DRAFT = "leiluna:brief";
+const SENT = "leiluna:brief-sent";
+
+let state: State | null = null; // null until read from the device
 const listeners = new Set<() => void>();
-const emit = () => listeners.forEach((l) => l());
+
+function read() {
+  if (!state) {
+    const { step = 0, ...draft } = recall<Draft & { step: number }>(DRAFT) ?? {};
+    const last = recall<BriefData>(SENT);
+    const sent = last && { ...blank, pieces: [], ...last };
+    state = { ...initial, step, draft: { ...nextAfter(sent), ...draft }, sent };
+  }
+  return state;
+}
+function write(change: Partial<State>) {
+  state = { ...read(), ...change };
+  if (change.draft || change.step !== undefined) remember(DRAFT, hasBegun(state) ? { ...state.draft, step: state.step } : null);
+  if (change.sent) remember(SENT, change.sent);
+  listeners.forEach((l) => l());
+}
+
+// Whether there's anything in the brief worth coming back to. (After one has been sent, the next starts with the same
+// name and address filled in: those alone don't count.)
+const hasBegun = ({ draft: d, sent }: State) =>
+  d.role ||
+  d.needs.length > 0 ||
+  !!(d.timeline || d.budget || d.message) ||
+  (["name", "email", "brand", "link"] as const).some((k) => d[k] && d[k] !== sent?.[k]);
+const nextAfter = (sent: BriefData | null): Draft => (sent ? { ...blank, name: sent.name, email: sent.email, brand: sent.brand, link: sent.link } : blank);
+
+// A half-done brief opens on the step they left, a new one on the first.
+const stepLeft = () => (hasBegun(read()) ? read().step : 0);
+const open = (to: Progress, question = false) => write({ ...to, question, open: true, asked: read().asked + 1, cleared: null });
+
+export const setBriefOpen = (on: boolean) => (on ? open({ draft: read().draft, step: stepLeft() }) : write({ open: false }));
+
+export type BriefPrefill = {
+  need?: string; // the title of a service, ticked for them
+  message?: string; // words added to what they've written
+  role?: boolean; // they're hiring for a role
+  question?: boolean; // they have a question, which the last step asks for
+};
+export function openBriefWith({ need, message, role, question }: BriefPrefill) {
+  const d = { ...read().draft };
+  if (need && !d.needs.includes(need)) d.needs = [...d.needs, need];
+  if (message && !d.message.includes(message)) d.message = d.message ? `${d.message}\n\n${message}` : message;
+  if (role) d.role = true;
+  // A job post goes straight to where it's asked for, if we already know who they are.
+  const step = question ? LAST_STEP : role && d.name.trim() && isEmail(d.email) ? 1 : stepLeft();
+  open({ draft: d, step }, question);
+}
+
+export const editBrief = (change: Partial<Draft>) => write({ draft: { ...read().draft, ...change } });
+export const goToStep = (step: number) => write({ step });
+
+export function startOver() {
+  const { draft, step, sent } = read();
+  write({ draft: nextAfter(sent), step: 0, sending: "idle", cleared: { draft, step } });
+}
+export const undoStartOver = () => write({ ...read().cleared, cleared: null });
+
+// It has gone: the answers and the picks went with it, and the contact section says so for the rest of the visit.
+export function briefGone(data: BriefData) {
+  clearPicks();
+  write({ sent: data, justSent: true, draft: nextAfter(data), step: 0, open: false, sending: "idle", cleared: null });
+}
+// Whether its confirmation still has to be announced. Only the first to ask is told so: a page kept in the background has a
+// contact section as well.
+export function announceSent() {
+  const news = read().justSent;
+  if (news) write({ justSent: false });
+  return news;
+}
+// Back to the form, after the brief was handed to their email app.
+export const backToBrief = () => write({ sending: "idle" });
+
+// Sends the brief to the studio (src/app/api/send/route.ts). `website` is the field only bots fill in (see send.ts).
+let last = { text: "", key: "" }; // names this exact brief, so a second try can never deliver it twice
+export async function sendBrief(data: BriefData, website?: string) {
+  if (read().sending === "sending") return;
+  const text = briefText(data);
+  if (last.text !== text) last = { text, key: newKey() };
+  write({ sending: "sending" });
+  // "Sending…" stays up for a moment however quick the answer, so the second tap of a double tap still lands on it and not
+  // on whatever moves into its place.
+  const moment = new Promise((done) => setTimeout(done, 700));
+  const [result] = await Promise.all([send({ kind: "brief", ...data }, last.key, website), moment]);
+  if (result === "sent" || result === "unavailable") {
+    track("Brief sent", { services: data.needs.length, timeline: data.timeline || "not set", budget: data.budget || "not set", role: data.role });
+  } else {
+    track("Send failed", { form: "brief", why: result });
+  }
+  if (result === "sent") return briefGone(data);
+  write({ sending: result === "unavailable" ? "mailed" : result });
+  if (result === "unavailable") window.location.assign(mailto(briefSubject(data), text));
+}
+
 const subscribe = (cb: () => void) => {
   listeners.add(cb);
   return () => listeners.delete(cb);
 };
+export const useBrief = () => useSyncExternalStore(subscribe, read, () => initial);
 
-export const setBriefOpen = (next: boolean | ((cur: boolean) => boolean)) => {
-  open = typeof next === "function" ? next(open) : next;
-  emit();
-};
-
-export const openBriefWith = (details: BriefPrefill) => {
-  prefill = details;
-  version += 1;
-  open = true;
-  emit();
-};
-
-// Read by the brief as it mounts (safe to call twice), then cleared once it is on screen.
-export const peekBriefPrefill = () => prefill;
-export const clearBriefPrefill = () => {
-  prefill = null;
-};
-
-export function useBriefOpen() {
-  return useSyncExternalStore(subscribe, () => open, () => false);
-}
-
-export function useBriefVersion() {
-  return useSyncExternalStore(subscribe, () => version, () => 0);
-}
+// What stands on the moon in the contact section: the brief itself, or the way into it.
+export type Stage = "new" | "open" | "begun" | "sent";
+const stage = (s: State): Stage => (s.open ? "open" : hasBegun(s) ? "begun" : s.sent ? "sent" : "new");
+export const useBriefStage = () => useSyncExternalStore(subscribe, () => stage(read()), (): Stage => "new");

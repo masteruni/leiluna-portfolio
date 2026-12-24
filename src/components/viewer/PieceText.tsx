@@ -1,22 +1,30 @@
 import Image from "next/image";
 import { goodFor, industriesOf, worksOf, type Piece } from "@/content/library";
+import { projects } from "@/content/projects";
 import { brandOf } from "@/content/recent";
-import { factOf } from "../pieceLook";
+import { lineOf } from "../pieceLook";
+import { StoryLink } from "./StoryLink";
 
-// What's said about a piece, in the viewer and on its own page: what it is, what's on screen, who it was for and who it
-// suits. `as` is the title's heading level.
-export function PieceText({ p, as: Title = "h2", titleId, aboutId }: { p: Piece; as?: "h1" | "h2"; titleId?: string; aboutId?: string }) {
-  const industries = industriesOf(p);
-  const brand = brandOf(p.client);
+// What's said about a piece, in the viewer and on its own page. First its title (`as`: the heading level) and what it is.
+export function PieceHead({ p, as: Title = "h2", titleId }: { p: Piece; as?: "h1" | "h2"; titleId?: string }) {
   return (
     <>
-      <p className="text-[15px] text-accent">
-        {p.style} <span className="text-paper/70">· {factOf(p)}</span>
-      </p>
-      <Title id={titleId} className="mt-3 text-balance font-display text-[2rem] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-[2.5rem]">
+      <Title id={titleId} className="piece-title" data-long={p.title.length > 34 || undefined}>
         {p.title}
       </Title>
-      <p id={aboutId} className="mt-4 text-[1.0625rem] leading-relaxed text-paper/80">
+      <p className="mt-3 text-[15px] tabular-nums text-paper/70">{lineOf(p)}</p>
+    </>
+  );
+}
+
+// Then what's on screen, who it was for and who it suits.
+export function PieceAbout({ p, aboutId }: { p: Piece; aboutId?: string }) {
+  const industries = industriesOf(p);
+  const brand = brandOf(p.client);
+  const story = projects.find((o) => p.client && o.client === p.client);
+  return (
+    <>
+      <p id={aboutId} className="piece-about">
         {p.about}
       </p>
       <dl className="viewer-facts">
@@ -40,7 +48,8 @@ export function PieceText({ p, as: Title = "h2", titleId, aboutId }: { p: Piece;
           </div>
         )}
       </dl>
-      {p.sample && <p className="mt-5 text-[15px] text-paper/70">A sample edit to show the style. {p.sampleNote ?? `Not made for or with ${p.sample}.`}</p>}
+      {story && <StoryLink slug={story.slug} client={story.client} />}
+      {p.sample && <p className="mt-4 text-[15px] text-paper/70">A sample edit to show the style. {p.sampleNote ?? `Not made for or with ${p.sample}.`}</p>}
     </>
   );
 }

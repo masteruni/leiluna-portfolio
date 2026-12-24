@@ -1,6 +1,6 @@
 "use client";
 
-import { useShare } from "@/lib/share";
+import { sharedWords, useShare } from "@/lib/share";
 import { SwapLabel, buttonClass } from "./ui";
 
 // Share a page: the native share sheet on phones, "copy link" everywhere else. (Without `url`, the current page.)
@@ -19,8 +19,13 @@ export function ShareButton({ title, text, url, what = "case study", label = "Sh
     ["shared", "Shared"],
   ] as const;
   return (
-    <button type="button" onClick={share} aria-live="polite" className={buttonClass("outline", "md", className)}>
-      <SwapLabel current={state} labels={labels} />
-    </button>
+    <>
+      <button type="button" onClick={share} aria-label={label} className={buttonClass("outline", "md", className)}>
+        <SwapLabel current={state} labels={labels} />
+      </button>
+      <span role="status" className="sr-only">
+        {sharedWords[state]}
+      </span>
+    </>
   );
 }

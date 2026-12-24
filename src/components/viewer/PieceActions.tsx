@@ -2,11 +2,12 @@
 
 import { Link2 } from "lucide-react";
 import type { Piece } from "@/content/library";
-import { useShare } from "@/lib/share";
+import { sharedWords, useShare } from "@/lib/share";
 import { pieceUrl } from "@/lib/viewer";
 import { useWant } from "@/lib/want";
 import { buttonClass, SwapLabel } from "../ui";
 import { SaveButton } from "./SaveButton";
+import { SavedNote, useSavedNote } from "./SavedNote";
 
 const labels = [
   ["idle", "Share"],
@@ -18,23 +19,32 @@ const labels = [
 export function SharePiece({ p, className = "" }: { p: Piece; className?: string }) {
   const [state, share] = useShare({ title: p.title, text: p.about, url: pieceUrl(p), what: "piece" });
   return (
-    <button type="button" onClick={share} aria-live="polite" className={`viewer-tool press ${className}`}>
-      <Link2 aria-hidden className="size-5" />
-      <SwapLabel current={state} labels={labels} />
-    </button>
+    <>
+      <button type="button" onClick={share} aria-label={`Share ${p.title}`} className={`viewer-tool press ${className}`}>
+        <Link2 aria-hidden className="size-5" />
+        <SwapLabel current={state} labels={labels} />
+      </button>
+      <span role="status" className="sr-only">
+        {sharedWords[state]}
+      </span>
+    </>
   );
 }
 
-// What a visitor can do with a piece on its own page.
-export function PieceActions({ p }: { p: Piece }) {
+// The three things to do with a piece, in a row: ask for its style, save it, send it to someone. (`saved`: the viewer
+// keeps the line after a press on Save itself, so it's gone with the next piece.)
+export function PieceActions({ p, saved, className = "" }: { p: Piece; saved?: Pick<ReturnType<typeof useSavedNote>, "note" | "onSave">; className?: string }) {
   const want = useWant();
+  const own = useSavedNote();
+  const { note, onSave } = saved ?? own;
   return (
-    <div className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-3">
-      <button type="button" onClick={() => want(p)} className={buttonClass("primary", "lg", "mr-2 min-h-13 px-7 text-base!")}>
+    <div className={`viewer-do ${className}`}>
+      <button type="button" onClick={() => want(p)} className={buttonClass("primary", "lg", "viewer-want text-base!")}>
         I want this style
       </button>
-      <SaveButton p={p} />
-      <SharePiece p={p} />
+      <SaveButton p={p} onSave={onSave} className="viewer-pill" />
+      <SharePiece p={p} className="viewer-pill" />
+      <SavedNote note={note} />
     </div>
   );
 }

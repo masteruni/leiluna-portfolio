@@ -15,4 +15,4 @@ export const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.tri
 
 // The longest each free-text field may be, and the most Library pieces a brief can carry. The inputs stop at these, and the
 // server trims to them.
-export const LIMITS = { name: 120, email: 200, brand: 160, link: 300, message: 5000, pieces: 12 } as const;
+export const LIMITS = { name: 120, email: 200, brand: 160, link: 300, message: 5000, roleLink: 1000, pieces: 12 } as const;

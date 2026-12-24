@@ -1,7 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useStill } from "@/lib/still";
 import { cn } from "@/lib/utils";
 
 // A magnifying glass that follows the mouse over whatever it wraps: on a case study it lets a visitor read the
@@ -27,7 +28,7 @@ export function Lens({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
-  const reduce = useReducedMotion();
+  const still = useStill();
 
   const place = (e: PointerEvent<HTMLDivElement>) => {
     const el = ref.current;
@@ -57,9 +58,9 @@ export function Lens({
         {on && (
           <motion.div
             aria-hidden
-            initial={{ opacity: 0, scale: reduce ? 1 : 0.6 }}
+            initial={{ opacity: 0, scale: still ? 1 : 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: reduce ? 1 : 0.85, transition: { duration: 0.12, ease: [0.4, 0, 1, 1] } }}
+            exit={{ opacity: 0, scale: still ? 1 : 0.85, transition: { duration: 0.12, ease: [0.4, 0, 1, 1] } }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             className="pointer-events-none absolute inset-0 z-10"
             style={origin}

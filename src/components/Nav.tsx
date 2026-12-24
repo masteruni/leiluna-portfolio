@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import { useLenis } from "lenis/react";
 import { projects } from "@/content/projects";
 import { founders, profileLinks, services, site } from "@/content/site";
-import { useAnchor, useGoToBrief } from "@/lib/anchor";
-import { setBriefOpen } from "@/lib/brief";
+import { onPage, useAnchor, useStartProject } from "@/lib/anchor";
 import { leaveOverlay, useOverlay } from "@/lib/overlay";
 import { useTheme } from "@/lib/theme";
 import { useActiveSection } from "@/lib/useActiveSection";
@@ -20,6 +20,7 @@ import { FoundersLine } from "./FoundersLine";
 import { Magnetic } from "./Magnetic";
 import { Mark } from "./Mark";
 import { Moon } from "./MoonArt";
+import { MotionToggle } from "./MotionToggle";
 import { ThemeToggle } from "./ThemeToggle";
 
 // `about` is the line beside each name in the menu, read from the site's own content.
@@ -32,6 +33,8 @@ const links = [
   { href: "/#contact", id: "contact", label: "Contact", about: `We reply within ${site.replyTime}` },
 ];
 const ids = links.map((l) => l.id);
+// The round buttons beside the menu.
+const tool = "relative grid size-11 place-items-center rounded-full text-paper press duration-300 hover:text-accent";
 
 // `start` is the surface the page opens on, so the header has the right colours before the scripts load.
 export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) {
@@ -59,6 +62,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
   useLenis(
     useCallback(
       ({ scroll }: { scroll: number }) => {
+        setScrolled(scroll > 24); // (the header gets a frosted background, so nothing shows through it)
         const moved = scroll - turn.current;
         const zoomed = document.documentElement.hasAttribute("data-zoomed");
         if (scroll <= 200) show(true, scroll);
@@ -70,7 +74,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
     ),
   );
   const anchor = useAnchor();
-  const goToBrief = useGoToBrief();
+  const openBrief = useStartProject({ replace: open });
   // On to somewhere else: the menu closes, and the page it leads to takes the menu's place in the browser's history
   // (hence `replace` on its links), so Back doesn't stop at a menu nobody asked for.
   const leave = () => {
@@ -78,15 +82,17 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
     setOpen(false);
   };
 
-  // The menu's main button: close the menu, open the project brief and glide to it.
-  const startProject = () => {
-    track("Start project", { from: "menu" });
-    leaveOverlay("#contact");
+  // The menu's main button and "Let's talk": close the menu, open the project brief and go to it.
+  const startProject = (e: MouseEvent) => {
+    leaveOverlay(onPage("#contact") ? "#contact" : "");
     setOpen(false);
-    setBriefOpen(true);
-    goToBrief();
+    openBrief(e);
   };
-  const active = useActiveSection(ids);
+  // The section being read; on a page of its own, the section that page belongs to.
+  const pathname = usePathname();
+  const parent = pathname.startsWith("/work/") ? "work" : /^\/(library|picks)/.test(pathname) ? "library" : null;
+  const active = useActiveSection(ids) ?? parent;
+  const here = parent ? "true" : "location"; // for aria-current: a place on this page, or the part of the site it's in
   // Thin line under the header: how far down the page you are.
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.3 });
@@ -117,14 +123,6 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#050506" : "#f6f2ef"));
   }, [theme, over, open]);
 
-  // Once the page has scrolled, the header gets a frosted background so nothing shows through it.
-  useEffect(() => {
-    const check = () => setScrolled(window.scrollY > 24);
-    check();
-    window.addEventListener("scroll", check, { passive: true });
-    return () => window.removeEventListener("scroll", check);
-  }, []);
-
   // Other sticky bars (the Library filters) sit just below the header while it's showing and slide up when
   // it hides, so the two never overlap: they read --header-h and data-header on <html> (see globals.css).
   const shown = !hidden || open;
@@ -145,7 +143,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
         ref={header}
         // Keyboard users tabbing into the header bring it back even while scrolled down.
         onFocusCapture={() => show(true, window.scrollY)}
-        className={`fixed inset-x-0 top-0 z-[80] flex items-center justify-between border-b px-5 py-4 text-paper transition-[transform,background-color,border-color] duration-400 ease-[var(--ease-out)] sm:px-10 ${
+        className={`nav-bar fixed inset-x-0 top-0 z-[80] border-b px-5 py-4 text-paper transition-[transform,background-color,border-color] duration-400 ease-[var(--ease-out)] sm:px-10 ${
           hidden && !open ? "-translate-y-full" : ""
         } ${open ? "over-night" : over} ${scrolled && !open ? "border-line bg-ink/85 backdrop-blur-lg pointer-coarse:bg-ink/95 pointer-coarse:backdrop-blur-none" : "border-transparent"}`}
       >
@@ -164,7 +162,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
         <nav
           aria-label="Sections"
           onMouseLeave={() => setHovered(null)}
-          className="absolute left-1/2 hidden h-12 -translate-x-1/2 items-center rounded-full border border-paper/15 bg-ink/85 px-1.5 lg:flex"
+          className="nav-sections h-12 items-center rounded-full border border-paper/15 bg-ink/85 px-1.5"
         >
           {links.map((l) => {
             const current = active === l.id;
@@ -174,8 +172,8 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
                 href={l.href}
                 onClick={anchor}
                 onMouseEnter={() => setHovered(l.id)}
-                aria-current={current ? "location" : undefined}
-                className={`relative flex h-9 items-center rounded-full px-[1.125rem] pointer-coarse:h-11 text-[15px] press duration-300 ${current ? "text-paper" : "text-paper/70 hover:text-paper"}`}
+                aria-current={current ? here : undefined}
+                className={`relative flex h-9 items-center rounded-full px-4.5 pointer-coarse:h-11 text-[0.9375rem] press duration-300 ${current ? "text-paper" : "text-paper/70 hover:text-paper"}`}
               >
                 {hovered === l.id && (
                   <motion.span
@@ -192,17 +190,20 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
           })}
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-2.5">
-          <ThemeToggle />
+        <div className="nav-buttons flex items-center gap-2 sm:gap-2.5">
+          {/* whether the site moves and how it looks, in one capsule (on small screens the first is in the menu) */}
+          <div className="nav-tools flex rounded-full bg-ink/85 ring-1 ring-inset ring-paper/15">
+            <MotionToggle className={`${tool} max-lg:hidden`} />
+            <ThemeToggle className={tool} />
+          </div>
           <Magnetic className="hidden sm:block">
             <Link
               href="/#contact"
-              replace={open}
               onClick={(e) => {
-                leave();
-                anchor(e);
+                track("Start project", { from: "header" });
+                startProject(e);
               }}
-              className="flex h-11 items-center rounded-full border border-paper/15 bg-ink/85 px-5 text-[15px] press duration-300 hover:border-brand hover:bg-brand hover:text-on-brand"
+              className="flex h-11 items-center whitespace-nowrap rounded-full border border-paper/15 bg-ink/85 px-5 text-[0.9375rem] press duration-300 hover:border-brand hover:bg-brand hover:text-on-brand"
             >
               Let&apos;s talk
             </Link>
@@ -217,14 +218,14 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
               }}
               aria-expanded={open}
               aria-controls="menu"
-              className="group flex h-11 items-center gap-3 press rounded-full bg-paper pl-5 pr-[1.125rem] text-[15px] font-medium text-ink duration-300 hover:bg-brand hover:text-on-brand"
+              className="group flex h-11 items-center gap-3 press rounded-full bg-paper pl-5 pr-4.5 text-[0.9375rem] font-medium text-ink duration-300 hover:bg-brand hover:text-on-brand"
             >
               {/* both words share one cell, so the button keeps its width when the menu opens */}
               <span className="grid">
                 <span className={`col-start-1 row-start-1 ${open ? "invisible" : ""}`}>Menu</span>
                 <span className={`col-start-1 row-start-1 ${open ? "" : "invisible"}`}>Close</span>
               </span>
-              <span aria-hidden className="relative block h-3 w-[1.125rem]">
+              <span aria-hidden className="relative block h-3 w-4.5">
                 <span className={`absolute left-0 top-[5px] block h-[1.5px] w-full rounded-full bg-current transition-[translate,rotate] duration-300 ease-[var(--ease-out)] ${open ? "rotate-45" : "-translate-y-[3.5px] group-hover:-translate-y-[2px]"}`} />
                 <span className={`absolute left-0 top-[5px] block h-[1.5px] w-full rounded-full bg-current transition-[translate,rotate] duration-300 ease-[var(--ease-out)] ${open ? "-rotate-45" : "translate-y-[3.5px] group-hover:translate-y-[2px]"}`} />
               </span>
@@ -271,7 +272,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
                     <Link
                       href={l.href}
                       replace
-                      aria-current={active === l.id ? "location" : undefined}
+                      aria-current={active === l.id ? here : undefined}
                       onMouseEnter={() => setPointed(i)}
                       onFocus={() => setPointed(i)}
                       onBlur={() => setPointed(null)}
@@ -298,7 +299,10 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
             >
               <button
                 type="button"
-                onClick={startProject}
+                onClick={(e) => {
+                  track("Start project", { from: "menu" });
+                  startProject(e);
+                }}
                 className="group inline-flex min-h-14 items-center justify-between gap-6 rounded-full bg-brand py-2 pl-7 pr-2.5 text-base font-medium text-on-brand press duration-300 hover:bg-paper hover:text-ink"
               >
                 Start a project
@@ -325,11 +329,13 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
               <div className="menu-people" onClickCapture={(e) => (e.target as HTMLElement).closest("a") && leave()}>
                 <FoundersLine />
                 {site.available && (
-                  <span className="flex items-center gap-2.5 text-[15px] text-paper/70">
+                  <span className="flex items-center gap-2.5 text-[0.9375rem] text-paper/70">
                     <span className="pulse relative size-1.5 rounded-full bg-brand" />
                     Open for new projects
                   </span>
                 )}
+                {/* (from 1024px it's in the header, which stays in view above the menu) */}
+                <MotionToggle words className="flex items-center gap-2 text-[0.9375rem] text-paper/70 transition-colors hover:text-paper pointer-coarse:min-h-11 lg:hidden" />
               </div>
             </motion.div>
           </motion.nav>

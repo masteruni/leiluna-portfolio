@@ -3,15 +3,16 @@
 import * as HoverCard from "@radix-ui/react-hover-card";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
 import { useState, type MouseEventHandler, type PointerEvent, type ReactNode } from "react";
+import { useStill } from "@/lib/still";
 import { cn } from "@/lib/utils";
 
 // A link that shows where it leads before it's clicked: with a mouse (or keyboard focus) a small card of images
 // springs up above it and leans with the pointer. Touch screens get the plain link.
 // From Aceternity UI (`npx shadcn add @aceternity/link-preview`), adapted for this site: it only shows images
 // the site already has (the original asked an outside service for a screenshot of the page), uses next/link and
-// next/image, takes a caption, wears the brand colours, and doesn't spring or lean with reduced motion.
+// next/image, takes a caption, wears the brand colours, and doesn't spring or lean with motion paused or reduced.
 export function LinkPreview({
   href,
   images,
@@ -19,6 +20,7 @@ export function LinkPreview({
   children,
   className,
   onClick,
+  "aria-label": label,
 }: {
   href: string;
   /** One or two images, shown side by side and cropped from the top. */
@@ -27,13 +29,14 @@ export function LinkPreview({
   children: ReactNode;
   className?: string;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
+  "aria-label"?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const reduce = useReducedMotion();
+  const still = useStill();
   const x = useSpring(useMotionValue(0), { stiffness: 100, damping: 15 });
 
   const lean = (e: PointerEvent<HTMLAnchorElement>) => {
-    if (e.pointerType !== "mouse" || reduce) return;
+    if (e.pointerType !== "mouse" || still) return;
     const r = e.currentTarget.getBoundingClientRect();
     x.set(Math.max(-24, Math.min(24, (e.clientX - r.left - r.width / 2) / 2)));
   };
@@ -41,7 +44,7 @@ export function LinkPreview({
   return (
     <HoverCard.Root open={open} onOpenChange={setOpen} openDelay={80} closeDelay={80}>
       <HoverCard.Trigger asChild>
-        <Link href={href} onClick={onClick} onPointerMove={lean} className={className}>
+        <Link href={href} onClick={onClick} onPointerMove={lean} aria-label={label} className={className}>
           {children}
         </Link>
       </HoverCard.Trigger>
@@ -50,9 +53,9 @@ export function LinkPreview({
           <HoverCard.Portal forceMount>
             <HoverCard.Content forceMount side="top" align="start" sideOffset={14} collisionPadding={16} className="pointer-events-none z-[60]">
               <motion.div
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.7 }}
-                animate={{ opacity: 1, y: 0, scale: 1, transition: reduce ? { duration: 0.15 } : { type: "spring", stiffness: 260, damping: 20 } }}
-                exit={{ opacity: 0, ...(reduce ? {} : { y: 8, scale: 0.9 }), transition: { duration: 0.12, ease: [0.4, 0, 1, 1] } }}
+                initial={still ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.7 }}
+                animate={{ opacity: 1, y: 0, scale: 1, transition: still ? { duration: 0.15 } : { type: "spring", stiffness: 260, damping: 20 } }}
+                exit={{ opacity: 0, ...(still ? {} : { y: 8, scale: 0.9 }), transition: { duration: 0.12, ease: [0.4, 0, 1, 1] } }}
                 style={{ x, transformOrigin: "var(--radix-hover-card-content-transform-origin)" }}
                 // `night`: the card keeps the dark palette wherever it opens, like the hero it belongs to
                 className={cn(

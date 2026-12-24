@@ -4,6 +4,13 @@
 // the visitor has paused the motion (data-still) and in a background tab. Used by LoopVideo.
 type Loop = { box: Element; video: HTMLVideoElement; seen: number };
 
+// Whether to go easy on this visitor's connection: they've asked for less data, or it's slow. Previews stay stills then,
+// and a video only loads once its play button is pressed. (Browsers that don't tell count as fast.)
+export const goEasy = () => {
+  const line = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !!line && (!!line.saveData || /2g|3g/.test(line.effectiveType ?? ""));
+};
+
 const loops = new Set<Loop>();
 let watching: (() => void) | null = null;
 let timer = 0;

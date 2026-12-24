@@ -1,110 +1,411 @@
-/* The viewer (components/viewer/), and the same parts on a piece's own page (app/library/[id]). On a phone: the piece, what
-   it is under it, and a bar with the way on that stays in reach. On wide and on sideways screens: the piece fills the
-   screen's height, with the rest in a column beside it. */
+/* The viewer (components/viewer/): a small screening room. The picture as large as the screen allows, one column of words,
+   nothing over the picture but its own controls. Three layouts:
+     narrow    a phone, a tablet upright: the picture, the words under it, and a bar with the way on that stays in reach
+     sideways  a phone on its side: the picture fills the height, the rest is in a column at the right edge
+     wide      picture and words side by side as one pair in the middle; Close and the arrows in the corners */
 .viewer {
   position: fixed;
   inset: 0;
   z-index: 85;
+  container-type: size; /* (cqw and cqh below: the viewer's own width and height) */
   display: grid;
-  grid-template: "top" auto "main" minmax(0, 1fr) "bar" auto / minmax(0, 1fr);
+  grid-template: "top" auto "row" minmax(0, 1fr) "bar" auto / minmax(0, 1fr);
 }
-.viewer-top { grid-area: top; display: flex; align-items: center; gap: 0.25rem; padding: calc(env(safe-area-inset-top) + 0.375rem) 0.5rem 0.375rem; }
-.viewer-scroll { grid-area: main; overflow-y: auto; overscroll-behavior: contain; padding: 0 1rem 2rem; }
-.viewer-stage { display: grid; justify-items: center; }
-/* --shape: the piece's width ÷ height. As tall as leaves room for the bars and the title, never wider than the screen. */
-.viewer-frame {
-  --tallest: max(50svh, min(40rem, 100svh - 16.5rem));
-  position: relative;
-  width: min(100%, var(--tallest) * var(--shape));
-  aspect-ratio: var(--shape);
-  overflow: hidden;
-  border-radius: var(--r-media);
-}
-.viewer-frame[data-swipe] { touch-action: pan-y pinch-zoom; }
-.viewer-text { max-width: 36rem; margin: 1.5rem auto 0; }
-.viewer-bar {
-  grid-area: bar;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 0.625rem;
-  padding: 0.75rem 1rem calc(env(safe-area-inset-bottom) + 0.75rem);
-  border-top: 1px solid var(--line);
-}
-.viewer-count { display: none; }
+/* The film grain over the page would lie on the work too. */
+[data-overlay="viewer"] .grain::after { display: none; }
 
-.viewer-tool { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.75rem; border-radius: 999px; font-size: 0.9375rem; white-space: nowrap; text-align: left; color: color-mix(in srgb, var(--paper) 85%, transparent); }
+/* The pieces side by side, one to a screen (useSnapRow.ts). */
+.viewer-row { grid-area: row; display: flex; min-height: 0; overflow: auto hidden; overscroll-behavior: contain; scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; }
+.viewer-row::-webkit-scrollbar, .viewer-slides::-webkit-scrollbar { display: none; }
+/* (zoomed in with two fingers, one finger moves the enlarged picture about instead of going on to the next) */
+[data-zoomed] :is(.viewer-row, .viewer-slides) { overflow-x: hidden; }
+.viewer-place { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+
+/* The frame round the picture, here and on a piece's own page. Each says how much room there is (--w and --h); with the
+   piece's shape (--shape, its width ÷ height) that makes the frame. Words under a picture are as wide as it is (--column),
+   so the two begin at the same edge; under a very narrow one a little wider. */
+.viewer-fit { --frame: min(var(--w), var(--h) * var(--shape)); --column: max(22rem, var(--frame)); }
+.viewer-fit[data-kind="long"] { --frame: min(var(--w), 44rem); }
+.viewer-stage { display: grid; flex: none; justify-items: center; }
+.viewer-frame { position: relative; width: var(--frame); aspect-ratio: var(--shape); overflow: hidden; border-radius: var(--r-media); }
+.viewer-fit[data-kind="long"] .viewer-frame { height: var(--h); aspect-ratio: auto; }
+/* (as on the tiles: a hairline, so a dark film still has an edge) */
+.viewer-frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid var(--line); pointer-events: none; }
+/* (what's inside is cut off at the frame's edge, its focus ring too: the frame shows it) */
+.viewer-frame:has(> :is(video, img, .viewer-slides, .viewer-long):focus-visible) { outline: 2px solid var(--brand); outline-offset: 3px; }
+
+/* One piece in the viewer. */
+.viewer-page {
+  --bars: 11.25rem; /* the bar above, the bar below, and the first line of the title */
+  --w: calc(100cqw - 1rem);
+  --h: max(15rem, 100cqh - var(--bars) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-bottom: 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+/* A film leaves height over: it sits a little above the middle, not up against the bar. */
+.viewer-page::before { content: ""; flex: 2 0 0; }
+.viewer-page::after { content: ""; flex: 3 0 0; }
+.viewer-page[data-slides] { --bars: 14.25rem; }
+/* (a tablet upright has the height for all of what's said about it) */
+@media (min-width: 40rem) {
+  .viewer-page { --bars: 18rem; }
+  .viewer-page[data-slides] { --bars: 21rem; }
+}
+.viewer-words { flex: none; width: min(100% - 2.5rem, var(--column)); margin: 1.125rem auto 0; }
+.viewer-words > *, .piece-words > * { max-width: 36rem; }
+
+.piece-title { font-family: var(--font-display); font-size: 1.75rem; font-weight: 600; line-height: 1.05; letter-spacing: -0.03em; }
+.piece-title[data-long] { font-size: 1.5rem; line-height: 1.1; letter-spacing: -0.025em; }
+
+.piece-about { font-size: 1.0625rem; line-height: 1.6; color: color-mix(in srgb, var(--paper) 85%, transparent); }
+
+.viewer-top { grid-area: top; display: flex; align-items: center; gap: 0.25rem; min-height: 3.25rem; padding: env(safe-area-inset-top) 0.375rem 0; }
+.viewer-tools { display: flex; margin-right: auto; }
+.viewer-count { font-size: 0.875rem; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
+.viewer-tool { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.75rem; border-radius: 999px; font-size: 0.9375rem; white-space: nowrap; text-align: left; color: color-mix(in srgb, var(--paper) 85%, transparent); }
 .viewer-tool:hover { color: var(--paper); background: color-mix(in srgb, var(--paper) 8%, transparent); }
+.viewer-tool > svg { flex: none; }
 
-.viewer-facts { margin-top: 1.5rem; font-size: 0.9375rem; }
-.viewer-facts > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: center; gap: 1rem; min-height: 2.75rem; padding: 0.5rem 0; border-top: 1px solid var(--line); }
+.viewer-bar { grid-area: bar; position: relative; display: flex; align-items: center; gap: 0.625rem; padding: 0.375rem 0.75rem calc(env(safe-area-inset-bottom) + 0.75rem); }
+/* (a line that runs on under the bar fades into it, instead of being cut in half) */
+.viewer-bar::before { content: ""; position: absolute; inset: auto 0 100%; height: 0.875rem; background: linear-gradient(to top, var(--ink), transparent); pointer-events: none; }
+.viewer-bar > button { flex: none; }
+.viewer-bar > .viewer-want { flex: 0 1 26rem; margin-inline: auto; }
+.viewer-bar .viewer-count { display: none; }
+.viewer-want { min-height: 3rem; padding: 0.5rem 1.125rem; }
+
+/* The line after a press on Save. On a narrow screen it lies above the bar, over the words. */
+.viewer-note { font-size: 0.9375rem; line-height: 1.4; color: color-mix(in srgb, var(--paper) 85%, transparent); }
+.viewer-note a { color: var(--paper); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.25em; white-space: nowrap; }
+.viewer-note a:hover { color: var(--accent); }
+.viewer-note:empty { position: absolute; } /* (it takes no room until there's something to say) */
+.viewer-strip { position: absolute; inset: auto 0 100%; }
+.viewer-strip:not(:empty) { padding: 0.875rem 1.25rem; border-block: 1px solid var(--line); background: var(--ink-2); }
+
+/* Ask, save, share: in one row as wide as the words. Where that's too narrow, save and share share a second one. */
+.viewer-do { container-type: inline-size; position: relative; display: flex; flex-wrap: wrap; gap: 0.5rem 0.375rem; margin-top: 1.75rem; }
+.viewer-do > button { flex: 1 0 auto; }
+@container (max-width: 20.5rem) { .viewer-do > .viewer-want { flex-basis: 100%; } }
+.viewer-pill { min-height: 3rem; padding: 0 0.625rem; border: 1px solid var(--line); }
+.viewer-pill:hover { border-color: color-mix(in srgb, var(--paper) 60%, transparent); background: none; }
+
+.viewer-wide { display: none; }
+
+.viewer-facts { margin-top: 1.25rem; font-size: 0.9375rem; line-height: 1.4; }
+.viewer-facts > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: 1rem; padding: 0.625rem 0; border-top: 1px solid var(--line); }
+.viewer-facts > div:has(img) { align-items: center; }
 .viewer-facts dt { color: var(--muted); }
+.viewer-facts dd { text-wrap: balance; }
+.viewer-story { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; font-size: 0.9375rem; color: var(--accent); }
+.viewer-story:hover { color: var(--paper); }
 
-@media (min-width: 1024px), (orientation: landscape) and (max-height: 540px) {
-  .viewer { grid-template: "stage top" auto "stage text" minmax(0, 1fr) "stage bar" auto / minmax(0, 1fr) clamp(18.5rem, 32vw, 27rem); }
-  .viewer-scroll { display: contents; }
-  .viewer-stage { grid-area: stage; container-type: size; align-items: center; margin: clamp(0.75rem, 3svh, 2rem) max(clamp(0.75rem, 3svh, 2rem), env(safe-area-inset-left)); }
-  .viewer-stage .viewer-frame { width: min(100cqw, 100cqh * var(--shape)); }
-  .viewer-top, .viewer-text, .viewer-bar { background: var(--ink-2); border-left: 1px solid var(--line); }
-  .viewer-top { padding-inline: 0.75rem; padding-top: 0.75rem; }
-  .viewer-text { grid-area: text; display: grid; align-content: safe end; max-width: none; margin: 0; padding: 1rem 1.5rem 1.5rem; overflow-y: auto; overscroll-behavior: contain; }
-  .viewer-bar { padding: 1rem 1.5rem; }
-  .viewer-count { display: block; grid-column: 1 / -1; font-size: 0.875rem; color: var(--muted); }
-}
-/* a phone held sideways: little height, so everything in the column is a size smaller */
-@media (orientation: landscape) and (max-height: 540px) {
-  .viewer-text { padding-inline: 1.25rem; }
-  .viewer-text h2 { font-size: 1.5rem; }
-  .viewer-bar { padding: 0.625rem 1.25rem calc(env(safe-area-inset-bottom) + 0.625rem); }
-  .viewer-count { display: none; }
-}
-@media (min-width: 1280px) and (min-height: 541px) {
-  .viewer-text { padding-inline: 2rem; }
-  .viewer-bar { padding-inline: 2rem; padding-bottom: 1.5rem; }
+/* ── wide ── */
+@media (min-width: 64rem) and (min-height: 581px) {
+  .viewer { --pad: clamp(1rem, 3vh, 2rem); display: block; }
+  .viewer-row { position: absolute; inset: 0; }
+  .viewer-page, .viewer-page[data-slides] {
+    --gap: clamp(2rem, 3.6cqw, 3.5rem);
+    --words: clamp(18.5rem, 27cqw, 24rem);
+    --w: calc(100cqw - 2 * var(--pad) - var(--gap) - var(--words));
+    --h: calc(100cqh - 2 * var(--pad));
+    display: grid;
+    grid-template-columns: var(--frame) var(--words);
+    place-content: center;
+    align-items: center;
+    gap: var(--gap);
+    padding: 0;
+    overflow: hidden;
+  }
+  .viewer-page::before, .viewer-page::after { content: none; }
+  .viewer-page[data-slides] { --h: calc(100cqh - 2 * var(--pad) - 3rem); }
+  .viewer-words { box-sizing: content-box; width: 100%; max-height: calc(100cqh - 2 * var(--pad) - 7rem); margin: 0 -0.5rem; padding: 3.5rem 0.5rem; overflow-y: auto; scrollbar-width: none; }
+  .viewer-wide { display: flex; }
+  .piece-title { font-size: clamp(2rem, 2.8vw, 2.75rem); line-height: 1; }
+  .piece-title[data-long] { font-size: clamp(1.625rem, 2.15vw, 2.125rem); line-height: 1.05; }
+  .viewer-top, .viewer-bar { position: absolute; z-index: 1; right: var(--pad); min-height: 0; padding: 0; border: 0; }
+  .viewer-top { top: var(--pad); }
+  .viewer-bar { bottom: var(--pad); }
+  .viewer-tools, .viewer-top .viewer-count, .viewer-strip, .viewer-bar .viewer-want, .viewer-bar::before { display: none; }
+  .viewer-bar .viewer-count { display: block; margin-right: 0.375rem; }
+  .viewer-wide .viewer-note { position: absolute; top: calc(100% + 0.625rem); left: 0; right: 0; }
 }
 
-/* one piece gives way to the next */
+/* ── sideways ── */
+@media (orientation: landscape) and (max-height: 580px) and (min-width: 35rem) {
+  .viewer { --words: clamp(17rem, 36vw, 21rem); --edge: env(safe-area-inset-right); display: block; }
+  .viewer-row { position: absolute; inset: 0; }
+  .viewer-page, .viewer-page[data-slides] {
+    --w: calc(100cqw - var(--words) - 1.5rem - env(safe-area-inset-left) - var(--edge));
+    --h: calc(100cqh - 1.25rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--words);
+    padding: 0 var(--edge) 0 env(safe-area-inset-left);
+    overflow: hidden;
+  }
+  .viewer-page::before, .viewer-page::after { content: none; }
+  .viewer-page[data-slides] { --h: calc(100cqh - 4rem); }
+  .viewer-stage { align-content: center; }
+  .viewer-words { width: auto; margin: 3.25rem 0 4.25rem; padding: 0.25rem 1rem 1rem 0.5rem; overflow-y: auto; }
+  .viewer-top, .viewer-bar { position: absolute; z-index: 1; right: var(--edge); width: var(--words); padding-inline: 0 0.5rem; border: 0; }
+  .viewer-top { top: 0; }
+  .viewer-top .viewer-count { display: none; }
+  .viewer-bar { bottom: 0; }
+  .piece-title { font-size: 1.5rem; }
+  .piece-title[data-long] { font-size: 1.25rem; }
+  .viewer-words .piece-about { font-size: 0.9375rem; }
+}
+@media not all and (min-width: 64rem), (max-height: 580px) {
+  .viewer-close > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* a press on an arrow with a mouse: the next piece fades in */
 @media (prefers-reduced-motion: no-preference) {
-  .viewer-frame:not([data-instant]), .viewer-text:not([data-instant]) { animation: fade 0.3s var(--ease-out); }
+  html:not([data-still]) .viewer-page[data-fade] { animation: fade 0.3s var(--ease-out); }
 }
 
-/* slides: an arrow at each side, dots or two names below */
-.viewer-turn { position: absolute; top: 50%; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-top: -1.375rem; border-radius: 50%; background: rgb(5 5 6 / 0.72); color: #f6f2ef; font-size: 1.125rem; }
-.viewer-turn:hover { background: #f6f2ef; color: #050506; }
-.viewer-turn[aria-disabled] { opacity: 0.35; pointer-events: none; }
-.viewer-dots { position: absolute; inset: auto 0 0.25rem; display: flex; justify-content: center; }
-.viewer-dots button { display: grid; place-items: center; width: 1.5rem; height: 2.75rem; }
-.viewer-dots button::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 999px; background: #f6f2ef; box-shadow: 0 0 0 1px rgb(5 5 6 / 0.45); opacity: 0.6; }
-.viewer-dots [aria-current]::before { width: 1.25rem; background: var(--brand); opacity: 1; }
-.viewer-sides { position: absolute; left: 50%; bottom: 0.75rem; display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: rgb(5 5 6 / 0.85); translate: -50% 0; }
-.viewer-sides button { min-height: 2.75rem; padding: 0 1.1rem; border-radius: 999px; font-size: 0.9375rem; color: #f6f2ef; }
-.viewer-sides [aria-pressed="true"] { background: #f6f2ef; color: #050506; }
+/* ── What's in the frame ──────────────────────────────────── */
+/* (a pixel over the edge all round: a frame rarely ends on a whole pixel, and a sliver of the still would show beside it) */
+.viewer-film, .work-video { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); max-width: none; object-fit: cover; }
+.viewer-film:fullscreen { object-fit: contain; }
+/* (in the corner: a reel's captions are in the middle, and our name is on the right) */
+.viewer-play { position: absolute; inset: 0; display: grid; place-items: end start; padding: 1rem; container-type: size; }
+.viewer-play > span { min-height: 3.25rem; padding-left: 1.25rem; font-size: 1rem; }
+/* Only the sign where there's no room for the words, and on a film, which has its captions down there too. */
+@container (max-width: 17rem) or (min-aspect-ratio: 4/3) {
+  .viewer-play > span { width: 3.25rem; padding: 0 0 0 0.125rem; }
+  .viewer-play > span > span { display: none; }
+}
+.viewer-play:focus-visible { outline: none; }
+.viewer-play:focus-visible > span { outline: 2px solid var(--brand); outline-offset: 3px; }
+.viewer-wait { position: absolute; top: 0.75rem; left: 0.75rem; }
+.viewer-word, .viewer-wait:not(:empty) { padding: 0.35rem 0.85rem; border-radius: 999px; background: rgb(5 5 6 / 0.85); color: #f6f2ef; font-size: 0.9375rem; pointer-events: none; }
+.viewer-word { position: absolute; top: 0.75rem; transition: opacity 0.2s ease; }
+.viewer-word[data-off] { opacity: 0; }
+
+.viewer-long { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: thin; }
+
+/* Slides: a row of their own, and under it an arrow either way with a dot for each, or the two names of a pair. */
+.viewer-slides { display: flex; width: 100%; height: 100%; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; }
+.viewer-slide { flex: 0 0 100%; display: grid; place-items: center; min-width: 0; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.viewer-photo { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.viewer-slidebar { display: flex; align-items: center; justify-content: center; gap: 0.25rem; height: 2.75rem; margin-top: 0.25rem; }
+.viewer-turn { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; font-size: 1.125rem; color: color-mix(in srgb, var(--paper) 85%, transparent); }
+.viewer-turn:hover { color: var(--paper); background: color-mix(in srgb, var(--paper) 8%, transparent); }
+.viewer-turn:disabled { opacity: 0.3; pointer-events: none; }
+.viewer-dot { display: grid; place-items: center; width: 1.75rem; height: 2.75rem; }
+.viewer-dot::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--paper) 45%, transparent); }
+.viewer-dot[aria-current]::before { width: 1.25rem; background: var(--paper); }
+.viewer-side { min-height: 2.75rem; padding: 0 1rem; border-radius: 999px; font-size: 0.9375rem; color: color-mix(in srgb, var(--paper) 70%, transparent); }
+.viewer-side[aria-current] { background: color-mix(in srgb, var(--paper) 12%, transparent); color: var(--paper); }
+
+/* Before and after in two framings: each photo at its own shape (--own), as large as it fits. Side by side where there's
+   room, the edit the larger of the two. */
+.viewer-fit[data-kind="pair"] { --tall: min(var(--h), var(--w) / var(--shape)); --frame: var(--w); --column: max(22rem, var(--tall) * 0.558); }
+.viewer-fit[data-kind="pair"] .viewer-frame { height: var(--tall); aspect-ratio: auto; border-radius: 0; }
+.viewer-fit[data-kind="pair"] .viewer-frame::after { content: none; }
+.viewer-fit[data-kind="pair"] .viewer-photo { width: min(100%, var(--tall) * var(--own)); height: auto; aspect-ratio: var(--own); border-radius: var(--r-media); }
+@media (min-width: 64rem) and (min-height: 581px) {
+  .viewer-fit[data-kind="pair"] { --tall: min(var(--h), (var(--w) - 0.75rem) / 1.2); --frame: calc(var(--tall) * 1.2 + 0.75rem); }
+  .viewer-page[data-kind="pair"] { --h: calc(100cqh - 2 * var(--pad)); }
+  .viewer-fit[data-kind="pair"] .viewer-slides { align-items: center; justify-content: space-between; }
+  .viewer-fit[data-kind="pair"] .viewer-slide { flex: none; width: calc(var(--tall) * 0.64); height: auto; }
+  .viewer-fit[data-kind="pair"] .viewer-slide:last-child { width: calc(var(--tall) * 0.558); }
+  .viewer-fit[data-kind="pair"] .viewer-photo { width: 100%; }
+  .viewer-slidebar[data-pair] { display: none; }
+}
 
 /* before and after: the edit, with the original laid over its left part up to the line */
 .compare { position: absolute; inset: 0; }
 .compare-before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
 .compare-line { position: absolute; inset: 0 auto 0 var(--at); width: 2px; margin-left: -1px; background: #f6f2ef; pointer-events: none; }
 .compare-line::after { content: "↔"; position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: #f6f2ef; color: #050506; font-size: 1.25rem; translate: -50% -50%; }
-.compare-word { position: absolute; top: 0.75rem; padding: 0.35rem 0.85rem; border-radius: 999px; background: rgb(5 5 6 / 0.85); color: #f6f2ef; font-size: 0.9375rem; pointer-events: none; transition: opacity 0.2s ease; }
-.compare-word[data-off] { opacity: 0; }
 .compare-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y pinch-zoom; }
 .compare:has(.compare-range:focus-visible) .compare-line::after { outline: 3px solid var(--brand); outline-offset: 3px; }
 
-/* ── A piece's own page, and rows of pieces ───────────────── */
-.piece { padding-top: 6.5rem; padding-bottom: clamp(3rem, 7vw, 6rem); }
-.piece-grid { display: grid; gap: 2rem; margin-top: 1rem; }
-.piece-frame { --tallest: min(44rem, 100svh - 12rem); }
-@media (min-width: 1024px) {
-  .piece-grid { grid-template-columns: minmax(0, 1fr) clamp(21rem, 34%, 27rem); align-items: center; gap: clamp(2.5rem, 5vw, 5rem); }
-  .piece-frame { justify-self: center; }
+/* ── A piece's own page ───────────────────────────────────── */
+/* On a phone: the picture, its name and what to do with it, then the rest. (The document has the words in the order they're
+   read on a wide screen; only the three buttons move up.) */
+.piece {
+  --w: calc(100vw - 2rem);
+  --h: max(23.75rem, 100svh - 19.5rem);
+  padding: 5rem 1.25rem 3.5rem;
 }
-.piece-row { display: flex; flex-wrap: wrap; gap: 2rem 1.25rem; margin-top: 2.5rem; --tall: min(28rem, 92vw); }
-.piece-row > li { width: calc(var(--tall) * var(--shape)); max-width: 100%; }
+.piece[data-slides] { --h: max(22.5rem, 100svh - 22.5rem); }
+.piece .viewer-stage { margin-inline: -0.25rem; }
+.piece-words { display: flex; flex-direction: column; width: min(100%, var(--column)); margin: 1.125rem auto 0; }
+.piece-words > .piece-title { font-size: 2rem; }
+.piece-words > .piece-title[data-long] { font-size: 1.625rem; }
+.piece-words > .viewer-do { order: 1; margin-top: 1.25rem; }
+.piece-more { order: 2; margin-top: 2rem; }
+.piece-from { order: 3; margin-top: 1.5rem; }
+.piece-back { order: 4; display: inline-flex; align-items: center; align-self: flex-start; gap: 0.5rem; min-height: 2.75rem; margin-top: 0.5rem; font-size: 0.9375rem; color: color-mix(in srgb, var(--paper) 70%, transparent); }
+.piece-back:hover { color: var(--paper); }
+/* (a tablet upright: a film keeps to the page's margins) */
+@media (min-width: 40rem) {
+  .piece { --w: calc(100vw - 5rem); padding-inline: 2.5rem; }
+  .piece .viewer-stage { margin-inline: 0; }
+}
+
+/* Two columns, on a wide screen and on a phone held sideways. */
+@media (min-width: 64rem) and (min-height: 581px), (orientation: landscape) and (max-height: 580px) and (min-width: 35rem) {
+  .piece, .piece[data-slides] {
+    --w: calc(min(100vw - 5rem, 100rem) - var(--gap) - var(--words));
+    display: grid;
+    grid-template-columns: max-content var(--words);
+    justify-content: center;
+    gap: var(--gap);
+    padding-inline: 2.5rem;
+  }
+  .piece .viewer-stage { align-self: start; margin: 0; }
+  .piece-words { width: auto; margin: 0; }
+}
+@media (min-width: 64rem) and (min-height: 581px) {
+  .piece, .piece[data-slides] {
+    --gap: clamp(2.5rem, 4.5vw, 5rem);
+    --words: clamp(20rem, 28vw, 27rem);
+    --h: max(27rem, 100svh - 8.5rem);
+    align-items: center;
+    padding-block: 6rem 5rem;
+  }
+  .piece[data-slides] { --h: max(27rem, 100svh - 11.5rem); }
+  /* (many words reach a little past the picture above and below, so they don't push it down) */
+  .piece-words { margin: -1.25rem 0; }
+  .piece-words > .piece-title { font-size: clamp(2.5rem, 3.7vw, 3.75rem); line-height: 0.98; }
+  .piece-words > .piece-title[data-long] { font-size: clamp(2rem, 2.75vw, 2.75rem); line-height: 1.04; }
+  .piece-words > .viewer-do, .piece-more, .piece-from, .piece-back { order: 0; }
+  .piece-words > .viewer-do { margin-top: 1.75rem; }
+  .piece-more { margin-top: 1.5rem; }
+  .piece-back { margin: 0 0 0.75rem; }
+}
+/* (in a lower window the picture stays at the top, so that all of it is in sight) */
+@media (min-width: 64rem) and (min-height: 761px) { .piece .viewer-stage { align-self: center; } }
+/* A low window, a laptop with all its toolbars: the same words, closer together, here and in the viewer. */
+@media (min-width: 64rem) and (min-height: 581px) and (max-height: 680px) {
+  .viewer-words .piece-title { font-size: 1.875rem; }
+  .viewer-words .piece-title[data-long] { font-size: 1.625rem; }
+  .piece-words > .piece-title { font-size: 2.25rem; }
+  .piece-words > .piece-title[data-long] { font-size: 1.875rem; }
+  .piece-about { font-size: 1rem; line-height: 1.5; }
+  .viewer-facts { margin-top: 1rem; }
+  .viewer-facts > div { padding: 0.4rem 0; }
+  .viewer-words > .viewer-do, .piece-words > .viewer-do { margin-top: 1.125rem; }
+  .piece { padding-top: 5.25rem; }
+  .piece-back { margin-bottom: 0; }
+  .piece-more { margin-top: 1rem; }
+}
+@media (orientation: landscape) and (max-height: 580px) and (min-width: 35rem) {
+  .piece, .piece[data-slides] {
+    --gap: 1.75rem;
+    --words: clamp(16.5rem, 38vw, 22rem);
+    --h: max(13rem, 100svh - 6rem);
+  }
+  .piece[data-slides] { --h: max(13rem, 100svh - 8.5rem); }
+  .piece-words > .piece-title { font-size: 1.75rem; }
+  .piece-words > .piece-title[data-long] { font-size: 1.375rem; }
+}
+@media not all and (min-width: 64rem), (max-height: 580px) {
+  .piece-words > .viewer-do > .viewer-want { flex-basis: 100%; min-height: 3.25rem; }
+}
+
+/* as wide as the piece above it */
+.piece-others, .picks { max-width: 100rem; margin-inline: auto; padding-inline: 1.25rem; }
+@media (min-width: 40rem) { .piece-others, .picks { box-sizing: content-box; padding-inline: 2.5rem; } }
+.piece-others { padding-block: 1rem clamp(3rem, 8vw, 6rem); }
+
+/* Whose page it is (FromStudio.tsx). */
+.viewer-from { display: flex; align-items: center; gap: 0.875rem; min-height: 2.75rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 0.9375rem; line-height: 1.4; color: color-mix(in srgb, var(--paper) 70%, transparent); }
+.viewer-from > span:last-child { text-wrap: balance; }
+.viewer-from-name { color: var(--paper); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.25em; }
+.viewer-from:hover .viewer-from-name { text-decoration-color: var(--accent); }
+
+/* ── Rows of pieces (PieceRow.tsx) ────────────────────────── */
+.piece-row { --gap: 0.75rem; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.75rem var(--gap); margin-top: 1.75rem; }
+.piece-row > li { position: relative; width: var(--phone); }
+@media (min-width: 40rem) {
+  .piece-row { --gap: 1.25rem; margin-top: 2.5rem; row-gap: 2.5rem; }
+  .piece-row > li { width: var(--tablet); }
+}
+@media (min-width: 80rem) { .piece-row > li { width: var(--wide); } }
+@media (orientation: landscape) and (max-height: 580px) and (min-width: 35rem) and (max-width: 63.9375rem) { .piece-row > li { width: var(--side); } }
+.piece-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 0.75rem; font-weight: 500; line-height: 1.25; transition: color 0.3s ease; }
+.piece-row a:hover .piece-name { color: var(--accent); }
+.piece-caption { display: block; margin-top: 0.25rem; font-size: 0.875rem; line-height: 1.4; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--paper) 65%, transparent); }
+.piece-row[data-large] .piece-name { margin-top: 1rem; font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.015em; }
+.piece-row[data-large] .piece-caption { font-size: 0.9375rem; }
+/* (as on the reels in Recent work) */
+.piece-play { position: absolute; bottom: 1rem; left: 1rem; display: grid; place-items: center; width: 3rem; height: 3rem; padding-left: 0.125rem; border-radius: 50%; background: #f6f2ef; color: #050506; transition: background-color 0.2s ease; }
+.piece-row a:hover .piece-play { background: var(--brand); }
+
+/* ── A shortlist (/picks, PicksList.tsx) ──────────────────── */
+/* What it is and what to do with it, then the pieces. Side by side on a wide screen, where the words stay in sight. */
+.picks { min-height: 100svh; padding-block: 6.5rem 4rem; }
+.picks-count { margin-top: 1.25rem; font-size: 1.25rem; line-height: 1.4; text-wrap: balance; }
+.picks-note { margin-top: 0.375rem; font-size: 1.0625rem; line-height: 1.5; color: color-mix(in srgb, var(--paper) 70%, transparent); }
+.picks-do { display: grid; gap: 0.5rem; max-width: 26rem; margin-top: 1.5rem; }
+.picks-start { width: 100%; min-height: 3.25rem; }
+.picks-share { min-height: 3rem; }
+.picks-from { max-width: 26rem; margin-top: 1.5rem; }
+.picks-list { margin-top: 2.5rem; }
+.picks-list > .piece-row { margin-top: 0; row-gap: 2.5rem; }
+.picks-end { display: grid; justify-items: start; gap: 0.75rem; max-width: 26rem; margin-top: 2.5rem; }
+/* Under the words, on one line along a row. On a phone, with one piece to a row, beside them. */
+.piece-row > li:has(.picks-remove) { display: flex; flex-direction: column; align-self: stretch; }
+.picks-remove { align-self: flex-start; min-height: 2.75rem; margin: auto 0 0 -0.75rem; padding: 0 0.75rem; border-radius: 999px; font-size: 0.9375rem; color: color-mix(in srgb, var(--paper) 70%, transparent); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.25em; }
+.picks-remove:hover { color: var(--paper); text-decoration-color: var(--accent); }
+@media (max-width: 34.9375rem) {
+  .picks-remove { position: absolute; right: -0.75rem; bottom: 0.7rem; }
+  .piece-row > li:has(.picks-remove) .piece-caption { min-height: 2.75rem; padding-right: 5.5rem; }
+}
+.picks-undo { position: sticky; bottom: 1rem; z-index: 2; width: fit-content; max-width: 100%; margin: 1.5rem auto 0; }
+.picks-undo:not(:empty) { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.375rem 0.25rem 1.25rem; border: 1px solid var(--line); border-radius: 999px; background: var(--ink-2); font-size: 0.9375rem; line-height: 1.3; }
+.picks-undo > button { flex: none; min-height: 2.75rem; padding: 0 1rem; border-radius: 999px; font-weight: 500; color: var(--accent); }
+.picks-undo > button:hover { color: var(--paper); }
+@media (min-width: 40rem) { .picks { padding-top: 8rem; } }
+@media (min-width: 64rem), (orientation: landscape) and (max-height: 580px) and (min-width: 35rem) {
+  .picks {
+    --words: clamp(19rem, 29vw, 27rem);
+    --between: clamp(2.5rem, 5.5vw, 5.5rem);
+    display: grid;
+    grid-template-columns: var(--words) minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--between);
+  }
+  /* (one piece alone: all of it in sight, and the two columns as a pair in the middle) */
+  .picks:has([data-one]) { grid-template-columns: var(--words) auto; justify-content: center; }
+  .picks-list[data-one] { width: min(100vw - 5rem - var(--words) - var(--between), 100rem - var(--words) - var(--between), max(26rem, 100svh - 13rem) * var(--shape)); }
+  .picks-list[data-one] .piece-row > li { width: 100%; }
+  .picks-title { font-size: clamp(3.25rem, 5.2vw, 5rem); }
+  .picks-count { font-size: 1.375rem; }
+  .picks-words, .picks-undo { grid-area: 1 / 1; }
+  .picks-words { padding-bottom: 5rem; } /* (room for the undo line, at the foot of the same column) */
+  .picks-list { grid-area: 1 / 2; margin-top: 0; }
+  .picks-empty { grid-area: 1 / 1 / auto / -1; }
+  .picks-undo { place-self: end start; margin-inline: 0; }
+  .picks-empty ~ .picks-undo { grid-column: 1 / -1; justify-self: center; } /* (clear of the button) */
+}
+@media (min-width: 64rem) and (min-height: 640px) { .picks-words { position: sticky; top: 8rem; } }
+/* (held sideways: the same, closer together) */
+@media (orientation: landscape) and (max-height: 580px) and (min-width: 35rem) {
+  .picks { --words: clamp(16.5rem, 38vw, 22rem); --between: 1.75rem; padding-top: 5.5rem; }
+  .picks-title { font-size: 2.25rem; }
+  .picks-count { margin-top: 0.625rem; font-size: 1.125rem; }
+  .picks-note { font-size: 1rem; }
+  .picks-do { margin-top: 1rem; }
+}
 
 /* ── A piece as a tile (PieceArt.tsx) ─────────────────────── */
 .work-tile-art { position: relative; display: block; overflow: hidden; border-radius: var(--r-media); }
 /* a hairline over the picture, so a dark one still has an edge */
-.work-tile-art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+.work-tile-art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid var(--line); pointer-events: none; }
 
 /* A tile's video sits over its poster and fades in once it's really playing, so there's never a black or empty frame. */
-.work-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.25s ease; }
+.work-video { opacity: 0; transition: opacity 0.25s ease; }
 .work-video[data-on] { opacity: 1; }
+
+/* Save on a tile (SaveButton compact): the moon alone on a dark disc, readable over any picture. */
+.save-moon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: rgb(5 5 6 / 0.72); color: #f6f2ef; }
+.save-moon:hover { background: #050506; }

@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
+import { wantsLessMotion } from "@/lib/still";
 
-// A "680×" figure drawn to scale: the disc is the reel's reach, the small dot beside it the followers it started from,
-// and the disc really is that many times the dot's area. `label` reads "Top reel reach vs. followers", and is split at
-// "vs." so each part sits on the shape it names.
+// A "680×" figure drawn to scale: the disc is the views of one reel, the small dot beside it the followers of the page it
+// was on, and the disc really is that many times the dot's area. `label` reads "2.6M views vs. 3,804 followers", and is
+// split at "vs." so each number stands on the shape it is.
 // The first time it scrolls into view the disc grows out of the dot's size. It's full size in the page itself, so
-// without JavaScript, or with reduced motion, it's simply there.
-export function ScaleDisc({ value, ratio, label, className = "" }: { value: string; ratio: number; label: string; className?: string }) {
+// without JavaScript, or with motion paused or reduced, it's simply there.
+export function ScaleDisc({ value, ratio, label }: { value: string; ratio: number; label: string }) {
   const disc = useRef<HTMLSpanElement>(null);
   const words = useRef<HTMLSpanElement>(null);
   const [what, than] = label.split(/ vs\.? /);
@@ -15,7 +16,7 @@ export function ScaleDisc({ value, ratio, label, className = "" }: { value: stri
 
   useEffect(() => {
     const [d, w] = [disc.current, words.current];
-    if (!d || !w || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!d || !w || wantsLessMotion()) return;
     if (d.getBoundingClientRect().top < window.innerHeight) return; // already on screen: leave it be
     const ease = "cubic-bezier(0.16, 1, 0.3, 1)";
     const grow = d.animate([{ transform: `scale(${dot})` }, { transform: "none" }], { duration: 1500, easing: ease, fill: "backwards" });
@@ -40,16 +41,19 @@ export function ScaleDisc({ value, ratio, label, className = "" }: { value: stri
   }, [dot]);
 
   return (
-    <div className={`work-disc ${className}`} style={{ "--dot": dot } as CSSProperties}>
+    <div className="work-disc" style={{ "--dot": dot } as CSSProperties}>
       <span ref={disc} aria-hidden className="work-disc-body" />
       <span ref={words} className="work-disc-words">
         <span className="work-disc-value">{value}</span>
+        <span className="sr-only">, </span>
         <span className="work-disc-label">{what}</span>
       </span>
       {than && (
         <span className="work-disc-dot">
-          <span className="sr-only">vs. </span>
-          {than.charAt(0).toUpperCase() + than.slice(1)}
+          <span>
+            <span className="sr-only"> vs. </span>
+            {than}
+          </span>
         </span>
       )}
     </div>

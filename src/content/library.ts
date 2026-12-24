@@ -237,6 +237,7 @@ const library: Piece[] = [
     preview: "/library/masterclass-reel-v3-preview.mp4",
     poster: "/library/masterclass-reel-v3-poster.webp",
     duration: "0:37",
+    own: true, // (our own ad: it ends on our address)
   },
   {
     id: "muse-beauty-edit",

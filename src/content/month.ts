@@ -1,91 +1,151 @@
-// "A month with Leiluna" on the homepage: a sample month on a content plan, laid out as a calendar, so a visitor
-// can see exactly what goes out and when. Edit the numbers and the schedule here; every example is a real piece
-// from the Library (by its `id` in src/content/library.ts), so it always shows actual work.
+// "A month with us, day by day" on the homepage: one sample month on a content plan, laid out as a calendar, so a visitor
+// can see exactly what goes out and when. Every picture is a real piece from the Library (by its `id` in library.ts).
 //
-// NOTE: the quantities below are a sample plan. Adjust them to match what you actually offer.
+//   To change the plan itself (how many reels, on which days), edit `schedule`.
+//   To change which pieces a month shows, edit `plans`.
+//
+// NOTE: the quantities are a sample plan. Adjust them to match what you actually offer.
 
-export type DayKind = "plan" | "reel" | "carousel" | "report";
+import { industriesOf, pieceById, pieces, worksOf, type Industry, type Piece, type Work } from "./library";
 
-export const monthPlan = {
-  name: "A sample month on a content plan",
-  // What the month adds up to, shown beside the calendar.
-  totals: [
-    { value: "12", label: "reels, scripted and edited" },
-    { value: "8", label: "carousels and graphic posts" },
-    { value: "Daily", label: "stories, community replies and scheduling" },
-    { value: "1", label: "monthly report and strategy call" },
-  ],
-  // Day number → what goes out. Days not listed are stories and community days.
-  days: {
-    1: { kind: "plan" },
-    2: { kind: "reel", piece: "promotion-reel" },
-    3: { kind: "carousel", piece: "learning-carousel" },
-    4: { kind: "reel", piece: "muse-beauty-edit" },
-    7: { kind: "reel", piece: "ramen-ad" },
-    8: { kind: "carousel", piece: "quote-cards" },
-    9: { kind: "reel", piece: "trading-reel" },
-    11: { kind: "reel", piece: "kinetic-typography" },
-    12: { kind: "carousel", piece: "mango-shake" },
-    14: { kind: "reel", piece: "lipstick-ad" },
-    16: { kind: "reel", piece: "realestate-reel" },
-    17: { kind: "carousel", piece: "wellness-infographic" },
-    18: { kind: "reel", piece: "outfit-details" },
-    19: { kind: "carousel", piece: "re-edit-living-room" },
-    21: { kind: "reel", piece: "masterclass-reel" },
-    22: { kind: "carousel", piece: "street-food-menu" },
-    23: { kind: "reel", piece: "lip-veil-launch" },
-    25: { kind: "reel", piece: "lot-to-home" },
-    26: { kind: "carousel", piece: "whisk-crumb-opening" },
-    28: { kind: "reel", piece: "client-interviews" },
-    29: { kind: "carousel", piece: "brew-and-bean-identity" },
-    30: { kind: "report" },
-  } as Record<number, { kind: DayKind; piece?: string }>,
-  length: 30,
+export type DayKind = "plan" | "reel" | "post" | "report" | "stories";
+
+const LENGTH = 30;
+// Day number → what goes out. Days not listed are stories and community days.
+const schedule: Record<number, DayKind> = {
+  1: "plan", 2: "reel", 3: "post", 4: "reel", 7: "reel",
+  8: "post", 9: "reel", 11: "reel", 12: "post", 14: "reel",
+  16: "reel", 17: "post", 18: "reel", 19: "post", 21: "reel",
+  22: "post", 23: "reel", 25: "reel", 26: "post", 28: "reel",
+  29: "post", 30: "report",
+};
+const daysOf = (kind: DayKind) => Object.keys(schedule).map(Number).filter((n) => schedule[n] === kind);
+
+// What the month adds up to, shown under the calendar.
+export const totals = [
+  { value: `${daysOf("reel").length}`, label: "reels, scripted and edited" },
+  { value: `${daysOf("post").length}`, label: "carousels and graphic posts" },
+  { value: "Daily", label: "stories, community replies and scheduling" },
+  { value: "1", label: "monthly report and strategy call" },
+];
+
+/* ── Which pieces fill it ─────────────────────────────────── */
+
+type Plan = {
+  id: string;
+  name: string;
+  // The pieces for the reel days and the post days, in order, picked so neighbours don't look alike. "quote-cards/2" is that
+  // carousel's second slide; "" leaves the day open. A piece comes back once at most, two weeks later.
+  reel?: string[];
+  post?: string[];
+  // Whatever else in the Library fits takes the open days: by industry, or by kind of work.
+  industry?: Industry[];
+  work?: Work;
 };
 
-// Short names for the calendar cells.
-export const kindShort: Record<DayKind | "story", string> = {
-  plan: "Plan",
-  reel: "Reel",
-  carousel: "Post",
-  report: "Report",
-  story: "Stories",
-};
+// The months a visitor can ask for ("Show a month for"). One is only offered while the Library can fill it (see `months`),
+// so a few more reels for restaurants are all it takes for "Food and drink" to appear.
+const plans: Plan[] = [
+  {
+    id: "all",
+    name: "All kinds of brands",
+    reel: ["promotion-reel", "muse-beauty-edit", "ramen-ad", "trading-reel", "relationship-story-reel", "lipstick-ad", "realestate-reel", "outfit-details", "kabogera-serum-ugc", "ai-edge-meeting-notes", "lot-to-home", "kabogera-perfect-series"],
+    post: ["quote-cards", "street-food-menu", "zest-identity", "wellness-infographic", "whisk-crumb-opening", "re-edit-bungalow", "brew-and-bean-identity", "kabogera-new-look"],
+  },
+  {
+    id: "beauty",
+    name: "Beauty and fashion",
+    reel: ["sephora-haul", "muse-beauty-edit", "kabogera-perfect-bar-3d-ad", "fenty-foundation-review", "lumiere-skincare-ad", "lipstick-ad", "kabogera-serum-ugc", "outfit-details", "kabogera-glow-app-promo", "dior-foundation-review", "kabogera-perfect-series", "kabogera-distributor-call"],
+    post: ["kabogera-new-look", "wellness-infographic", "", "", "kabogera-new-look", "", "wellness-infographic"],
+    industry: ["Beauty & Wellness", "Fashion"],
+  },
+  {
+    id: "coaches",
+    name: "Coaches and educators",
+    reel: ["trading-reel", "ai-edge-meeting-notes", "relationship-story-reel", "realestate-reel", "overtrading-reel", "promotion-reel", "kinetic-typography", "", "ai-edge-meeting-notes", "", "realestate-reel", "overtrading-reel"],
+    post: ["quote-cards", "learning-carousel", "quote-cards/2", "wellness-infographic", "quote-cards/3", "learning-carousel/3", "quote-cards/4"],
+    industry: ["Education", "Finance & Trading", "Consulting", "Fitness"],
+    work: "Talking heads", // (who that suits, in library.ts: "Coaches, educators and founders")
+  },
+  { id: "food", name: "Food and drink", industry: ["Food & Beverage", "Hospitality"] },
+  { id: "property", name: "Property and home", industry: ["Real Estate", "Home & Living"] },
+];
 
-export const kindLabel: Record<DayKind | "story", string> = {
-  plan: "Strategy call",
-  reel: "Reel",
-  carousel: "Carousel or post",
-  report: "Monthly report",
-  story: "Stories and replies",
-};
+// A real piece in the right shape: never the studio's own, never a sample edit. (A YouTube thumbnail or a podcast cover
+// isn't a post.)
+const feed = ["reel", "portrait", "tall", "square", "long"];
+// Right shape, but not a day's reel: a six-second logo.
+const never = ["md-raymundo-logo-reveal"];
+const fits = (p: Piece, kind: "reel" | "post") =>
+  !p.own && !p.sample && !never.includes(p.id) && (kind === "reel" ? p.kind === "video" && p.format === "reel" : p.kind === "graphic" && feed.includes(p.format));
 
-// The production checklist behind each day, shown when a day is picked. Each step is due a set number of days
-// before the post goes out (`before`); against the sample "today" below, a step is done, in progress or still to come.
+// The pieces of a month, by day. A piece that has left the Library leaves its day open.
+function fill(plan: Plan, kind: "reel" | "post") {
+  const named = (plan[kind] ?? []).map((ref) => {
+    const [id, slide] = ref.split("/");
+    const p = pieceById(id);
+    return p && fits(p, kind) ? { ...p, src: (slide && p.slides?.[Number(slide) - 1]) || p.src } : undefined;
+  });
+  const others = pieces.filter(
+    (p) =>
+      fits(p, kind) &&
+      !named.some((x) => x?.id === p.id) &&
+      (industriesOf(p).some((i) => plan.industry?.includes(i)) || (!!plan.work && worksOf(p).includes(plan.work))),
+  );
+  return new Map(daysOf(kind).map((n, i) => [n, named[i] ?? others.shift()]));
+}
+
+// `piece`: what goes out that day (its `src` is the slide to print), or nothing yet.
+export type Day = { n: number; kind: DayKind; piece?: Piece };
+export type Month = { id: string; name: string; days: Day[] };
+
+export const months: Month[] = plans.flatMap((plan) => {
+  const by = { reel: fill(plan, "reel"), post: fill(plan, "post") };
+  // never a thin month: four days in five that should show a piece do, and at least half of each kind
+  const shown = (kind: "reel" | "post") => [...by[kind].values()].filter(Boolean).length;
+  if (shown("reel") + shown("post") < (by.reel.size + by.post.size) * 0.8 || shown("reel") < by.reel.size / 2 || shown("post") < by.post.size / 2) return [];
+  const days = Array.from({ length: LENGTH }, (_, i): Day => {
+    const kind = schedule[i + 1] ?? "stories";
+    return { n: i + 1, kind, piece: kind === "reel" || kind === "post" ? by[kind].get(i + 1) : undefined };
+  });
+  return [{ id: plan.id, name: plan.name, days }];
+});
+
+/* ── What's behind each day ───────────────────────────────── */
+
+export const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+export const weekday = (n: number) => WEEKDAYS[(n - 1) % 7];
+
+// Short names, as printed in the calendar.
+export const kindShort: Record<DayKind, string> = { plan: "Plan", reel: "Reel", post: "Post", report: "Report", stories: "Stories" };
+
+// The production checklist, shown when a day is picked. Each step is due a set number of days before the post goes out
+// (`before`); against the sample "today", a step is done, in progress or still to come.
 export const today = 12;
 
-export type Task = { label: string; before: number };
+type Task = { label: string; before: number };
+export type TaskState = "done" | "now" | "next";
 
 const lastStep = (n: number) => (n < today ? "Published" : "Scheduled to publish");
 
-export function tasksFor(kind: DayKind | "story", n: number): Task[] {
+function tasksOf(kind: DayKind, n: number): Task[] {
   switch (kind) {
     case "reel":
       return [
         { label: "Content ideation", before: 7 },
         { label: "Scriptwriting", before: 6 },
         { label: "Video editing", before: 4 },
-        { label: "Caption and hashtag preparation", before: 2 },
-        { label: "Content review and approval", before: 1 },
+        { label: "Caption and hashtags", before: 2 },
+        { label: "Review and approval", before: 1 },
         { label: lastStep(n), before: 0 },
       ];
-    case "carousel":
+    case "post":
       return [
         { label: "Content ideation", before: 7 },
         { label: "Copywriting", before: 6 },
         { label: "Design", before: 4 },
-        { label: "Caption and hashtag preparation", before: 2 },
-        { label: "Content review and approval", before: 1 },
+        { label: "Caption and hashtags", before: 2 },
+        { label: "Review and approval", before: 1 },
         { label: lastStep(n), before: 0 },
       ];
     case "plan":
@@ -100,7 +160,7 @@ export function tasksFor(kind: DayKind | "story", n: number): Task[] {
         { label: "Write the monthly report", before: 0 },
         { label: "Strategy call for next month", before: 0 },
       ];
-    case "story":
+    case "stories":
       return [
         { label: "Post daily stories", before: 0 },
         { label: "Reply to comments and DMs", before: 0 },
@@ -109,5 +169,14 @@ export function tasksFor(kind: DayKind | "story", n: number): Task[] {
   }
 }
 
-export type TaskState = "done" | "now" | "next";
-export const taskState = (due: number): TaskState => (due < today ? "done" : due === today ? "now" : "next");
+// How far a day has got: its steps, how many are done, and the word stamped on it.
+export function progressOf({ kind, n }: Day) {
+  const steps = tasksOf(kind, n).map(({ label, before }) => {
+    const due = n - before;
+    const state: TaskState = due < today ? "done" : due === today ? "now" : "next";
+    return { label, due, state };
+  });
+  const done = steps.filter((s) => s.state === "done").length;
+  const status = done === steps.length ? (kind === "reel" || kind === "post" ? "Published" : "Done") : done || n === today ? "In production" : "Planned";
+  return { steps, done, status };
+}

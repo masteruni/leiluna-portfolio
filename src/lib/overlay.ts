@@ -1,7 +1,7 @@
 "use client";
 
 import { useLenis } from "lenis/react";
-import { useEffect, useEffectEvent, type RefObject } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, type RefObject } from "react";
 import { useFocusTrap } from "./focus";
 
 // What every full-screen layer shares: the viewer, the audit form, the menu. While one is open the page behind holds still
@@ -24,6 +24,13 @@ const step = () => (window.history.state ?? {}) as Step;
 const stack: string[] = []; // the open layers, the top one last
 let leaving = false; // the visitor is off to somewhere else on the page, which takes the keyboard
 
+// Brings what the keyboard has gone back to on screen, if it isn't there already.
+function show(el: HTMLElement) {
+  const { top, height } = el.getBoundingClientRect();
+  const middle = top + height / 2;
+  if (middle < 100 || middle > window.innerHeight - 40) el.scrollIntoView({ block: "center", behavior: "instant" });
+}
+
 export function useOverlay(ref: RefObject<HTMLElement | null>, { open, name, onClose, url, onReopen, focus, before, returnTo }: Overlay) {
   const lenis = useLenis();
   useFocusTrap(ref, open, before);
@@ -38,11 +45,15 @@ export function useOverlay(ref: RefObject<HTMLElement | null>, { open, name, onC
     }
     focus?.current?.focus({ preventScroll: true });
   });
-  const back = useEffectEvent((opener: HTMLElement | null) => (returnTo?.() ?? opener)?.focus({ preventScroll: true }));
+  // (noted before anything inside the layer can take the keyboard)
+  const opener = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (open && !ref.current?.contains(document.activeElement)) opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  }, [open, ref]);
+  const home = useEffectEvent(() => returnTo?.() ?? opener.current);
 
   useEffect(() => {
     if (!open) return;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const root = document.documentElement;
     stack.push(name);
     root.setAttribute("data-overlay", name);
@@ -63,12 +74,28 @@ export function useOverlay(ref: RefObject<HTMLElement | null>, { open, name, onC
         root.removeAttribute("data-overlay");
         lenis?.start();
       }
-      if (!leaving) back(opener);
+      const to = leaving ? null : home();
       leaving = false;
+      to?.focus({ preventScroll: true });
       // Closed with its own button: its step goes too, so the next Back leaves the page as usual. (A moment later, and
       // only if it's still closed: React may run this twice in a row.)
       window.setTimeout(() => {
-        if (!stack.includes(name) && step().overlay === name) window.history.back();
+        if (stack.includes(name)) return;
+        // A step back puts the page where it was; two frames later that's done, and the visitor may have ended on
+        // something further along.
+        // (If that address has a # in it, the browser has let go of the keyboard as well.)
+        const settle = () =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              if (!to || stack.length) return;
+              if (document.activeElement === document.body) to.focus({ preventScroll: true });
+              if (to !== opener.current) show(to);
+            }),
+          );
+        if (step().overlay === name) {
+          window.addEventListener("popstate", settle, { once: true });
+          window.history.back();
+        } else settle();
       });
     };
   }, [open, name, lenis]);

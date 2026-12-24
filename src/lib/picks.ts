@@ -8,7 +8,7 @@ import { LIMITS } from "./validate";
 // "Your picks": the Library pieces a visitor has saved while browsing. They can be sent along with the brief, or shared as
 // a link (/picks?p=<id>,<id>), so a marketing manager can show a shortlist to the team. Kept on this device only.
 const KEY = "leiluna:picks";
-const MOST = LIMITS.pieces;
+export const MOST = LIMITS.pieces;
 const none: Piece[] = [];
 
 let picks: Piece[] | null = null; // null until read from the device
@@ -40,6 +40,8 @@ export const addPick = (p: Piece) => {
 };
 export const removePick = (id: string) => write(read().filter((p) => p.id !== id));
 export const togglePick = (p: Piece) => (read().some((o) => o.id === p.id) ? removePick(p.id) : addPick(p));
+// Exactly these, in this order: a shortlist someone else made ("Start a project with these"), or a removal undone.
+export const setPicks = (list: Piece[]) => write(list.slice(0, MOST));
 export const clearPicks = () => write(none);
 
 export const picksPath = (list: Piece[]) => `/picks?p=${list.map((p) => p.id).join(",")}`;

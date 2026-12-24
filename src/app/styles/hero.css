@@ -9,21 +9,31 @@
   --far: 17;
   --lift: -0.55; /* where the outer ring's middle tile starts, in tile widths from the top of the screen */
   min-height: 100svh;
+  /* It keeps its stacking to itself, so the browser draws all of it in one go. Painted over the page, as its z-index asks
+     for, the text became a layer of its own above everything that moves further down, redrawn at each step of a zoom. */
+  isolation: isolate;
 }
 /* a phone is only three tiles wide: a tighter curve and a row that starts at the top, so the arc still shows */
 @media (max-width: 1023px) { .hero { --far: 7; --lift: 0.04; } }
-.hero-ring {
+.hero-arc {
   --radius: calc(var(--far) - var(--k) * 1.853);
   --step: calc(1rad * 1.075 / var(--radius));
+  --turn: 190s;
+  --from: -1; /* how far back it starts as the page opens, in tiles (a tile more would leave a gap at the edge) */
   position: absolute;
   left: 50%;
   top: calc(var(--w) * (var(--lift) + 1.778 + var(--far)));
   width: 0;
   height: 0;
-  animation: hero-orbit 190s linear infinite;
 }
-.hero-ring-back { animation-direction: reverse; animation-duration: 230s; }
+.hero-arc-back { --turn: 230s; --from: 1; }
+.hero-ring { width: 0; height: 0; animation: hero-orbit var(--turn) linear infinite; }
+.hero-arc-back .hero-ring { animation-direction: reverse; }
 @keyframes hero-orbit { to { transform: rotate(calc(8 * var(--step))); } }
+/* The wall arrives already turning, each arc its own way, and settles into its slow drift as the headline comes up. */
+@media (hover: hover) and (pointer: fine) { .hero-arc { animation: hero-settle 2.4s var(--ease-out) backwards; } }
+[data-intro="pending"] .hero-arc { animation-play-state: paused; }
+@keyframes hero-settle { from { transform: rotate(calc(var(--from) * var(--step))); } }
 .hero-tile {
   position: absolute;
   bottom: 0;
@@ -37,26 +47,57 @@
   transform-origin: 50% 100%;
 }
 .hero[data-away] .hero-ring,
-[data-zoomed] .hero-ring { animation-play-state: paused; }
+[data-zoomed] .hero-ring,
+[data-overlay] .hero-ring,
+[data-still] .hero-ring { animation-play-state: paused; }
+/* (motion paused: it holds where it is, so the "straight to the last frame" of globals.css is undone here) */
+[data-still] .hero-ring { animation-duration: var(--turn) !important; animation-iteration-count: infinite !important; }
+/* a phone shows three covers, over the headline */
+@media (max-width: 639.98px) { .hero-tile-wide { display: none; } }
 
-/* Night behind the copy (with a little more behind the wide headline and the row of numbers), nothing at the edges: the
-   covers keep their own colours there. (Phones have no room beside the
-   words, so there the light is all above them.) */
-.hero-shade { background: linear-gradient(rgb(5 5 6 / 0.7), rgb(5 5 6 / 0.1) 13%, transparent 19%, rgb(5 5 6 / 0.9) 31%, var(--ink) 37%); }
-@media (min-width: 640px) { .hero-shade { background: linear-gradient(rgb(5 5 6 / 0.7), transparent 12%, transparent 22%, rgb(5 5 6 / 0.92) 38%, var(--ink) 48%); } }
+/* The night behind the words. It belongs to the words, not to the screen: it starts where they do at any size, and the covers
+   keep their own light right up to it. (.hero-shade only darkens what sits behind the header and the horizon.) It falls
+   once, as the words come up.
+   Phones and upright tablets have no room beside the words, so there it runs down from the headline and all the light is
+   above it. */
+.hero-shade { background: linear-gradient(rgb(5 5 6 / 0.7), rgb(5 5 6 / 0.12) 5.5rem, transparent) 0 0 / 100% 8rem no-repeat; }
+.hero-title, .hero-words, .hero-proof { position: relative; }
+.hero-title::before, .hero-words::before, .hero-proof::before {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  animation: hero-night 1.4s var(--ease-out) backwards;
+}
+.hero-title::before { content: ""; inset: -4.5rem 0 -80rem; background: linear-gradient(transparent, rgb(5 5 6 / 0.45) 2.5rem, rgb(5 5 6 / 0.86) 5rem, var(--ink) 9rem); }
+@keyframes hero-night { from { opacity: 0; } }
+[data-intro="pending"] :is(.hero-title, .hero-words, .hero-proof)::before { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { :is(.hero-title, .hero-words, .hero-proof)::before { animation: none; } }
+/* From 1024px the wall runs all the way round them, so the night gathers behind each block in that block's own measure. */
 @media (min-width: 1024px) {
+  /* (each of these only as large as it shows: over the whole screen they made up a quarter of the work of drawing it) */
   .hero-shade {
     background:
-      linear-gradient(rgb(5 5 6 / 0.82), transparent 17%),
-      radial-gradient(ellipse 66% 17% at 50% 85%, rgb(5 5 6 / 0.93) 58%, transparent),
-      radial-gradient(ellipse 52% 74% at 50% 52%, var(--ink) 48%, rgb(5 5 6 / 0.93) 60%, rgb(5 5 6 / 0.6) 76%, rgb(5 5 6 / 0.2) 91%, transparent 102%);
+      radial-gradient(ellipse 100% 100% at 0 0, rgb(5 5 6 / 0.85) 50%, transparent) 0 0 / 25rem 7.5rem,
+      radial-gradient(ellipse 50% 100% at 50% 100%, rgb(5 5 6 / 0.94) 55%, transparent) 50% 100% / 84% 24%,
+      linear-gradient(rgb(5 5 6 / 0.8), rgb(5 5 6 / 0.5) 44%, transparent) 0 0 / 100% 16%;
+    background-repeat: no-repeat;
+  }
+  .hero-title::before, .hero-words::before { content: ""; background: radial-gradient(closest-side, rgb(5 5 6 / var(--deep)) var(--core), rgb(5 5 6 / 0.62) calc(var(--core) + (100% - var(--core)) * 0.45), transparent); }
+  .hero-title::before { --core: 62%; --deep: 0.94; inset: -0.7em calc(50% - 5.4em); }
+  .hero-words::before { --core: 78%; --deep: 0.97; inset: -3rem calc(50% - max(28rem, 29vw)) -4rem; } /* (deeper: no lettering behind small text) */
+  /* (the numbers are one long line, so theirs is a soft bar) */
+  .hero-proof::before {
+    content: "";
+    inset: -2.5rem -9rem;
+    background: linear-gradient(transparent, rgb(5 5 6 / 0.6) 14%, rgb(5 5 6 / 0.93) 30%, rgb(5 5 6 / 0.93) 72%, rgb(5 5 6 / 0.6) 86%, transparent);
+    mask: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.6) 4.5rem, #000 9rem, #000 calc(100% - 9rem), rgb(0 0 0 / 0.6) calc(100% - 4.5rem), transparent);
   }
 }
 
 /* Touch screens hold still: Chrome on Android redraws every moving layer at each step of a pinch-zoom, which showed as
    flicker. The rings simply stay where they load, whole tiles at the edges, and the spare set isn't drawn. */
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
-  .hero-ring { animation: none; }
+  .hero-arc, .hero-ring { animation: none; }
   .hero-tile-spare { display: none; }
 }
 
@@ -64,10 +105,13 @@
 .hero-copy {
   min-height: 100svh;
   justify-content: flex-end;
-  padding: 12.5rem 1.25rem 3rem;
+  padding: 188px 1.25rem 3rem; /* (px: the covers above the headline don't grow with the visitor's text size) */
 }
-.hero-title { align-self: stretch; margin-inline: -1.25rem; font-size: 13.3vw; line-height: 0.86; letter-spacing: -0.045em; white-space: nowrap; }
-/* (each line is as wide as the screen, so a long word isn't cut at the sides as it leaves) */
+.hero-title { align-self: stretch; margin-inline: -1.25rem; font-size: 13.3vw; line-height: 0.86; letter-spacing: -0.045em; }
+/* (each line is as wide as the screen, so a long word isn't cut at the sides as it leaves; on a phone the headline may
+   break as it loads, which it only does when someone has their text enlarged, and then its words don't change) */
+@media (max-width: 639.98px) { .hero-word:not([aria-hidden]) { white-space: normal; } }
+@media (min-width: 640px) { .hero-title { white-space: nowrap; } }
 /* each line's mask (LineReveal.tsx) reaches past the letters, so the top of the f and the tails of the p's aren't cut */
 .hero-line { padding-block: 0.12em 0.26em; margin-bottom: -0.32em; }
 .hero-line:last-child { margin-bottom: -0.2em; }
@@ -76,11 +120,11 @@
 .hero-intro { margin-top: 1rem; max-width: 46rem; text-wrap: balance; font-size: 1.0625rem; line-height: 1.5; }
 .hero-actions { margin-top: 1.375rem; }
 /* side by side on all but the narrowest phones, so the numbers below make the first screen too */
-@media (min-width: 360px) and (max-width: 639px) {
-  .hero-actions { flex-direction: row; gap: 0.625rem; }
-  .hero-actions > * { flex: 1; }
+@media (min-width: 360px) and (max-width: 639.98px) {
+  .hero-actions { flex-flow: row wrap; gap: 0.625rem; }
+  .hero-actions > * { flex: 1 1 auto; }
 }
-.hero-start, .hero-browse { min-height: 3.5rem; padding-inline: 0.75rem; font-size: 1rem; white-space: nowrap; }
+.hero-start, .hero-browse { min-height: 3.5rem; padding: 0.25rem 0.75rem; font-size: 1rem; }
 .hero-start-moon {
   left: 50%;
   top: 50%;
@@ -93,21 +137,25 @@
 }
 @media (hover: hover) { .hero-start:hover .hero-start-moon { transform: none; } }
 .hero-start:focus-visible .hero-start-moon { transform: none; }
-.hero-ways { margin-top: 0.875rem; column-gap: 1.5rem; font-size: 1rem; line-height: 1.5; }
+.hero-ways { margin-top: 0.75rem; column-gap: 1.5rem; font-size: 1rem; line-height: 1.5; }
 @media (pointer: coarse) { .hero-ways > :is(a, button) { min-height: 2.75rem; display: inline-flex; align-items: center; } }
 
-.hero-proof { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; width: 100%; max-width: 34rem; margin-top: 1rem; }
-.hero-stat { display: flex; flex-direction: column-reverse; align-items: center; }
-.hero-stat dt { font-size: 0.8125rem; line-height: 1.3; }
+/* three equal columns, each number over a label of two short lines (one under the other when the text is enlarged) */
+.hero-proof { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; width: 100%; max-width: 38rem; margin-top: 0.875rem; }
+.hero-stat { flex: 1 1 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: center; }
+.hero-stat dt { max-width: calc(50% + 3.25rem); text-wrap: balance; font-size: 0.875rem; line-height: 1.25; }
 .hero-stat dd { font-size: 2.125rem; line-height: 1.05; letter-spacing: -0.045em; }
+/* (the link is as big as the number and its label together, and so is its ring) */
+.hero-stat a:focus-visible { outline: none; }
+.hero-stat a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 5px; border-radius: 4px; }
 
 @media (min-width: 640px) {
   .hero-copy { padding-inline: 2.5rem; padding-bottom: 6rem; }
   .hero-title { font-size: 12vw; margin-inline: -2.5rem; }
   .hero-intro { font-size: 1.25rem; }
-  .hero-start, .hero-browse { padding-inline: 2rem; font-size: 1.0625rem; }
+  .hero-start, .hero-browse { padding-inline: 2rem; font-size: 1.0625rem; white-space: nowrap; }
   .hero-proof { margin-top: 2rem; }
-  .hero-stat dt { font-size: 1rem; }
+  .hero-stat dt { max-width: none; font-size: 1rem; }
   .hero-stat dd { font-size: 3rem; }
 }
 @media (min-width: 1024px) {
@@ -116,9 +164,12 @@
   .hero-intro { margin-top: clamp(0.875rem, 2.6svh, 1.75rem); font-size: clamp(1.125rem, 2.3svh, 1.375rem); }
   .hero-actions { margin-top: clamp(1.125rem, 3.2svh, 2.25rem); }
   .hero-ways { margin-top: clamp(0.5rem, 1.8svh, 1.25rem); }
-  /* one line, a pink dot between the numbers */
-  .hero-proof { display: flex; width: auto; max-width: none; margin-top: clamp(0.75rem, 4svh, 3rem); }
-  .hero-stat { flex-direction: row-reverse; align-items: baseline; gap: 0.75rem; }
+  .hero-proof { margin-top: clamp(0.75rem, 4svh, 3rem); }
+}
+/* one line, a pink dot between the numbers (1024px; in rem, so they stay in columns where the text is too large for it) */
+@media (min-width: 64rem) {
+  .hero-proof { flex-wrap: nowrap; gap: 0; width: auto; max-width: none; }
+  .hero-stat { flex: none; flex-direction: row-reverse; align-items: baseline; gap: 0.75rem; }
   .hero-stat dt { font-size: 1.0625rem; }
   .hero-stat dd { font-size: clamp(2.75rem, min(4vw, 6.6svh), 4.25rem); line-height: 1; }
   .hero-stat + .hero-stat::after {
@@ -157,10 +208,14 @@
 .trusted-rows::after { right: 0; background: linear-gradient(-90deg, var(--ink), transparent); }
 .trusted-brand { gap: clamp(0.875rem, 1.4vw, 1.375rem); padding-inline: clamp(1.25rem, 2.6vw, 2.75rem); font-size: clamp(1.5rem, 2.7vw, 2.5rem); letter-spacing: -0.035em; }
 .trusted-mark { width: clamp(3.25rem, 5.4vw, 5rem); aspect-ratio: 1; }
-.trusted-drift { animation: trusted-drift 90s linear infinite; }
+/* a name without a logo is a signature: as tall as the marks beside it, since it has to be both mark and name */
+.trusted-signature { font-size: 1.9em; line-height: 0.9; letter-spacing: -0.02em; }
+.trusted-drift { row-gap: clamp(1.5rem, 2.6vw, 2.5rem); animation: trusted-drift 90s linear infinite; }
 .trusted-drift-back { animation-direction: reverse; animation-duration: 104s; }
 @keyframes trusted-drift { to { transform: translate3d(-50%, 0, 0); } }
 .trusted-rows:hover .trusted-drift,
 .trusted-rows[data-away] .trusted-drift,
+[data-overlay] .trusted-drift,
 [data-zoomed] .trusted-drift { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .trusted-drift { animation: none; } }
+[data-still] .trusted-drift { animation: none; }

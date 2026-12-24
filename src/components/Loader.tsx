@@ -36,15 +36,15 @@ const corona = [0, 1, 2].map((weight) =>
 
 type Phase = "approach" | "total" | "open";
 
-// A first visit to the homepage: an eclipse. A pale moon hangs between the two halves of the slogan and a dark disc
-// crosses it as the page really loads (fonts, then the covers on show in the hero), so the lit crescent thins with the
-// progress. At totality only a fine rim is left, the corona stands on it, and the moon's last sliver closes into the
-// mark. Then one bright point flares on the rim, the dark disc moves on, and the light it uncovers is the page itself:
-// the moon's outline opens to the edges of the screen while the mark flies to its place in the header.
+// A first visit to the homepage: an eclipse. A pale moon hangs between the two halves of the slogan and a dark disc drifts
+// over it, so the lit crescent thins. Once the page is really there (the fonts, the covers on show in the hero, its scripts
+// done with their work) the disc goes on to totality: only a fine rim is left, the corona stands on it, and the moon's last
+// sliver closes into the mark. Then one bright point flares on the rim, the disc moves on, and the light it uncovers is the
+// page itself: the moon's outline opens to the edges of the screen while the mark flies to its place in the header.
 // The look and the timed parts are CSS (styles/loader.css), so the first painted frame is already the moon and the
-// eclipse is under way before any JavaScript runs. Any key or tap skips ahead. The head script (lib/theme-script.ts)
-// decides who gets it: anyone who saw it in the last fortnight, asks for reduced motion or opens another page (a case
-// study someone forwarded) gets the page straight away.
+// eclipse is under way before any JavaScript runs. Any key, tap or turn of the wheel skips ahead. The head script
+// (lib/theme-script.ts) decides who gets it: anyone who saw it in the last fortnight, wants no motion, or follows a link to
+// a section or another page (a case study someone forwarded) gets the page straight away.
 export function Loader() {
   const [show, setShow] = useState(true);
   const [phase, setPhase] = useState<Phase>("approach");
@@ -68,14 +68,14 @@ export function Loader() {
 
     const now = performance.now();
     const t0 = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? now;
-    const steps = { fonts: false, covers: false };
     const timers: number[] = [];
     const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
     const input = new AbortController(); // the listeners that skip it, gone the moment it opens
     let move: Animation | null = null;
 
-    // Slides the dark disc along its path from wherever it is now. `to` is in moon widths: 0 is totality, -1.06 is
-    // clear of the moon on the far side. A plain transform, so it stays smooth while the page is busy loading.
+    // Slides the dark disc along its path from wherever it is now. `to` is in moon widths: 0 is totality, 1.06 and -1.06
+    // are clear of the moon, on the side it came from and on the far one. A plain transform, so it stays smooth while the
+    // page is busy loading.
     const slide = (to: number, duration: number, easing: string) => {
       const el = shadow.current;
       if (!el) return;
@@ -100,6 +100,7 @@ export function Loader() {
     const el = root.current;
     el?.addEventListener("animationend", onEnd);
 
+    let total = false;
     const open = () => {
       if (started.current) return;
       started.current = true;
@@ -114,8 +115,10 @@ export function Loader() {
         // How far the moon's outline has to grow to clear the corners of the screen.
         const moon = shadow.current?.offsetWidth || 300;
         el.style.setProperty("--open", String((Math.hypot(window.innerWidth, window.innerHeight) / moon) * 1.05));
+        // Cut short before totality, there is no corona and no mark yet: the crescent itself opens to the page.
+        if (!total) el.dataset.early = "";
         // The mark flies to the header's own mark, which stays hidden until it lands (see .nav-mark in loader.css).
-        const dock = [...document.querySelectorAll<HTMLElement>(".nav-mark img")].map((i) => i.getBoundingClientRect()).find((r) => r.height && r.bottom > 0);
+        const dock = total && [...document.querySelectorAll<HTMLElement>(".nav-mark img")].map((i) => i.getBoundingClientRect()).find((r) => r.height && r.bottom > 0);
         if (dock) {
           el.style.setProperty("--dock-x", `${dock.left + dock.width / 2 - window.innerWidth / 2}px`);
           el.style.setProperty("--dock-y", `${dock.top + dock.height / 2 - window.innerHeight / 2}px`);
@@ -125,50 +128,58 @@ export function Loader() {
         }
       }
       setPhase("open");
-      slide(-1.06, OPEN_MS * 0.8, "cubic-bezier(0.55, 0, 0.3, 1)");
+      slide(total ? -1.06 : 1.06, OPEN_MS * 0.8, "cubic-bezier(0.55, 0, 0.3, 1)");
       markReady(); // the hero starts its entrance as the light breaks
       later(finish, OPEN_MS * 2); // (normally it goes the moment the opening ends: see onEnd)
     };
 
-    // The eclipse follows real work: each finished step carries the dark disc further across, and it reaches totality
-    // when both are done.
-    let closing = false;
-    const advance = (step: keyof typeof steps) => {
-      steps[step] = true;
-      if (closing || started.current) return;
-      if (!(steps.fonts && steps.covers)) return slide(0.34, 900, "cubic-bezier(0.3, 0, 0.3, 1)");
-      closing = true;
-      const close = Math.max(CLOSE_MS, MIN_MS - (performance.now() - t0));
-      slide(0, close, "cubic-bezier(0.4, 0, 0.25, 1)");
-      // (each step starts the next, so none is skipped if the page is too busy to run them on time)
+    // On to totality, and from there to the page. (Each step starts the next, so none is skipped if the page is too busy to
+    // run them on time.)
+    const close = () => {
+      const time = Math.max(CLOSE_MS, MIN_MS - (performance.now() - t0));
+      slide(0, time, "cubic-bezier(0.4, 0, 0.25, 1)");
       later(() => {
         if (started.current) return;
+        total = true;
         setPhase("total");
         later(open, LOCK_MS + HOLD_MS);
-      }, close - LOCK_MS);
+      }, time - LOCK_MS);
     };
 
-    // Any key or tap skips it. The keys that scroll are kept from doing so, or the page behind would open past its first
-    // screen.
+    // Until then the disc drifts in by itself (CSS, so it never stops, however busy the page is). It's only taken over once
+    // the scripts have finished their work, which is two quick frames in a row: a move started before that would stand still
+    // until they had, and then jump.
+    let last = 0;
+    let quick = 0;
+    const takeOver = (time: number) => {
+      if (input.signal.aborted) return;
+      quick = time - last < 50 ? quick + 1 : 0;
+      last = time;
+      if (performance.now() - t0 > LATE_MS) open();
+      else if (quick > 1) close();
+      else requestAnimationFrame(takeOver);
+    };
+
+    // Any key, tap or turn of the wheel skips it. The keys that scroll are kept from doing so, or the page behind would
+    // open past its first screen.
     const skip = (e: KeyboardEvent) => {
       if ([" ", "PageDown", "PageUp", "End", "Home", "ArrowDown", "ArrowUp"].includes(e.key)) e.preventDefault();
       open();
     };
     window.addEventListener("keydown", skip, { signal: input.signal });
-    window.addEventListener("pointerdown", open, { signal: input.signal });
+    for (const gesture of ["pointerdown", "wheel"]) window.addEventListener(gesture, open, { signal: input.signal, passive: true });
 
     if (now - t0 > LATE_MS) {
       later(open, 0);
     } else {
-      document.fonts.ready.then(() => advance("fonts"));
-      later(() => advance("fonts"), FONTS_MS);
       // Only the covers that can be seen: the ones off screen can go on loading behind the open page.
       const onShow = [...document.querySelectorAll<HTMLImageElement>(".hero-wall img")].filter((img) => {
         const r = img.getBoundingClientRect();
         return r.width && r.right > 0 && r.left < window.innerWidth && r.bottom > 0 && r.top < window.innerHeight;
       });
-      Promise.all(onShow.map((img) => img.decode().catch(() => {}))).then(() => advance("covers"));
-      later(() => advance("covers"), COVERS_MS);
+      const atMost = (ms: number, work: Promise<unknown>) => Promise.race([work, new Promise<void>((done) => later(done, ms))]);
+      const covers = Promise.all(onShow.map((img) => img.decode().catch(() => {})));
+      Promise.all([atMost(FONTS_MS, document.fonts.ready), atMost(COVERS_MS, covers)]).then(() => requestAnimationFrame(takeOver));
     }
 
     const disc = shadow.current;

@@ -15,10 +15,10 @@ export function Compare({ p, sizes }: { p: Piece & { compare: NonNullable<Piece[
       <div className="compare-before">
         <Image src={before} alt="Before: the original photo" fill sizes={sizes} className="object-cover" />
       </div>
-      <span aria-hidden className="compare-word left-3" data-off={at < 14 || undefined}>
+      <span aria-hidden className="viewer-word left-3" data-off={at < 14 || undefined}>
         Before
       </span>
-      <span aria-hidden className="compare-word right-3" data-off={at > 86 || undefined}>
+      <span aria-hidden className="viewer-word right-3" data-off={at > 86 || undefined}>
         After
       </span>
       <span aria-hidden className="compare-line" />

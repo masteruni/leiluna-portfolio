@@ -1,23 +1,54 @@
-import type { CSSProperties } from "react";
+import { Play } from "lucide-react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Piece } from "@/content/library";
 import { PieceArt } from "../PieceArt";
 import { captionOf, shapeOf } from "../pieceLook";
+import { fitRows } from "./fitRows";
 import { PieceLink } from "./PieceLink";
 
-// A few pieces side by side, all at one height, each at its own shape ("More like this", a shortlist).
-export function PieceRow({ list, label }: { list: Piece[]; label?: string }) {
+type Props = {
+  list: Piece[];
+  // how much goes into a row (fitRows.ts) on a phone, a tablet and a wide screen, and on a phone held sideways if that isn't
+  // the same as on a tablet; 0: one piece to a row
+  rows?: [phone: number, tablet: number, wide: number, side?: number];
+  across?: number; // how much of a wide screen the rows take, in vw, for next/image
+  large?: boolean; // the pieces are what the page is about (a shortlist), not an extra under something else
+  action?: (p: Piece) => ReactNode; // a button for each piece, under its name
+};
+
+// Pieces side by side, each at its own shape, in rows that fill the width: "More like this", a shortlist.
+export function PieceRow({ list, rows = [1.4, 2.2, 4.4], across = 94, large = false, action }: Props) {
+  const shapes = list.map(shapeOf);
+  const places = rows.map((ideal) => (ideal ? fitRows(shapes, ideal) : shapes.map(() => ({ share: 1, gaps: 0 }))));
   return (
-    <ul aria-label={label} data-focus-group className="piece-row">
-      {list.map((p) => (
-        <li key={p.id} style={{ "--shape": shapeOf(p) } as CSSProperties}>
-          <PieceLink p={p} list={list} data-focus="" className="group block">
-            <PieceArt p={p} sizes={`(min-width: 768px) ${Math.round(28 * shapeOf(p))}rem, 60vw`} />
-            <span className="mt-3 line-clamp-2 font-medium leading-[1.25] transition-colors duration-300 group-hover:text-accent">{p.title}</span>
-            <span className="sr-only">, </span>
-            <span className="mt-0.5 block truncate text-[0.87em] tabular-nums text-paper/65">{captionOf(p)}</span>
-          </PieceLink>
-        </li>
-      ))}
+    <ul data-focus-group data-large={large || undefined} className="piece-row">
+      {list.map((p, i) => {
+        const [phone, tablet, wide, side = tablet] = places.map((all) => all[i]);
+        return (
+          <li key={p.id} data-focus="" style={{ "--phone": widthOf(phone), "--tablet": widthOf(tablet), "--wide": widthOf(wide), "--side": widthOf(side) } as CSSProperties}>
+            <PieceLink p={p} list={list} className="group block">
+              <span className="relative block">
+                <PieceArt p={p} first={large && i === 0} sizes={`(min-width: 1280px) ${Math.round(wide.share * across)}vw, ${Math.round(Math.max(tablet.share, phone.share) * 94)}vw`} />
+                {large && p.kind === "video" && (
+                  <span aria-hidden className="piece-play">
+                    <Play className="size-5 fill-current" />
+                  </span>
+                )}
+              </span>
+              <span className="piece-name">{p.title}</span>
+              <span className="sr-only">, </span>
+              <span className="piece-caption">
+                {captionOf(p)}
+                {large && p.client && <span className="block">Made for {p.client}</span>}
+              </span>
+            </PieceLink>
+            {action?.(p)}
+          </li>
+        );
+      })}
     </ul>
   );
 }
+
+// (rounded down, or the last one in a row might not fit by a hair)
+const widthOf = ({ share, gaps }: { share: number; gaps: number }) => `calc((100% - ${gaps} * var(--gap)) * ${Math.floor(share * 1e4) / 1e4})`;

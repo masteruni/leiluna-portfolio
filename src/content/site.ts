@@ -29,7 +29,6 @@ export const site = {
   tagline: "Let's build your brand.",
   description:
     "Leiluna Studio plans, edits and posts social media for brands: content strategy, video editing, graphics and AI workflows, by two founders you work with directly.",
-  pillars: ["Social media management", "Video editing", "Graphic design", "Content strategy", "AI workflows"],
   socials: [
     // Add the studio's profile URLs (e.g. https://instagram.com/leilunastudio); bare domains stay hidden.
     { label: "Instagram", href: "https://instagram.com/" },
@@ -157,6 +156,7 @@ export const clients: { name: string; short?: string; logo?: string; mark?: stri
 ];
 
 // Questions people ask before booking. Answers only use what the studio already states on this site.
+// An answer that names “Hiring for a role” or “Start a project”, in these quotes, gets a button that opens the brief (Faq.tsx).
 export const faqs: { q: string; a: string; link?: { label: string; href: string } }[] = [
   {
     q: "How much does it cost?",
@@ -270,8 +270,8 @@ export const founders = [
     ],
     photo: "/team/sven.webp" as string | null,
     face: { x: 0.47, y: 0.21, zoom: 2.1 },
-    // Only the ones that matter for the studio's work. `logoLight` is the issuer mark for the light theme, when its
-    // usual mark is white.
+    // Only the ones that matter for the studio's work. `logoLight` is the issuer's mark for a light background, when its
+    // usual mark is white (the founders section shows every logo on a white tile).
     certifications: [
       { name: "Certified User: The Editor's Guide to DaVinci Resolve 20", issuer: "Blackmagic Design", logo: "/certs/blackmagic.webp", logoLight: "/certs/blackmagic-ink.webp" },
       { name: "Google Ads Apps Certification", issuer: "Google", logo: "/certs/google.webp" },

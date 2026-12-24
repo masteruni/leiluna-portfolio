@@ -1,9 +1,10 @@
 import type { MouseEvent } from "react";
+import { wantsLessMotion } from "./still";
 
 // A burst of short pale-pink and white lines from where you clicked, like a spark. Fire-and-forget: the lines are
-// animated with the Web Animations API and removed when they finish. Skipped for reduced motion.
+// animated with the Web Animations API and removed when they finish. Skipped with motion paused or reduced.
 export function spark(e: MouseEvent<HTMLElement>) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (wantsLessMotion()) return;
   const r = e.currentTarget.getBoundingClientRect();
   // A keyboard press reports no pointer position, so the burst comes from the middle of the button.
   const x = e.detail ? e.clientX : r.left + r.width / 2;

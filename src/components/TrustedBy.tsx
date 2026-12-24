@@ -6,10 +6,11 @@ import { recent } from "@/content/recent";
 import { clients } from "@/content/site";
 import { useAnchor } from "@/lib/anchor";
 
-// "Trusted by": the brands we've worked with. Their logos are shown as one-colour marks (white on transparent PNGs in
-// /public/clients/marks, used as a mask so CSS sets the colour). Each links to Recent work. Driven by `clients` in
-// src/content/site.ts. (Worded as "Trusted by", never "now working with": the site doesn't say which clients are
-// current.) The names are given once, plainly, for screen readers; the drifting copies are hidden from them.
+// "Trusted by": the brands and people we've worked with. Their logos are shown as one-colour marks (white on transparent
+// PNGs in /public/clients/marks, used as a mask so CSS sets the colour); someone without a logo signs with their name.
+// Each links to Recent work. Driven by `clients` in src/content/site.ts. (Worded as "Trusted by", never "now working with":
+// the site doesn't say which clients are current.) The names are given once, plainly, for screen readers; the drifting
+// copies are hidden from them.
 type Client = (typeof clients)[number];
 
 const href = recent.length ? "/#recent" : "/#work";
@@ -22,14 +23,22 @@ function Mark({ c }: { c: Client }) {
   return <span className="trusted-mark block shrink-0 bg-current" style={{ mask, WebkitMask: mask }} />;
 }
 
-// A row that drifts sideways and loops: the list four times over, moved by half, so there's no seam.
+// A row that drifts sideways and loops: the list four times over, moved by half, so there's no seam. Standing still
+// (motion paused or reduced) it would be cut off at the edges, so then the list is there once, whole and centred, and the
+// second row stays away.
 function Row({ list, back = false }: { list: Client[]; back?: boolean }) {
   const anchor = useAnchor();
   return (
-    <div className={`trusted-drift flex w-max ${back ? "trusted-drift-back" : ""}`}>
+    <div className={`trusted-drift flex w-max motion-reduce:w-auto motion-reduce:flex-wrap motion-reduce:justify-center ${back ? "trusted-drift-back motion-reduce:hidden" : ""}`}>
       {[0, 1, 2, 3].map((copy) =>
         list.map((c) => (
-          <Link key={`${c.name}-${copy}`} href={href} onClick={anchor} tabIndex={-1} className="trusted-brand flex shrink-0 items-center text-paper transition-colors duration-300 hover:text-accent">
+          <Link
+            key={`${c.name}-${copy}`}
+            href={href}
+            onClick={anchor}
+            tabIndex={-1}
+            className={`trusted-brand flex shrink-0 items-center text-paper transition-colors duration-300 hover:text-accent ${copy ? "motion-reduce:hidden" : ""}`}
+          >
             <Mark c={c} />
             <span className={`whitespace-nowrap ${c.mark || c.logo ? "font-display font-semibold" : "trusted-signature serif"}`}>{c.short ?? c.name}</span>
           </Link>
@@ -63,7 +72,7 @@ export function TrustedBy() {
           </li>
         ))}
       </ul>
-      <div ref={rows} aria-hidden className="trusted-rows relative overflow-hidden">
+      <div ref={rows} aria-hidden className="trusted-rows relative overflow-hidden motion-reduce:before:hidden motion-reduce:after:hidden">
         <Row list={clients} />
         <Row list={[...clients.slice(half), ...clients.slice(0, half)]} back />
       </div>

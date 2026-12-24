@@ -5,11 +5,14 @@ import { ArrowLeft } from "lucide-react";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
+import { fitOf, shapeOf } from "@/components/pieceLook";
+import { FromStudio } from "@/components/viewer/FromStudio";
 import { PieceActions } from "@/components/viewer/PieceActions";
 import { PieceRow } from "@/components/viewer/PieceRow";
 import { PieceStage } from "@/components/viewer/PieceStage";
-import { PieceText } from "@/components/viewer/PieceText";
-import { pieceById, pieces, similarTo } from "@/content/library";
+import { PieceAbout, PieceHead } from "@/components/viewer/PieceText";
+import { addressOf, everything } from "@/components/library/view";
+import { pieceById, pieces, similarTo, worksOf, type Piece } from "@/content/library";
 import { site } from "@/content/site";
 
 // Every piece in the Library has a page of its own, so one reel can be sent to someone. It's the address the viewer shows
@@ -39,32 +42,49 @@ export async function generateMetadata({ params }: PageProps<"/library/[id]">): 
   };
 }
 
+// What goes under it: six upright pieces or four films, never both, and an even number: that always fills the rows, on
+// every screen. Next to an upright piece upright ones, next to a film films, unless there are hardly any like it.
+function moreLike(p: Piece) {
+  const upright = (o: Piece) => shapeOf(o) <= 1;
+  const all = similarTo(p, pieces.length);
+  const same = all.filter((o) => upright(o) === upright(p));
+  const list = same.length > 2 ? same : all.filter((o) => upright(o) !== upright(p));
+  const fit = Math.min(list.length, upright(list[0] ?? p) ? 6 : 4);
+  return list.slice(0, fit > 3 ? fit - (fit % 2) : fit);
+}
+
 export default async function PiecePage({ params }: PageProps<"/library/[id]">) {
   const p = pieceById((await params).id);
   if (!p) notFound();
-  const more = similarTo(p);
+  const more = moreLike(p);
   return (
     <>
       <Nav start="over-night" />
       <main id="main" className="night">
-        <article className="piece mx-auto box-content max-w-7xl px-5 sm:px-10">
-          <Link href="/#library" className="inline-flex min-h-11 items-center gap-2 text-base text-paper/75 transition-colors hover:text-paper">
-            <ArrowLeft size={18} /> The Library
-          </Link>
-          <div className="piece-grid">
-            <PieceStage p={p} />
-            <div className="piece-words">
-              <PieceText p={p} as="h1" />
-              <PieceActions p={p} />
+        {/* The first screen holds the piece, its name and "I want this style": for many this is the first page they see. */}
+        <article {...fitOf(p)} className="piece viewer-fit">
+          <PieceStage p={p} />
+          <div className="piece-words">
+            <Link href="/#library" className="piece-back">
+              <ArrowLeft aria-hidden size={18} /> The Library
+            </Link>
+            <PieceHead p={p} as="h1" />
+            <div className="piece-more">
+              <PieceAbout p={p} />
             </div>
+            <PieceActions p={p} />
+            <FromStudio className="piece-from" />
           </div>
         </article>
         {more.length > 0 && (
-          <section aria-labelledby="more" className="mx-auto box-content max-w-7xl border-t border-line px-5 py-16 sm:px-10 sm:py-24">
+          <section aria-labelledby="more" className="piece-others">
             <h2 id="more" className="font-display text-3xl font-semibold tracking-[-0.035em] sm:text-5xl">
               More like this
             </h2>
             <PieceRow list={more} />
+            <Link href={addressOf({ ...everything, kind: worksOf(p)[0] })} className="viewer-story mt-6">
+              See every piece like this <span aria-hidden>→</span>
+            </Link>
           </section>
         )}
         <Contact />

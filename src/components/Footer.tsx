@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { useLenis } from "lenis/react";
 import { profileLinks, site } from "@/content/site";
-import { useAnchor } from "@/lib/anchor";
+import { useAnchor, useToTop } from "@/lib/anchor";
 import { track } from "@/lib/track";
 import { Wordmark } from "./Wordmark";
 
@@ -23,8 +22,8 @@ const noYear = () => null;
 
 // The sign-off: the slogan, the few links left to need, and the studio's name across the full width.
 export function Footer() {
-  const lenis = useLenis();
   const anchor = useAnchor();
+  const toTop = useToTop();
   const year = useSyncExternalStore(noSubscribe, currentYear, noYear);
   return (
     <footer className="close-footer night relative z-10 px-5 sm:px-10">
@@ -45,13 +44,14 @@ export function Footer() {
             {profileLinks.map((s) => (
               <li key={s.label}>
                 <a href={s.href} target="_blank" rel="noreferrer">
-                  {s.label} ↗
+                  {s.label} <span aria-hidden>↗</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </li>
             ))}
             <li>
-              <button type="button" onClick={() => (lenis ? lenis.scrollTo(0, { duration: 2 }) : window.scrollTo({ top: 0 }))}>
-                Back to orbit ↑
+              <button type="button" onClick={toTop}>
+                Back to top <span aria-hidden>↑</span>
               </button>
             </li>
           </ul>

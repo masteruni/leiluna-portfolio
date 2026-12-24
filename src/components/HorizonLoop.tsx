@@ -8,7 +8,7 @@ const VEILS = Array.from({ length: 16 }, (_, i) => 3 + (i * i) / 5);
 export function HorizonLoop() {
   return (
     // overlaps the bottom of the hero, so the two read as one sky
-    <div aria-hidden className="hero-horizon pointer-events-none relative z-10 select-none">
+    <div aria-hidden className="hero-horizon pointer-events-none relative z-0 select-none">
       <div className="hero-dawn absolute inset-x-0" />
       <svg viewBox="0 0 1440 100" preserveAspectRatio="none" className="relative block size-full overflow-visible">
         <defs>

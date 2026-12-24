@@ -66,12 +66,15 @@ export async function POST(request: Request) {
     const name = line(data.name, LIMITS.name);
     if (!name) return reply(400, "name");
     const titles = services.map((s) => s.title);
+    const role = data.role === true; // they're filling a job: only then is there a job post
     const fields = {
       name,
       email,
       brand: line(data.brand, LIMITS.brand),
       link: line(data.link, LIMITS.link),
       needs: Array.isArray(data.needs) ? titles.filter((t) => (data.needs as unknown[]).includes(t)) : [],
+      role,
+      roleLink: role ? line(data.roleLink, LIMITS.roleLink) : "",
       timeline: pick(data.timeline, briefOptions.timelines),
       budget: pick(data.budget, briefOptions.budgets),
       message: typeof data.message === "string" ? data.message.trim().slice(0, LIMITS.message) : "",

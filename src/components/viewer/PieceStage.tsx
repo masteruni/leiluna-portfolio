@@ -1,16 +1,37 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState, type KeyboardEvent } from "react";
 import type { Piece } from "@/content/library";
-import { shapeOf, tintOf } from "../pieceLook";
+import { firstSlideOf, pairOf, sizesOf, tintOf } from "../pieceLook";
 import { PieceMedia } from "./PieceMedia";
+import { SlideBar, slideName } from "./Slides";
 
-// The piece at full size on its own page: the viewer's frame, standing still. A video waits for its play button.
+// The piece at full size on its own page: the viewer's frame, standing still. A video plays without sound until its button
+// is pressed.
 export function PieceStage({ p }: { p: Piece }) {
-  const [slide, setSlide] = useState(0);
+  const [slide, setSlide] = useState(firstSlideOf(p));
+  const [byKey, setByKey] = useState(false); // (an arrow key doesn't wait for a slide to move over)
+  const slides = p.compare ? undefined : p.slides;
+  const onKey = (e: KeyboardEvent) => {
+    const to = slide + ({ ArrowRight: 1, ArrowLeft: -1 }[e.key] ?? 0);
+    if (to === slide || !slides?.[to]) return;
+    e.preventDefault();
+    setByKey(true);
+    setSlide(to);
+  };
+  const onSlide = (to: number) => {
+    setByKey(false);
+    setSlide(to);
+  };
   return (
-    <div className="viewer-frame piece-frame" data-instant style={{ "--shape": p.compare?.shape ?? shapeOf(p), ...tintOf(p) } as CSSProperties}>
-      <PieceMedia p={p} slide={slide} onSlide={setSlide} sizes="(min-width: 1024px) 60vw, 92vw" />
+    <div className="viewer-stage" onKeyDown={onKey}>
+      <div className="viewer-frame" style={pairOf(p) ? undefined : tintOf(p)}>
+        <PieceMedia p={p} play="ask" onPage slide={slide} onSlide={onSlide} glide={!byKey} sizes={sizesOf(p)} />
+      </div>
+      {slides && <SlideBar p={p} at={slide} onSlide={onSlide} />}
+      <p aria-live="polite" className="sr-only">
+        {byKey && slideName(p, slide)}
+      </p>
     </div>
   );
 }

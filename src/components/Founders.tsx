@@ -1,9 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { ChevronDown } from "lucide-react";
+import { motion } from "motion/react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { founders } from "@/content/site";
+import { useRoving } from "@/lib/roving";
+import { useStill, wantsLessMotion } from "@/lib/still";
 import { track } from "@/lib/track";
 import { Crescent } from "./Crescent";
 import { Moon } from "./MoonArt";
@@ -11,23 +14,23 @@ import { SectionHead } from "./SectionHead";
 
 type Founder = (typeof founders)[number];
 
-// The cut-out portrait, waist up, in front of a rising moon: moonlight behind Mj and rose behind Sven, the two lights
-// of the mark. The moon does the lighting, so the dark hair and suits stand out instead of sinking into a dark card.
+// How close each photo is brought and how far down it starts, so both faces are the same size with their eyes on one
+// line. Adjust these when a photo changes. (Left to right, the photo is placed by `face` in site.ts.)
+const crops = [
+  { zoom: 1.74, top: "9%" },
+  { zoom: 1.58, top: "10.5%" },
+];
+
+// The cut-out portrait in front of a rising moon: moonlight behind Mj and rose behind Sven, the two lights of the mark.
+// Everything else is the same for both, the dusk sky, the size of the moon and the glow at the horizon, so the two are
+// lit as one picture and the dark suits stand out against it.
 function Portrait({ f, i }: { f: Founder; i: number }) {
-  // The photo is wider than its frame; it's placed so the face (see `face` in site.ts) sits on the frame's centre line.
-  const zoom = 1.5;
   return (
-    <div className="story-portrait relative isolate overflow-hidden rounded-card">
-      <Moon phase={i ? "rose" : "full"} halo={0.55} sizes="(min-width: 640px) 20rem, 55vw" className={`${i ? "story-portrait-moon-b" : "story-portrait-moon-a"}`} />
+    <div className="story-art" style={{ "--zoom": crops[i].zoom, "--top": crops[i].top, "--face": f.face.x } as CSSProperties}>
+      <Moon phase={i ? "rose" : "full"} halo={0.55} sizes="(min-width: 1200px) 24rem, 60vw" />
       {f.photo ? (
-        <div className="absolute top-[7%] aspect-[2/3]" style={{ width: `${zoom * 100}%`, left: `${(0.5 - f.face.x * zoom) * 100}%` }}>
-          <Image
-            src={f.photo}
-            alt={`Portrait of ${f.fullName}`}
-            fill
-            sizes="(min-width: 1024px) 420px, (min-width: 640px) 390px, 60vw"
-            className="object-cover object-top"
-          />
+        <div className="story-photo">
+          <Image src={f.photo} alt={`Portrait of ${f.fullName}`} fill sizes="(min-width: 640px) 40rem, 84vw" className="object-cover object-top" />
         </div>
       ) : (
         // no photo yet: the founder's initial holds the frame
@@ -35,29 +38,25 @@ function Portrait({ f, i }: { f: Founder; i: number }) {
           {f.name.charAt(0)}
         </span>
       )}
-      {/* the light falls away towards the bottom of the frame */}
-      <div aria-hidden className="story-portrait-fall absolute inset-x-0 bottom-0 h-2/5" />
     </div>
   );
 }
 
-// One founder: the portrait beside the name, and under the name three tabs (about, what they lead, their
-// certifications) that share one space and swap in place, so opening the detail never pushes the page down.
-// All three panels stay in the page, stacked in one grid cell: the space is as tall as its tallest panel from the
-// start, and search engines still read the hidden ones.
-function FounderCard({ f, i }: { f: Founder; i: number }) {
+// About, what they lead and their certifications: three tabs that share one space, so opening one never pushes the page
+// down. All three panels stay in the page, stacked in one grid cell: the space is as tall as the tallest from the start,
+// and search engines still read the hidden ones.
+function Details({ f }: { f: Founder }) {
   const [tab, setTab] = useState(0);
-  const reduce = useReducedMotion();
+  const still = useStill();
   const id = useId();
-  const role = f.role.split(" · ");
   const tabs = [
-    { name: "About", body: <p className="text-base leading-[1.6] text-paper/80">{f.bio}</p> },
+    { name: "About", body: <p className="text-[1.0625rem] leading-[1.6] text-paper/85 sm:text-lg sm:leading-[1.55]">{f.bio}</p> },
     {
       name: "Leads",
       body: (
         <ul className="-mt-2.5">
           {f.leads.map((l) => (
-            <li key={l} className="flex items-baseline gap-3 border-b border-line py-2.5 text-base leading-snug text-paper/90 last:border-b-0">
+            <li key={l} className="flex items-baseline gap-3 border-b border-line py-2.5 text-[1.0625rem] leading-snug text-paper/90 last:border-b-0">
               <span aria-hidden className="size-1.5 shrink-0 -translate-y-0.5 rounded-full bg-brand" />
               {l}
             </li>
@@ -70,18 +69,14 @@ function FounderCard({ f, i }: { f: Founder; i: number }) {
           {
             name: "Certified in",
             body: (
-              <ul className="space-y-3.5">
+              <ul className="space-y-3 sm:space-y-3.5">
                 {f.certifications.map((c) => (
-                  <li key={c.name} className="flex items-center gap-3">
-                    {c.logo && (
-                      <Image src={c.logo} alt="" width={40} height={40} className={`size-8 shrink-0 object-contain ${c.logoLight ? "light:hidden" : ""}`} />
-                    )}
-                    {c.logoLight && (
-                      <Image src={c.logoLight} alt="" width={40} height={40} className="hidden size-8 shrink-0 object-contain light:block" />
-                    )}
-                    <span className="min-w-0">
-                      <span className="block text-[15px] leading-snug text-paper/90">{c.name}</span>
-                      <span className="mt-0.5 block text-[13px] leading-snug text-muted">{c.issuer}</span>
+                  <li key={c.name} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:gap-3.5">
+                    {/* every issuer's mark on the same piece of paper, so all of them read, in both themes */}
+                    {c.logo && <Image src={c.logoLight ?? c.logo} alt="" width={48} height={48} className="size-11 rounded-xl bg-[#fdfbf9] object-contain p-1 sm:size-12" />}
+                    <span>
+                      <span className="block leading-[1.3] text-paper/90">{c.name}</span>
+                      <span className="mt-0.5 block text-[0.8125rem] leading-[1.35] text-muted sm:mt-1 sm:text-sm sm:leading-[1.3]">{c.issuer}</span>
                     </span>
                   </li>
                 ))}
@@ -92,35 +87,18 @@ function FounderCard({ f, i }: { f: Founder; i: number }) {
       : []),
   ];
 
-  const go = (next: number) => {
-    if (next && next !== tab) track("Founder details opened", { founder: f.name });
-    setTab(next);
-  };
-  // Left and right arrows move between the tabs, as a tab list should.
-  const arrows = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!step) return;
-    e.preventDefault();
-    const next = (tab + step + tabs.length) % tabs.length;
-    go(next);
-    e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
+  const roving = useRoving(tabs.length, tab);
+  const choose = (n: number) => {
+    if (n && n !== tab) track("Founder details opened", { founder: f.name });
+    setTab(n);
   };
 
   return (
-    <article className={`story-founder ${i ? "lg:pl-10" : "lg:pr-10"}`}>
-      <Portrait f={f} i={i} />
-      <div className="min-w-0 self-end sm:self-start">
-        <h3 className="font-display text-[clamp(3.25rem,5vw,4.5rem)] font-bold leading-[0.85] tracking-[-0.035em]">{f.name}</h3>
-        <p className="serif mt-3 text-[1.35rem] leading-[1.1] text-paper/75 sm:text-2xl sm:leading-[1.1]">{f.fullName}</p>
-        <p className="mt-3 text-[15px] leading-snug">
-          <span className="block text-paper/65">{role[0]}</span>
-          {role[1] && <span className="block font-medium text-accent">{role[1]}</span>}
-        </p>
-      </div>
-
-      <div className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2">
-        <div role="tablist" aria-label={`About ${f.name}`} onKeyDown={arrows} className="flex gap-5 border-b border-line xl:gap-6">
-          {tabs.map((t, n) => (
+    <>
+      <div role="tablist" aria-label={`About ${f.name}`} {...roving.row} className="flex gap-5 border-b border-line">
+        {tabs.map((t, n) => {
+          const stop = roving.stop(n);
+          return (
             <button
               key={t.name}
               type="button"
@@ -128,9 +106,13 @@ function FounderCard({ f, i }: { f: Founder; i: number }) {
               id={`${id}-tab-${n}`}
               aria-selected={tab === n}
               aria-controls={`${id}-panel-${n}`}
-              tabIndex={tab === n ? 0 : -1}
-              onClick={() => go(n)}
-              className={`relative -mb-px whitespace-nowrap pb-3 text-base transition-colors duration-200 pointer-coarse:min-h-11 ${
+              {...stop}
+              onFocus={() => {
+                stop.onFocus();
+                choose(n); // the arrow keys open a tab as they reach it
+              }}
+              onClick={() => choose(n)}
+              className={`relative -mb-px whitespace-nowrap pb-3 text-base transition-colors duration-200 pointer-coarse:min-h-11 pointer-coarse:min-w-11 ${
                 tab === n ? "font-medium text-paper" : "text-muted hover:text-paper"
               }`}
             >
@@ -138,80 +120,100 @@ function FounderCard({ f, i }: { f: Founder; i: number }) {
               {tab === n && (
                 <motion.span
                   layoutId={`${id}-line`}
-                  transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 40 }}
+                  transition={still ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 40 }}
                   className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-brand"
                 />
               )}
             </button>
-          ))}
-        </div>
-        <div className="story-panels grid pt-4">
-          {tabs.map((t, n) => (
-            <div
-              key={t.name}
-              role="tabpanel"
-              id={`${id}-panel-${n}`}
-              aria-labelledby={`${id}-tab-${n}`}
-              inert={tab !== n}
-              className={`col-start-1 row-start-1 transition-[opacity,visibility] duration-200 ${tab === n ? "" : "invisible opacity-0"}`}
-            >
-              {t.body}
-            </div>
-          ))}
-        </div>
+          );
+        })}
       </div>
-    </article>
+      <div className="story-panels">
+        {tabs.map((t, n) => (
+          <div
+            key={t.name}
+            role="tabpanel"
+            id={`${id}-panel-${n}`}
+            aria-labelledby={`${id}-tab-${n}`}
+            inert={tab !== n}
+            className={`col-start-1 row-start-1 transition-[opacity,visibility] duration-200 ${tab === n ? "" : "invisible opacity-0"}`}
+          >
+            {t.body}
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 
-// The heading, drawn: the mark's two crescents start apart, one for each founder, and come together as the section
-// scrolls up the screen; once they've locked, the orbit they share closes around them. Scrolling back parts them
-// again. Decorative, desktop only (it closes the heading band). With reduced motion
-// it's the finished mark, switched in CSS rather than in the markup so the server's HTML and the browser's always
-// match.
-function Joining() {
+// Two halves, one hinge: the mark holds the two portraits together where they meet. On a computer its crescents start
+// apart and close once, as they come into view; on touch, with less motion or without JavaScript it's closed all along.
+// (It's only opened while it's still below the screen, so nobody sees it jump.)
+function Hinge() {
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.95", "center 0.45"] });
-  const p = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.5 });
-  const leftX = useTransform(p, [0, 0.8], [-28, 0], { clamp: true });
-  const leftTurn = useTransform(p, [0, 0.8], [-70, 0], { clamp: true });
-  const rightX = useTransform(p, [0, 0.8], [28, 0], { clamp: true });
-  const rightTurn = useTransform(p, [0, 0.8], [70, 0], { clamp: true });
-  const orbit = useTransform(p, [0.7, 1], [0, 1]);
-  const glow = useTransform(p, [0.7, 1], [0, 1]);
+  useEffect(() => {
+    const row = ref.current?.parentElement;
+    if (!row || wantsLessMotion() || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (row.getBoundingClientRect().top < window.innerHeight) return;
+    row.dataset.apart = "";
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        delete row.dataset.apart;
+        io.disconnect();
+      },
+      { rootMargin: "0px 0px -12% 0px", threshold: 1 },
+    );
+    io.observe(ref.current!);
+    return () => io.disconnect();
+  }, []);
   return (
-    <div ref={ref} aria-hidden className="relative mr-[4vw] hidden aspect-square w-56 shrink-0 lg:block">
-      <motion.div style={{ opacity: glow }} className="story-joining-glow absolute inset-[-30%] motion-reduce:opacity-100!" />
-      <svg viewBox="0 0 300 300" className="absolute inset-0 size-full -rotate-12 overflow-visible">
-        <ellipse cx="150" cy="150" rx="146" ry="54" fill="none" stroke="var(--line)" />
-        <motion.ellipse cx="150" cy="150" rx="146" ry="54" fill="none" stroke="var(--brand)" strokeWidth="1.5" className="motion-reduce:hidden" style={{ pathLength: orbit }} />
-        <ellipse cx="150" cy="150" rx="146" ry="54" fill="none" stroke="var(--brand)" strokeWidth="1.5" className="hidden motion-reduce:block" />
-      </svg>
-      <div className="absolute inset-[27%]">
-        <Crescent tone="paper" className="absolute inset-0 motion-reduce:transform-none!" style={{ x: leftX, rotate: leftTurn }} />
-        <Crescent tone="brand" className="absolute inset-0 motion-reduce:transform-none!" style={{ x: rightX, rotate: rightTurn }} />
-      </div>
+    <div ref={ref} aria-hidden className="story-hinge">
+      <Crescent tone="paper" className="story-crescent" />
+      <Crescent tone="brand" className="story-crescent" />
     </div>
   );
 }
 
-// The founders, side by side in one compact row: the heading in a single band (the title and the line about the mark on
-// the left, the joining crescents on the right), then the two founders as the two halves of the row, a hairline between.
+// The founders side by side: their portraits meet in the middle, each with their own name, role and tabs. The grid in
+// story.css places the same parts for every screen: beside the portraits on a computer, under them on a tablet. On a
+// phone the two portraits stay together and choose whose tabs are shown below, so both people fit on one screen.
 export function Founders() {
+  const [who, setWho] = useState(0);
   return (
-    <section id="founders" className="plum section story-before-seam relative">
+    <section id="founders" className="plum section story-before-seam relative" aria-labelledby="founders-title">
       <div className="mx-auto max-w-7xl">
-        <div className="flex items-center justify-between gap-12">
-          <SectionHead id="founders" lines={["Two crescents,", "one orbit."]}>
-            Like the two halves of our mark: one shapes the strategy and looks after every client, the other powers the
-            creative and the systems behind it. Together they make the full circle.
-          </SectionHead>
-          <Joining />
-        </div>
-        <div className="section-body grid gap-16 lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-line">
-          {founders.map((f, i) => (
-            <FounderCard key={f.name} f={f} i={i} />
-          ))}
+        <SectionHead id="founders" titleId="founders-title" lines={["Two crescents,", "one orbit."]} wide>
+          You work directly with both of us: Mj for the strategy and your accounts, Sven for the creative and the systems
+          behind it.
+        </SectionHead>
+        <div className="section-body story-row">
+          {founders.map((f, i) => {
+            const role = f.role.split(" · ");
+            return (
+              <article key={f.name} aria-label={f.name} data-on={who === i || undefined} className="story-half">
+                <Portrait f={f} i={i} />
+                <div className="story-who">
+                  <h3>{f.name}</h3>
+                  <p className="serif max-sm:hidden">{f.fullName}</p>
+                  <p>
+                    <span className="block text-paper/70">{role[0]}</span>
+                    {role[1] && <span className="block font-medium text-accent">{role[1]}</span>}
+                  </p>
+                </div>
+                {/* phones: the portrait and the name open this founder's card */}
+                <button type="button" aria-pressed={who === i} onClick={() => setWho(i)} className="story-pick">
+                  <span className="sr-only">{f.name}, show the details</span>
+                  <ChevronDown aria-hidden className="size-4" />
+                </button>
+                <div className="story-details">
+                  <p className="serif sm:hidden">{f.fullName}</p>
+                  <Details f={f} />
+                </div>
+              </article>
+            );
+          })}
+          <Hinge />
         </div>
       </div>
     </section>

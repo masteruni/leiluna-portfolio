@@ -55,8 +55,10 @@ export default async function OpengraphImage() {
               <div style={{ position: "absolute", left: 12, top: 12, width: 29, height: 29, borderRadius: 9999, background: PINK }} />
               <div style={{ position: "absolute", left: 11, top: 13, width: 24, height: 24, borderRadius: 9999, background: INK }} />
             </div>
-            <div style={{ display: "flex", fontSize: 30, fontWeight: 800, letterSpacing: -1 }}>leiluna</div>
-            <div style={{ display: "flex", fontSize: 15, letterSpacing: 6, color: MUTED, marginTop: 4 }}>STUDIO</div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 8, fontSize: 32, letterSpacing: -1 }}>
+              <span style={{ fontWeight: 800 }}>leiluna</span>
+              <span style={{ fontFamily: "Instrument Serif", fontStyle: "italic", fontWeight: 400, fontSize: 34, letterSpacing: 0, color: MUTED }}>studio</span>
+            </div>
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", fontSize: 92, fontWeight: 800, lineHeight: 0.98, letterSpacing: -4 }}>
@@ -72,7 +74,7 @@ export default async function OpengraphImage() {
               {stats[0].value}
               {stats[0].suffix}
             </div>
-            <div style={{ display: "flex", fontSize: 24, color: MUTED }}>views on client reels</div>
+            <div style={{ display: "flex", fontSize: 24, color: MUTED }}>{stats[0].short}</div>
           </div>
         </div>
 
@@ -100,9 +102,7 @@ export default async function OpengraphImage() {
           ))}
         </div>
 
-        <div style={{ position: "absolute", right: 76, bottom: 44, display: "flex", fontSize: 20, letterSpacing: 4, color: MUTED }}>
-          LEILUNASTUDIO.COM
-        </div>
+        <div style={{ position: "absolute", right: 76, bottom: 54, display: "flex", fontSize: 24, color: MUTED }}>{new URL(site.url).host}</div>
       </div>
     ),
     { ...size, fonts },

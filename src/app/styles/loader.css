@@ -151,7 +151,45 @@
 .loader[data-phase="open"][data-dock] .loader-mark { animation: loader-dock 0.85s cubic-bezier(0.6, 0, 0.15, 1) forwards; }
 @keyframes loader-dock { to { transform: translate(var(--dock-x), var(--dock-y)) scale(var(--dock-scale)); } }
 [data-docking] .nav-mark { opacity: 0; }
-/* ── The header (Nav.tsx) ── */
+/* (skipped, or the page's scripts were late: no totality, so the crescent itself opens to the page) */
+.loader[data-early] :is(.loader-corona, .loader-bead, .loader-mark) { display: none; }
+
+/* ── The header (Nav.tsx) ──
+   Its words grow with the text size set in the visitor's browser; the room around them (every size counted in --spacing)
+   doesn't, or the Menu button would run off the side of a phone. */
+.nav-bar { --spacing: 4px; display: flex; align-items: center; justify-content: space-between; column-gap: 1rem; }
+.nav-sections { display: none; }
+:is(.nav-sections, .nav-tools) :focus-visible { outline-offset: -4px; } /* (inside: these sit in a bar of their own) */
+/* From here on there is room for the sections between the name and the buttons: in the middle of the screen, or a little to
+   the left of it where the buttons need the space. (1100px; in rem, so it waits for more room when the words are larger) */
+@media (min-width: 68.75rem) {
+  .nav-bar { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .nav-sections { display: flex; }
+  .nav-buttons { justify-self: end; }
+}
+/* a button that is only an icon says its name under the pointer, and to the keyboard */
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 0.625rem);
+  left: 50%;
+  padding: 0.375rem 0.75rem;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -4px);
+  transition: opacity 0.15s ease, transform 0.15s var(--ease-out);
+}
+[data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: hover) { [data-tip]:hover::after { opacity: 1; transform: translate(-50%, 0); transition-delay: 0.35s; } }
+@media (prefers-reduced-motion: reduce) { .nav-motion { display: none; } }
+
 /* The section bar's moon: a bright point on the bar's lower edge, with the edge lit either side of it */
 .nav-moon {
   position: absolute;
@@ -165,7 +203,8 @@
     linear-gradient(90deg, transparent, var(--brand) 40%, var(--brand) 60%, transparent) center / 100% 1px no-repeat;
 }
 
-/* ── The full-screen menu (Nav.tsx) ── */
+/* ── The full-screen menu (Nav.tsx) ──
+   (its breakpoints are in rem, 40rem = 640px and 64rem = 1024px, so larger text gets the roomier layout) */
 .menu {
   display: flex;
   flex-direction: column;
@@ -186,7 +225,7 @@
   font-family: var(--font-display), system-ui, sans-serif;
   /* five names, the contact lines and the header always fit, whatever the screen's height */
   transition: transform 0.3s var(--ease-out);
-  font-size: clamp(2.25rem, min(15vw, calc((100svh - 24rem) / 6.4)), 6rem);
+  font-size: clamp(min(2.25rem, 15vw), calc((100svh - 24rem) / 6.4), min(6rem, 15vw));
 }
 .menu-name { font-weight: 700; line-height: 1; letter-spacing: -0.025em; transition: color 0.3s var(--ease-out); }
 .menu-link[aria-current] .menu-name { color: var(--accent); }
@@ -198,17 +237,22 @@
 .menu-phase { width: 0.62em; height: 0.62em; color: var(--muted); --accent: var(--paper); }
 .menu-link[aria-current] .menu-phase { --accent: var(--brand); }
 .menu-foot { display: flex; flex-direction: column; gap: 1.25rem; }
-.menu-contact { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-size: 0.9375rem; color: var(--muted); }
+.menu-contact { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-size: 0.9375rem; color: var(--muted); overflow-wrap: anywhere; }
 .menu-people { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; }
 @media (pointer: coarse) { .menu-contact a { display: inline-flex; align-items: center; min-height: 2.75rem; } }
 
-@media (min-width: 640px) {
+@media (min-width: 40rem) {
   .menu { padding-inline: 2.5rem; padding-bottom: 2rem; }
   .menu-foot > button { align-self: flex-start; }
 }
+/* a phone on its side: the names in two columns, so the button under them is on screen too */
+@media (min-width: 40rem) and (max-height: 30rem) {
+  .menu-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5rem; }
+  .menu-foot { gap: 0.75rem; }
+}
 
 /* Wide screens: the names large on the left, the moon on the right, one line of ways to reach us below */
-@media (min-width: 1024px) {
+@media (min-width: 64rem) {
   .menu { padding-top: 6rem; }
   .menu-list { position: relative; margin-block: auto; }
   .menu-list > li { border: 0; width: fit-content; padding-right: 1.5rem; }
@@ -229,9 +273,10 @@
   /* no halo here: its unseen box would let the menu scroll past its last line */
   .menu-sky .menu-moon::before { content: none; }
   .menu-shadow { position: absolute; border-radius: 50%; inset: -1px; background: var(--ink); border: 1px solid; transition: transform 0.7s cubic-bezier(0.3, 0.8, 0.2, 1), border-color 0.7s ease; }
-  .menu-foot > button { align-self: auto; }
-  .menu-foot { flex-direction: row; align-items: center; gap: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); position: relative; }
-  .menu-people { margin-left: auto; gap: 2rem; }
+  .menu-foot > button { align-self: auto; flex: none; }
+  .menu-foot { flex-direction: row; align-items: center; gap: clamp(1.5rem, 2.8vw, 2.5rem); padding-top: 1.5rem; border-top: 1px solid var(--line); position: relative; }
+  /* (where it gets tight, the two addresses go under each other and the people stay on their line) */
+  .menu-people { flex: none; flex-wrap: nowrap; margin-left: auto; gap: clamp(1.25rem, 2.2vw, 2rem); }
 }
 @media (hover: hover) and (pointer: fine) {
   .menu-list:hover .menu-link:not(:hover) .menu-name { color: color-mix(in srgb, var(--paper) 42%, var(--ink)); }

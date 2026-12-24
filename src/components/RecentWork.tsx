@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import type { Piece } from "@/content/library";
 import { asPiece, brandOf, brands as realBrands, recent as realRecent, type Brand, type RecentPiece } from "@/content/recent";
 import { wantsLessMotion } from "@/lib/still";
 import { PieceArt } from "./PieceArt";
 import { captionOf, shapeOf } from "./pieceLook";
 import { SectionHead } from "./SectionHead";
+import { StartLink } from "./StartLink";
 import { IconButton } from "./ui";
 import { PieceLink } from "./viewer/PieceLink";
 
@@ -17,36 +18,44 @@ function BrandMark({ name, logo }: { name: string; logo?: string }) {
   if (!logo || failed) {
     const initial = Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(name.trim()))[0]?.segment ?? "?";
     return (
-      <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-ink-3 text-base font-medium text-paper/80">
+      <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-ink-3 text-base font-medium text-paper/80">
         {initial}
       </span>
     );
   }
-  return <Image src={logo} alt="" width={40} height={40} onError={() => setFailed(true)} className="size-10 shrink-0 rounded-full border border-line object-cover" />;
+  return <Image src={logo} alt="" width={36} height={36} onError={() => setFailed(true)} className="size-9 shrink-0 rounded-full border border-line object-cover" />;
 }
 
-function Card({ p, list, date, logo, index }: { p: Piece; list: Piece[]; date?: string; logo?: string; index: number }) {
+function Card({ p, list, date, logo, index, stop, onFocus }: {
+  p: Piece;
+  list: Piece[];
+  date?: string;
+  logo?: string;
+  index: number;
+  stop: boolean; // whether Tab stops here
+  onFocus: () => void;
+}) {
   return (
-    <li data-focus className="work-piece shrink-0 snap-start" style={{ "--shape": shapeOf(p), "--size": index % 2 ? 0.86 : 1 } as CSSProperties}>
-      <PieceLink p={p} list={list} className="group block">
+    <li data-focus className="work-piece" style={{ "--shape": shapeOf(p), "--size": index % 2 ? 0.86 : 1 } as CSSProperties}>
+      <PieceLink p={p} list={list} tabIndex={stop ? undefined : -1} onFocus={onFocus} className="group block">
         <span className="relative block">
-          <PieceArt p={p} sizes="(min-width: 640px) 24rem, 75vw" />
+          <PieceArt p={p} sizes="(min-width: 640px) 25rem, 70vw" />
           {p.kind === "video" && (
             <span
               aria-hidden
-              className="absolute bottom-4 left-4 grid size-12 place-items-center rounded-full bg-paper text-ink transition-colors duration-200 group-hover:bg-brand group-hover:text-on-brand"
+              className="absolute bottom-4 left-4 grid size-12 place-items-center rounded-full bg-[#f6f2ef] text-[#050506] transition-colors duration-200 group-hover:bg-brand"
             >
               <span className="ml-1 border-y-[7px] border-l-[11px] border-y-transparent border-l-current" />
             </span>
           )}
         </span>
         {/* a fixed height, so every picture in the row stands on the same line */}
-        <span className="block h-[8.75rem] pt-5">
-          <span className="line-clamp-2 text-[1.3rem] font-medium leading-[1.2] tracking-[-0.02em] [overflow-wrap:anywhere] transition-colors duration-300 group-hover:text-accent">
+        <span className="work-piece-words">
+          <span className="line-clamp-2 text-balance text-[1.1875rem] font-medium leading-[1.2] tracking-[-0.015em] [overflow-wrap:anywhere] transition-colors duration-300 group-hover:text-accent">
             {p.title}
           </span>
           <span className="sr-only">, for </span>
-          <span className="mt-3 flex min-w-0 items-center gap-3 text-[15px] leading-snug">
+          <span className="mt-2.5 flex min-w-0 items-center gap-2.5 text-[15px] leading-snug">
             <BrandMark name={p.client ?? ""} logo={logo} />
             <span className="min-w-0">
               <span className="block truncate">{p.client}</span>
@@ -76,7 +85,7 @@ function DataToggle({ mode }: { mode: string }) {
     <div
       role="group"
       aria-label="Recent work test data (development only)"
-      className="fixed bottom-4 left-1/2 z-[100] flex -translate-x-1/2 gap-0.5 rounded-full bg-[#e5e5e5] p-1 font-sans text-xs text-[#222] shadow-lg"
+      className="fixed bottom-4 left-1/2 z-[70] flex -translate-x-1/2 gap-0.5 rounded-full bg-[#e5e5e5] p-1 font-sans text-xs text-[#222] shadow-lg"
     >
       {modes.map(([m, label]) => (
         <button
@@ -99,8 +108,9 @@ function DataToggle({ mode }: { mode: string }) {
   );
 }
 
-// Our newest pieces for client brands, as a row you can swipe or step through; each opens in the viewer, with sound.
-// (It never says which clients are current.) Content lives in src/content/recent.ts.
+// Our newest pieces for client brands, as a row you can swipe or step through; each opens in the viewer, with sound. It's
+// the first real work on the page, so the films are as large as still leaves a whole one, its title and its client on the
+// screen together (work.css). It never says which clients are current. Content lives in src/content/recent.ts.
 export function RecentWork() {
   const rail = useRef<HTMLUListElement>(null);
   const [{ brands, recent }, setData] = useState<{ brands: Brand[]; recent: RecentPiece[] }>({ brands: realBrands, recent: realRecent });
@@ -137,52 +147,72 @@ export function RecentWork() {
     };
   }, [recent]);
 
+  const behavior = () => (wantsLessMotion() ? "auto" : "smooth");
   const step = (dir: 1 | -1) => {
-    const el = rail.current;
-    const card = el?.querySelector("li");
-    if (!el || !card) return;
-    el.scrollBy({ left: dir * (card.getBoundingClientRect().width + 24), behavior: wantsLessMotion() ? "auto" : "smooth" });
+    const card = rail.current?.querySelector("li");
+    if (card) rail.current!.scrollBy({ left: dir * (card.offsetWidth + 24), behavior: behavior() });
+  };
+
+  // One Tab stop for the whole row, the piece that had the keyboard last; the arrow keys, Home and End move along it.
+  // (-1: nobody has been in it yet. Every piece is a stop until then, and so it stays without JavaScript.)
+  const [stop, setStop] = useState(-1);
+  const onKeyDown = (e: KeyboardEvent) => {
+    const to = { ArrowRight: stop + 1, ArrowLeft: stop - 1, Home: 0, End: list.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const card = rail.current?.children[to] as HTMLElement | undefined;
+    if (!card) return;
+    card.querySelector("a")?.focus({ preventScroll: true });
+    card.scrollIntoView({ inline: "center", block: "nearest", behavior: behavior() });
   };
 
   const toggle = process.env.NODE_ENV !== "production" ? <DataToggle mode={mode} /> : null;
   if (!recent.length) return toggle;
 
   return (
-    <section id="recent" className="section relative px-0!">
-      {/* box-content: the 80rem is the content's width, padding outside it, so this lines up with the other sections */}
-      <div className="mx-auto box-content max-w-7xl px-5 sm:px-10">
-        <div className="flex items-end justify-between gap-6">
-          {/* one long line on a computer, two on a phone */}
-          <SectionHead id="recent" lines={["Fresh off", "the timeline."]} lineClassName="lg:mr-[0.16em] lg:inline-block lg:align-top">
-            The latest films and reels we made for clients.
-          </SectionHead>
-          <div className={`hidden gap-2 ${edge.start && edge.end ? "" : "sm:flex"}`}>
-            {([-1, 1] as const).map((d) => (
-              <IconButton
-                key={d}
-                onClick={() => step(d)}
-                disabled={d === -1 ? edge.start : edge.end}
-                label={d === -1 ? "Previous pieces" : "Next pieces"}
-                className="size-14 text-lg"
-              >
-                {d === -1 ? "←" : "→"}
-              </IconButton>
-            ))}
-          </div>
-        </div>
+    <section id="recent" className="section work-recent relative px-0!">
+      <SectionHead id="recent" lines={["Fresh off", "the timeline."]} className="work-recent-head">
+        The latest films and reels we made for clients.
+      </SectionHead>
+
+      <div className="work-recent-row" data-start={edge.start || undefined}>
+        <ul ref={rail} data-focus-group aria-label="Recent pieces" onKeyDown={onKeyDown} className="work-rail">
+          {list.map((p, i) => (
+            <Card
+              key={`${p.id}-${i}`}
+              p={p}
+              list={list}
+              date={recent[i].date}
+              logo={brandOf(p.client, brands)?.logo}
+              index={i}
+              stop={!list[stop] || stop === i}
+              onFocus={() => setStop(i)}
+            />
+          ))}
+        </ul>
       </div>
 
-      {/* The row runs to the screen's edge but its first card lines up with the heading above. */}
-      <ul
-        data-focus-group
-        ref={rail}
-        aria-label="Recent pieces"
-        className="work-rail section-body flex snap-x snap-mandatory items-end gap-4 overflow-x-auto overscroll-x-contain scroll-px-5 px-5 pb-4 [scrollbar-width:none] sm:scroll-px-10 sm:gap-6 sm:px-10 lg:scroll-px-[max(2.5rem,calc((100vw-80rem)/2))] lg:px-[max(2.5rem,calc((100vw-80rem)/2))] [&::-webkit-scrollbar]:hidden"
-      >
-        {list.map((p, i) => (
-          <Card key={`${p.id}-${i}`} p={p} list={list} date={recent[i].date} logo={brandOf(p.client, brands)?.logo} index={i} />
-        ))}
-      </ul>
+      <div className="work-recent-foot">
+        <div className={`gap-2 ${edge.start && edge.end ? "hidden" : "hidden sm:flex"}`}>
+          {([-1, 1] as const).map((d) => (
+            <IconButton
+              key={d}
+              onClick={() => step(d)}
+              disabled={d === -1 ? edge.start : edge.end}
+              label={d === -1 ? "Previous pieces" : "Next pieces"}
+              className="size-14 text-lg"
+            >
+              {d === -1 ? "←" : "→"}
+            </IconButton>
+          ))}
+        </div>
+        <p className="work-recent-ask">
+          <span>Want one like these?</span>{" "}
+          <StartLink from="recent" service="content" className="work-ask">
+            Start a project
+          </StartLink>
+        </p>
+      </div>
       {toggle}
     </section>
   );

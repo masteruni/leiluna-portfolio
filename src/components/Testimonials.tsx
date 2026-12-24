@@ -1,8 +1,9 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { testimonials } from "@/content/site";
+import { useStill } from "@/lib/still";
 import { SectionHead } from "./SectionHead";
 
 // Client quotes, one at a time, each set large enough to fill the section.
@@ -10,15 +11,15 @@ import { SectionHead } from "./SectionHead";
 export function Testimonials() {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
-  const reduce = useReducedMotion();
+  const still = useStill();
   const total = testimonials.length;
 
   // Rotate every eight seconds unless the reader hovers, focuses or prefers less motion.
   useEffect(() => {
-    if (total < 2 || paused || reduce) return;
+    if (total < 2 || paused || still) return;
     const t = window.setInterval(() => setI((n) => (n + 1) % total), 8000);
     return () => window.clearInterval(t);
-  }, [total, paused, reduce]);
+  }, [total, paused, still]);
 
   if (!total) return null;
   const t = testimonials[i];
@@ -40,9 +41,9 @@ export function Testimonials() {
           <AnimatePresence mode="wait" initial={false}>
             <motion.figure
               key={i}
-              initial={reduce ? false : { opacity: 0, y: 20 }}
+              initial={still ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? undefined : { opacity: 0, y: -12, transition: { duration: 0.2, ease: [0.16, 1, 0.3, 1] } }}
+              exit={still ? undefined : { opacity: 0, y: -12, transition: { duration: 0.2, ease: [0.16, 1, 0.3, 1] } }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
               className="max-w-6xl"
             >

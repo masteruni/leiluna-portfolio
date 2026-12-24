@@ -30,11 +30,10 @@ export function Reveal({
   }
   const Tag = as === "li" ? motion.li : motion.div;
   return (
-    // With reduced motion the content is simply there: the hidden start is switched off in CSS rather than left out
-    // of the markup, so the server's HTML and the browser's always match.
+    // (data-reveal: simply there with motion paused or reduced, see globals.css)
     <Tag
       data-reveal
-      className={`motion-reduce:opacity-100! motion-reduce:transform-none! ${className ?? ""}`}
+      className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}

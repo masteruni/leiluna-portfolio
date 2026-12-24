@@ -13,14 +13,22 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   reactStrictMode: true,
-  // public/ (about 115MB, mostly videos) is served straight from the CDN, so it never belongs in a server function.
+  // public/ (about 330MB, mostly videos) is served straight from the CDN, so it never belongs in a server function.
   // Without this, any route that reads a file at runtime can pull the whole folder into its bundle.
   outputFileTracingExcludes: {
     "/*": ["public/**/*"],
   },
+  // The preview card of a shortlist is drawn when it's asked for, from these files.
+  outputFileTracingIncludes: {
+    "/picks/card": ["src/app/fonts/**/*", "src/app/og-library/**/*"],
+  },
   images: {
     // AVIF first (smaller), WebP as the fallback; both are served automatically by next/image.
     formats: ["image/avif", "image/webp"],
+    // The widths a picture is made in. Close together where most of ours are shown (covers of 200 to 480px), so nobody
+    // downloads far more than they see, and nothing above 1600, the width of our largest file.
+    imageSizes: [48, 96, 160, 256, 320, 384, 480],
+    deviceSizes: [640, 828, 1080, 1280, 1600],
   },
   async headers() {
     return [

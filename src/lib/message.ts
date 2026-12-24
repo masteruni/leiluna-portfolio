@@ -11,13 +11,15 @@ export type BriefData = {
   brand: string;
   link: string;
   needs: string[];
+  role: boolean; // they're filling a job, not starting a project
+  roleLink: string; // where the job post is
   timeline: string;
   budget: string;
   message: string;
   pieces: string[]; // ids of the Library pieces they picked
 };
 
-export const briefSubject = (b: Pick<BriefData, "brand">) => `New project${b.brand ? `: ${b.brand}` : ""}`;
+export const briefSubject = (b: Pick<BriefData, "brand" | "role">) => `${b.role ? "Role to fill" : "New project"}${b.brand ? `: ${b.brand}` : ""}`;
 
 export function briefText(b: BriefData) {
   const liked = b.pieces.flatMap((id) => pieceById(id) ?? []);
@@ -28,7 +30,9 @@ export function briefText(b: BriefData) {
     b.link ? `You can find us at ${b.link}.` : ``,
     b.email ? `Reply to: ${b.email}` : ``,
     ``,
-    b.needs.length ? `What we need: ${b.needs.join(", ")}` : ``,
+    b.role ? `We're hiring for a role.` : ``,
+    b.role && b.roleLink ? `Job post: ${b.roleLink}` : ``,
+    b.needs.length ? `${b.role ? "It covers" : "What we need"}: ${b.needs.join(", ")}` : ``,
     b.timeline ? `Timeline: ${b.timeline}` : ``,
     b.budget ? `Budget: ${b.budget}` : ``,
     ``,
@@ -55,3 +59,8 @@ export function orbitText(handle: string, email: string) {
     `Thanks!`,
   ].join("\n");
 }
+
+// The two ways round the site's own form: the message ready to send in the visitor's email app, or as text to paste into
+// any other.
+export const mailto = (subject: string, text: string) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+export const asEmail = (subject: string, text: string) => `To: ${site.email}\nSubject: ${subject}\n\n${text}`;
