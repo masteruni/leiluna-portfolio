@@ -6,7 +6,7 @@ import { useToTop } from "@/lib/anchor";
 import { useOver } from "@/lib/useOver";
 
 // A tiny moon travels once around its orbit as you scroll the page. Click it to return to the top. Only on screens with
-// room for it beside the page: on narrower ones it sat on top of the sections' own buttons (the footer has the same link).
+// room for it beside the page: on narrower ones it stood against the sections' own buttons (the footer has the same link).
 // Everything in it only turns, so it costs next to nothing while the page scrolls.
 export function ScrollOrbit() {
   const toTop = useToTop();
@@ -27,7 +27,7 @@ export function ScrollOrbit() {
       style={{ opacity, visibility }}
       onClick={toTop}
       aria-label="Back to top"
-      className={`${over} group fixed bottom-6 right-6 z-[60] hidden size-14 rounded-full bg-ink/85 text-paper transition-transform duration-300 ease-[var(--ease-out)] hover:scale-105 active:scale-[0.97] min-[90rem]:block`}
+      className={`${over} group fixed bottom-6 right-6 z-[60] hidden size-14 rounded-full bg-ink/85 text-paper transition-transform duration-300 ease-[var(--ease-out)] hover:scale-105 active:scale-[0.97] 2xl:block`}
     >
       <span aria-hidden className="absolute inset-[6px] rounded-full border border-line">
         <span className="absolute -inset-px left-1/2 overflow-hidden">

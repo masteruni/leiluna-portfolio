@@ -2,18 +2,24 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { recent } from "@/content/recent";
+import { projects } from "@/content/projects";
+import { clientPieces } from "@/content/recent";
 import { clients } from "@/content/site";
 import { useAnchor } from "@/lib/anchor";
 
 // "Trusted by": the brands and people we've worked with. Their logos are shown as one-colour marks (white on transparent
 // PNGs in /public/clients/marks, used as a mask so CSS sets the colour); someone without a logo signs with their name.
-// Each links to Recent work. Driven by `clients` in src/content/site.ts. (Worded as "Trusted by", never "now working with":
+// Each leads to what we made for them. Driven by `clients` in src/content/site.ts. (Worded as "Trusted by", never "now working with":
 // the site doesn't say which clients are current.) The names are given once, plainly, for screen readers; the drifting
 // copies are hidden from them.
 type Client = (typeof clients)[number];
 
-const href = recent.length ? "/#recent" : "/#work";
+// Their story if there is one, else a piece made for them.
+const proofOf = (c: Client) => {
+  const story = projects.find((p) => p.client === c.name);
+  const piece = c.piece ?? clientPieces.find((p) => p.client === c.name)?.id;
+  return story ? `/work/${story.slug}` : piece ? `/library/${piece}` : "/#work";
+};
 
 // The client's logo as a one-colour mark, in the current text colour.
 function Mark({ c }: { c: Client }) {
@@ -34,7 +40,7 @@ function Row({ list, back = false }: { list: Client[]; back?: boolean }) {
         list.map((c) => (
           <Link
             key={`${c.name}-${copy}`}
-            href={href}
+            href={proofOf(c)}
             onClick={anchor}
             tabIndex={-1}
             className={`trusted-brand flex shrink-0 items-center text-paper transition-colors duration-300 hover:text-accent ${copy ? "motion-reduce:hidden" : ""}`}

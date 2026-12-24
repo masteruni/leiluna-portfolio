@@ -15,12 +15,13 @@ export function Dusk({ tuck = false }: { tuck?: boolean }) {
             <stop offset="1" stopColor="var(--brand)" stopOpacity="0" />
           </linearGradient>
         </defs>
-        {/* the night of the contact section (its colour in both themes) */}
-        <rect width="1440" height="121" fill="#050506" />
+        {/* the night of the contact section (its colour in both themes). Everything runs past the sides of the picture, so
+            no paper shows along the edge of the screen. */}
+        <rect x="-20" width="1480" height="121" fill="#050506" />
         {/* the page, ending in a curve; it starts above the picture, so on screens with fractional pixels no line of
             night shows where the two meet */}
-        <path d="M0 -3 H1440 V0 Q720 236 0 0 Z" className="horizon-moon" />
-        <path d="M0 0 Q720 236 1440 0" fill="none" stroke="url(#dusk-rim)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <path d="M-20 -3 H1460 V0 Q720 236 -20 0 Z" className="horizon-moon" />
+        <path d="M-20 0 Q720 236 1460 0" fill="none" stroke="url(#dusk-rim)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       </svg>
     </div>
   );

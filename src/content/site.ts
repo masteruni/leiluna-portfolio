@@ -147,12 +147,13 @@ export const stats: { value: number; suffix: string; label: string; short: strin
 // Clients, for "Trusted by". Add one by putting a square logo in /public/clients/ and adding { name, logo } here (newest
 // first); `mark` is an optional one-colour version of the logo (white on transparent), used where logos sit together in one
 // colour. `short` is an optional shorter name for tight spots. Without a logo the name itself is set as a signature.
-export const clients: { name: string; short?: string; logo?: string; mark?: string }[] = [
+// Each name leads to their story, or to a piece made for them (recent.ts); `piece` names one from library.ts instead.
+export const clients: { name: string; short?: string; logo?: string; mark?: string; piece?: string }[] = [
   { name: "Kabogera Beauty", logo: "/clients/kabogera-beauty.webp", mark: "/clients/marks/kabogera-beauty.png" },
   { name: "MD Raymundo Consulting Services", short: "MD Raymundo", logo: "/clients/md-raymundo.webp", mark: "/clients/marks/md-raymundo.png" },
   { name: "Business Resilience Mindset", logo: "/clients/business-resilience-mindset.webp", mark: "/clients/marks/business-resilience-mindset.png" },
   { name: "The AI Edge Daily", logo: "/clients/the-ai-edge-daily.webp", mark: "/clients/marks/the-ai-edge-daily.png" },
-  { name: "Kellsie Bain" },
+  { name: "Kellsie Bain", piece: "bk-beauty-week" },
 ];
 
 // Questions people ask before booking. Answers only use what the studio already states on this site.

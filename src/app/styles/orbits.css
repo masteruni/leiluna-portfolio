@@ -88,10 +88,8 @@
 .orbit-caption-name { display: block; font-size: 1.0625rem; font-weight: 500; }
 .orbit-caption-line { display: block; color: color-mix(in srgb, var(--paper) 70%, transparent); }
 
-/* the five names along the foot (clear of the scroll moon in the corner of a wide screen) */
+/* the five names along the foot */
 .orbit-foot { pointer-events: auto; }
-@media (min-width: 90rem) { .orbit-foot { padding-right: 4rem; } }
-@media (min-width: 96rem) { .orbit-foot { padding-right: 0; } }
 .orbit-names { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.75rem; }
 .orbit-name { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: max(2.875rem, clamp(3.25rem, 7.5svh, 4rem) - 0.06 * var(--low)); padding-top: 0.25rem; text-align: left; font-size: 1.0625rem; color: color-mix(in srgb, var(--paper) 72%, transparent); }
 .orbit-name:hover { color: var(--paper); }

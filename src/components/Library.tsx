@@ -177,75 +177,78 @@ export function Library() {
           </SectionHead>
         </div>
 
-        <FilterBar
-          view={view}
-          saved={count}
-          asking={asking}
-          tabsRef={tabs}
-          onTab={(tab) => choose(tab === "picks" ? { tab, kind: null, industry: null } : { tab })}
-          onKind={(kind) => choose({ kind, ...(mine && { tab: "all" }) })}
-          onIndustry={(industry) => choose({ industry, ...(mine && { tab: "all" }) })}
-          onOther={() => choose({ industry: null, ...(mine && { tab: "all" }) }, { asking: true })}
-          onSkip={() => results.current?.querySelector<HTMLElement>("[data-piece]")?.focus()}
-        />
+        {/* (the filters follow along until the last of the pieces, and leave with them) */}
+        <div>
+          <FilterBar
+            view={view}
+            saved={count}
+            asking={asking}
+            tabsRef={tabs}
+            onTab={(tab) => choose(tab === "picks" ? { tab, kind: null, industry: null } : { tab })}
+            onKind={(kind) => choose({ kind, ...(mine && { tab: "all" }) })}
+            onIndustry={(industry) => choose({ industry, ...(mine && { tab: "all" }) })}
+            onOther={() => choose({ industry: null, ...(mine && { tab: "all" }) }, { asking: true })}
+            onSkip={() => results.current?.querySelector<HTMLElement>("[data-piece]")?.focus()}
+          />
 
-        {asking && (
-          <div className="library-other">
-            <p>Don&apos;t see your industry?</p>
-            <button
-              type="button"
-              onClick={() => {
-                track("Style requested", { piece: "another industry" });
-                openBriefWith({ message: "Could you show us what you'd make for our industry?", question: true });
-                goToBrief();
-              }}
-              className={buttonClass("outline", "md", "text-base!")}
-            >
-              Ask us
-            </button>
-          </div>
-        )}
-        <p role="status" className="sr-only">
-          {asking && "Don't see your industry? Ask us, right after the filters. "}
-          {countOf(view, list.length)}
-          {isFiltered(view) && ` in ${titleOf(view)}`}
-        </p>
-
-        <div key={turn} ref={results} id="library-pieces" role="tabpanel" aria-labelledby={`library-tab-${view.tab}`} data-mine={mine || undefined} className="library-results">
-          {isEverything(view) ? (
-            <Shelves entrance={turn > 0} onSeeAll={(tab) => choose({ tab }, { all: true })} />
-          ) : (
-            <>
-              {mine || isFiltered(view) ? (
-                <ResultsLine view={view} list={list} onClear={() => choose({ kind: null, industry: null })} />
-              ) : (
-                <h3 className="sr-only">{titleOf(view)}</h3>
-              )}
-              {view.tab === "sample-edits" && <p className="library-note">{SAMPLES}</p>}
-              <Grid items={items} list={list} on={on} label={titleOf(view)} entrance part={first} ask={folded ? undefined : ask} />
-              {list.length > SHORT && (
-                <div className="library-more">
-                  {folded ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        track("Library expanded", { pieces: list.length });
-                        // (the keyboard goes to the first of the new ones)
-                        change({ ...shown, all: true }, () => results.current?.querySelectorAll<HTMLElement>("[data-piece]")[first]?.focus({ preventScroll: true }));
-                      }}
-                      className={buttonClass("outline", "lg", "text-base!")}
-                    >
-                      Show all {countOf(view, list.length)}
-                    </button>
-                  ) : (
-                    <button type="button" onClick={() => change({ ...shown, all: false }, () => toFilters())} className="library-text-button">
-                      Show less
-                    </button>
-                  )}
-                </div>
-              )}
-            </>
+          {asking && (
+            <div className="library-other">
+              <p>Don&apos;t see your industry?</p>
+              <button
+                type="button"
+                onClick={() => {
+                  track("Style requested", { piece: "another industry" });
+                  openBriefWith({ message: "Could you show us what you'd make for our industry?", question: true });
+                  goToBrief();
+                }}
+                className={buttonClass("outline", "md", "text-base!")}
+              >
+                Ask us
+              </button>
+            </div>
           )}
+          <p role="status" className="sr-only">
+            {asking && "Don't see your industry? Ask us, right after the filters. "}
+            {countOf(view, list.length)}
+            {isFiltered(view) && ` in ${titleOf(view)}`}
+          </p>
+
+          <div key={turn} ref={results} id="library-pieces" role="tabpanel" aria-labelledby={`library-tab-${view.tab}`} data-mine={mine || undefined} className="library-results">
+            {isEverything(view) ? (
+              <Shelves entrance={turn > 0} onSeeAll={(tab) => choose({ tab }, { all: true })} />
+            ) : (
+              <>
+                {mine || isFiltered(view) ? (
+                  <ResultsLine view={view} list={list} onClear={() => choose({ kind: null, industry: null })} />
+                ) : (
+                  <h3 className="sr-only">{titleOf(view)}</h3>
+                )}
+                {view.tab === "sample-edits" && <p className="library-note">{SAMPLES}</p>}
+                <Grid items={items} list={list} on={on} label={titleOf(view)} entrance part={first} ask={folded ? undefined : ask} />
+                {list.length > SHORT && (
+                  <div className="library-more">
+                    {folded ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          track("Library expanded", { pieces: list.length });
+                          // (the keyboard goes to the first of the new ones)
+                          change({ ...shown, all: true }, () => results.current?.querySelectorAll<HTMLElement>("[data-piece]")[first]?.focus({ preventScroll: true }));
+                        }}
+                        className={buttonClass("outline", "lg", "text-base!")}
+                      >
+                        Show all {countOf(view, list.length)}
+                      </button>
+                    ) : (
+                      <button type="button" onClick={() => change({ ...shown, all: false }, () => toFilters())} className="library-text-button">
+                        Show less
+                      </button>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
         {/* (a list that ends with the tile above needs no second question) */}
         {(isEverything(view) || folded) && <Closer picks={picks} />}
