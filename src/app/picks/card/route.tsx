@@ -5,6 +5,7 @@ import { piecesFrom } from "@/content/library";
 import { LIMITS } from "@/lib/validate";
 import { INK, MUTED, Name, PAPER, size, stillFor } from "../../library/og";
 import { ogFonts } from "../../og-fonts";
+import { asJpeg } from "../../og-jpeg";
 
 // The preview card shown when a shortlist is shared: how many pieces, and the pieces themselves, laid out as on the page
 // and running off the foot of the card. /picks/card?p=<id>,<id>
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
       return { id: p.id, src: await stillFor(p.id), width, height: Math.round(width / shapeOf(p)) };
     }),
   );
-  return new ImageResponse(
+  const card = new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", justifyContent: "space-between", padding: "56px 72px 0", overflow: "hidden", background: INK, color: PAPER, fontFamily: "Outfit" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 416, height: 518 }}>
@@ -46,4 +47,5 @@ export async function GET(request: Request) {
     ),
     { ...size, fonts: await ogFonts() },
   );
+  return asJpeg(card);
 }

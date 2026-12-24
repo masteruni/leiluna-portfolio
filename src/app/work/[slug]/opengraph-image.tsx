@@ -4,12 +4,13 @@ import { ImageResponse } from "next/og";
 import { caseLook, titleLines } from "@/components/caseLook";
 import { getProject, projects } from "@/content/projects";
 import { ogFonts } from "../../og-fonts";
+import { asJpeg } from "../../og-jpeg";
 
 // The preview card shown when a case study is shared (WhatsApp, LinkedIn, iMessage, Slack…): the opening of its page in
 // small. The client's own colour, the result as the headline, the numbers (or what was made) and the client's own screen.
 export const alt = "Leiluna Studio case study";
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export { contentType } from "../../og-jpeg";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -34,13 +35,13 @@ const dim = (hex: string, share: number) =>
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = getProject(slug);
-  if (!p) return new ImageResponse(<div style={{ width: "100%", height: "100%", display: "flex", background: "#050506" }} />, size);
+  if (!p) return asJpeg(new ImageResponse(<div style={{ width: "100%", height: "100%", display: "flex", background: "#050506" }} />, size));
   const { over, films } = caseLook(p);
   const [bright, dark] = p.palette;
   const [img, fonts] = await Promise.all([cover(p.slug), ogFonts()]);
   const day = over === "over-day";
 
-  return new ImageResponse(
+  const card = new ImageResponse(
     (
       <div
         style={{
@@ -88,4 +89,5 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     ),
     { ...size, fonts },
   );
+  return asJpeg(card);
 }

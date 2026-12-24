@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { site, stats } from "@/content/site";
 import { ogFonts } from "./og-fonts";
+import { asJpeg } from "./og-jpeg";
 
 // The preview card shown when the site link is shared (WhatsApp, LinkedIn, iMessage, Slack…). It leads with what the
 // studio does, in the site's own headline, and shows real work: three reel stills from the Library, fanned like
@@ -10,7 +11,7 @@ import { ogFonts } from "./og-fonts";
 // WhatsApp and some apps crop to a square) holds the headline and a reel.
 export const alt = `${site.name}: social media that people stop for.`;
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export { contentType } from "./og-jpeg";
 
 const INK = "#050506";
 const PAPER = "#f6f2ef";
@@ -31,7 +32,7 @@ async function still(file: string) {
 
 export default async function OpengraphImage() {
   const [fonts, ...images] = await Promise.all([ogFonts(), ...reels.map((r) => still(r.file))]);
-  return new ImageResponse(
+  const card = new ImageResponse(
     (
       <div
         style={{
@@ -107,4 +108,5 @@ export default async function OpengraphImage() {
     ),
     { ...size, fonts },
   );
+  return asJpeg(card);
 }
