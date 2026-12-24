@@ -63,6 +63,7 @@ export function generateStaticParams() {
 // showing an empty frame first. That's deliberate: the cover has to be there the moment the page changes, to morph
 // out of its card on the homepage, and an address that isn't a project gets a real 404. The links to a case study
 // fetch it ahead of the click (`prefetch` on each), so the wait is already over by then.
+export const ensureStatic = "navigation";
 export const instant = false;
 
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {

@@ -2,11 +2,25 @@
 // request. Written once and used in three places, so they always match: the email the site sends
 // (src/app/api/send/route.ts), "Copy the brief", and the fallback that opens the visitor's own email app.
 
-export type BriefData = { name: string; email: string; brand: string; link: string; needs: string[]; timeline: string; budget: string; message: string };
+import { pieceById } from "@/content/library";
+import { site } from "@/content/site";
+
+export type BriefData = {
+  name: string;
+  email: string;
+  brand: string;
+  link: string;
+  needs: string[];
+  timeline: string;
+  budget: string;
+  message: string;
+  pieces: string[]; // ids of the Library pieces they picked
+};
 
 export const briefSubject = (b: Pick<BriefData, "brand">) => `New project${b.brand ? `: ${b.brand}` : ""}`;
 
 export function briefText(b: BriefData) {
+  const liked = b.pieces.flatMap((id) => pieceById(id) ?? []);
   return [
     `Hi Leiluna,`,
     ``,
@@ -20,6 +34,7 @@ export function briefText(b: BriefData) {
     ``,
     b.message,
     ``,
+    ...(liked.length ? [`We like the style of:`, ...liked.map((p) => `- ${p.title} (${site.url}/library/${p.id})`), ``] : []),
     `Thanks!`,
   ]
     .filter((l, i, all) => !(l === "" && all[i - 1] === ""))

@@ -1,12 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useLenis } from "lenis/react";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from "react";
 import { site } from "@/content/site";
-import { useFocusTrap } from "@/lib/focus";
 import { orbitSubject, orbitText } from "@/lib/message";
-import { closeOrbitCheck, isEmail, normalizeHandle, useOrbitCheckOpen } from "@/lib/orbitCheck";
+import { closeOrbitCheck, isEmail, normalizeHandle, openOrbitCheck, useOrbitCheckOpen } from "@/lib/orbitCheck";
+import { useOverlay } from "@/lib/overlay";
 import { newKey, send } from "@/lib/send";
 import { track } from "@/lib/track";
 import { LIMITS } from "@/lib/validate";
@@ -28,16 +27,15 @@ const field =
 // written out. Opened from the hero and after Selected work.
 export function OrbitCheck() {
   const open = useOrbitCheckOpen();
-  return <AnimatePresence>{open && <Dialog />}</AnimatePresence>;
-}
-
-function Dialog() {
-  const id = useId();
-  const reduce = useReducedMotion();
-  const lenis = useLenis();
   const dialog = useRef<HTMLDivElement>(null);
   const first = useRef<HTMLInputElement>(null);
-  useFocusTrap(dialog, true);
+  useOverlay(dialog, { open, name: "audit", onClose: closeOrbitCheck, onReopen: openOrbitCheck, focus: first });
+  return <AnimatePresence>{open && <Dialog dialog={dialog} first={first} />}</AnimatePresence>;
+}
+
+function Dialog({ dialog, first }: { dialog: RefObject<HTMLDivElement | null>; first: RefObject<HTMLInputElement | null> }) {
+  const id = useId();
+  const reduce = useReducedMotion();
 
   const [handle, setHandle] = useState("");
   const [email, setEmail] = useState("");
@@ -50,23 +48,6 @@ function Dialog() {
   const key = useRef(""); // names this request, so a retry can never deliver it twice (see send.ts)
   const website = useRef<HTMLInputElement>(null); // the field only bots fill in
   const done = useRef<HTMLHeadingElement>(null);
-
-  // Focus goes to the first field as the dialog opens, and back to the button that opened it when it closes.
-  useEffect(() => {
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    first.current?.focus();
-    return () => opener?.focus({ preventScroll: true });
-  }, []);
-
-  useEffect(() => {
-    lenis?.stop();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeOrbitCheck();
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      lenis?.start();
-    };
-  }, [lenis]);
 
   // Once it has gone, keyboard and screen-reader users land on the confirmation.
   useEffect(() => {

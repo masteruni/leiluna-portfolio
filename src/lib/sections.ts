@@ -1,18 +1,18 @@
 import { recent } from "@/content/recent";
 import { testimonials } from "@/content/site";
 
-export type SectionId = "studio" | "month" | "services" | "work" | "recent" | "library" | "process" | "founders" | "testimonials" | "faq" | "contact";
+export type SectionId = "studio" | "recent" | "work" | "founders" | "month" | "services" | "library" | "process" | "testimonials" | "faq" | "contact";
 
 // The homepage in order. Section numbers ("(03)") come from this one list, so adding or removing a section
 // never leaves the numbers out of step. Recent work and Testimonials only count once they have
 // something to show.
 export const sections: { id: SectionId; label: string }[] = [
   { id: "studio", label: "The studio" },
+  ...(recent.length ? [{ id: "recent" as const, label: "Recent work" }] : []),
   { id: "work", label: "Selected work" },
   { id: "founders", label: "The founders" },
   { id: "month", label: "A month with us" },
   { id: "services", label: "Services, five orbits" },
-  ...(recent.length ? [{ id: "recent" as const, label: "Recent work" }] : []),
   { id: "library", label: "The library" },
   { id: "process", label: "How we work" },
   ...(testimonials.length ? [{ id: "testimonials" as const, label: "Kind words" }] : []),

@@ -10,7 +10,6 @@ export const screens: Screen[] = ["s", "m", "l"];
 
 // height ÷ width of each shape ("long" infographics show their top part)
 const tall: Record<PieceFormat, number> = { reel: 16 / 9, square: 1, portrait: 5 / 4, tall: 4 / 3, wide: 9 / 16, landscape: 3 / 4, long: 16 / 9 };
-export const shapeOf = (p: Piece) => `${1 / tall[p.format]}`;
 
 const CAPTION = 76; // px under each picture (.work-tile-caption)
 const GAP: Record<Screen, number> = { s: 12, m: 16, l: 20 };

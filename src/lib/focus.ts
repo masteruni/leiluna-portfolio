@@ -5,7 +5,7 @@ import { useEffect, type RefObject } from "react";
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])';
 
-// Keeps keyboard focus inside an open dialog (menu, lightbox, showreel): Tab wraps around instead of
+// Keeps keyboard focus inside an open dialog (menu, viewer, audit form): Tab wraps around instead of
 // escaping into the page behind it. Pass `active` so the trap only runs while the dialog is open, and `before` for a
 // button outside the dialog that belongs to it (the header's Close button, which comes just before the menu).
 export function useFocusTrap<T extends HTMLElement>(ref: RefObject<T | null>, active: boolean, before?: RefObject<HTMLElement | null>) {

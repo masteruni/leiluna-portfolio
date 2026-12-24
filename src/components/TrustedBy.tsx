@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { recent } from "@/content/recent";
 import { clients } from "@/content/site";
+import { useAnchor } from "@/lib/anchor";
 
 // "Trusted by": the brands we've worked with. Their logos are shown as one-colour marks (white on transparent PNGs in
 // /public/clients/marks, used as a mask so CSS sets the colour). Each links to Recent work. Driven by `clients` in
@@ -21,11 +22,12 @@ function Mark({ c }: { c: Client }) {
 
 // A row that drifts sideways and loops: the list four times over, moved by half, so there's no seam.
 function Row({ list, back = false }: { list: Client[]; back?: boolean }) {
+  const anchor = useAnchor();
   return (
     <div className={`trusted-drift flex w-max ${back ? "trusted-drift-back" : ""}`}>
       {[0, 1, 2, 3].map((copy) =>
         list.map((c) => (
-          <Link key={`${c.name}-${copy}`} href={href} tabIndex={-1} className="trusted-brand flex shrink-0 items-center text-paper transition-colors duration-300 hover:text-accent">
+          <Link key={`${c.name}-${copy}`} href={href} onClick={anchor} tabIndex={-1} className="trusted-brand flex shrink-0 items-center text-paper transition-colors duration-300 hover:text-accent">
             <Mark c={c} />
             <span className="whitespace-nowrap font-display font-semibold">{"short" in c && c.short ? c.short : c.name}</span>
           </Link>

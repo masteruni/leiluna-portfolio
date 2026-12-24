@@ -13,7 +13,6 @@ import { Phases } from "@/components/Phases";
 import { RecentWork } from "@/components/RecentWork";
 import { SelectedWork } from "@/components/SelectedWork";
 import { MonthPlan } from "@/components/MonthPlan";
-import { ShowreelPlayer } from "@/components/Showreel";
 import { OrbitCheck } from "@/components/OrbitCheck";
 import { Testimonials } from "@/components/Testimonials";
 import { faqs } from "@/content/site";
@@ -33,13 +32,13 @@ export default function Home() {
         <Hero />
         <HorizonLoop />
         <Manifesto />
-        {/* the proof first: a visitor sees real client results before anything about how the studio works */}
+        {/* the work first: films made for these brands, playing, then the results, before anything about how we work */}
+        <RecentWork />
         <SelectedWork />
         {/* the people straight after the proof: "two founders, hands-on" is half the offer, so it comes early */}
         <Founders />
         <MonthPlan />
         <Orbits />
-        <RecentWork />
         <Library />
         <Phases />
         <Testimonials />
@@ -47,7 +46,6 @@ export default function Home() {
         <Dusk tuck />
         <Contact />
       </main>
-      <ShowreelPlayer />
       <OrbitCheck />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <Footer />

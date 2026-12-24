@@ -5,12 +5,14 @@ import { Loader } from "@/components/Loader";
 import { Protect } from "@/components/Protect";
 import { ScrollOrbit } from "@/components/ScrollOrbit";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { Viewer } from "@/components/viewer/Viewer";
 import { founders, profileLinks, site } from "@/content/site";
 import { themeScript } from "@/lib/theme-script";
 import "./globals.css";
 import "./styles/loader.css";
 import "./styles/hero.css";
 import "./styles/work.css";
+import "./styles/viewer.css";
 import "./styles/story.css";
 import "./styles/close.css";
 
@@ -83,6 +85,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Protect />
           {children}
           <ScrollOrbit />
+          <Viewer />
         </SmoothScroll>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
         <Analytics />

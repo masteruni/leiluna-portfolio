@@ -4,7 +4,6 @@ import { track as send } from "@vercel/analytics";
 // short and never include anything a visitor typed.
 type Events = {
   "Start project": { from: "hero" | "contact" | "menu" };
-  "Format requested": { format: string };
   "Brief sent": { services: number; timeline: string; budget: string };
   "Brief copied": Record<string, never>;
   "Brief step": { step: string };
@@ -19,7 +18,8 @@ type Events = {
   "Library piece opened": { piece: string; kind: string };
   "Library expanded": { pieces: number };
   "Style requested": { piece: string };
-  "Case study shared": { how: "share sheet" | "link copied" };
+  "Piece saved": { piece: string };
+  Shared: { what: string; how: "share sheet" | "link copied" };
   "Theme changed": { to: string };
 };
 

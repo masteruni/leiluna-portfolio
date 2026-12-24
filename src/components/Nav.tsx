@@ -9,7 +9,7 @@ import { projects } from "@/content/projects";
 import { founders, profileLinks, services, site } from "@/content/site";
 import { useAnchor, useGoToBrief } from "@/lib/anchor";
 import { setBriefOpen } from "@/lib/brief";
-import { useFocusTrap } from "@/lib/focus";
+import { leaveOverlay, useOverlay } from "@/lib/overlay";
 import { useTheme } from "@/lib/theme";
 import { useActiveSection } from "@/lib/useActiveSection";
 import { useOver } from "@/lib/useOver";
@@ -56,7 +56,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
     away.current = !visible;
     setHidden(!visible);
   }, []);
-  const lenis = useLenis(
+  useLenis(
     useCallback(
       ({ scroll }: { scroll: number }) => {
         const moved = scroll - turn.current;
@@ -71,10 +71,17 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
   );
   const anchor = useAnchor();
   const goToBrief = useGoToBrief();
+  // On to somewhere else: the menu closes, and the page it leads to takes the menu's place in the browser's history
+  // (hence `replace` on its links), so Back doesn't stop at a menu nobody asked for.
+  const leave = () => {
+    leaveOverlay();
+    setOpen(false);
+  };
 
   // The menu's main button: close the menu, open the project brief and glide to it.
   const startProject = () => {
     track("Start project", { from: "menu" });
+    leaveOverlay("#contact");
     setOpen(false);
     setBriefOpen(true);
     goToBrief();
@@ -83,7 +90,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
   // Thin line under the header: how far down the page you are.
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.3 });
-  useFocusTrap(menu, open, menuButton);
+  useOverlay(menu, { open, name: "menu", onClose: () => setOpen(false), onReopen: () => setOpen(true), before: menuButton });
   // How much of the menu's moon is lit: the link being pointed at, else the section being read, else the first.
   const phase = ((pointed ?? Math.max(ids.indexOf(active ?? ""), 0)) + 1) / links.length;
 
@@ -132,18 +139,6 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
     return () => ro.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (open) lenis?.stop();
-    else lenis?.start();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || !open) return;
-      setOpen(false);
-      menuButton.current?.focus();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, lenis]);
-
   return (
     <>
       <header
@@ -154,7 +149,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
           hidden && !open ? "-translate-y-full" : ""
         } ${open ? "over-night" : over} ${scrolled && !open ? "border-line bg-ink/85 backdrop-blur-lg pointer-coarse:bg-ink/95 pointer-coarse:backdrop-blur-none" : "border-transparent"}`}
       >
-        <Link href="/" aria-label={`${site.name} home`} className="group flex items-center gap-3 pointer-coarse:min-h-11 pointer-coarse:min-w-11" onClick={() => setOpen(false)}>
+        <Link href="/" aria-label={`${site.name} home`} className="group flex items-center gap-3 pointer-coarse:min-h-11 pointer-coarse:min-w-11" replace={open} onClick={leave}>
           {/* (.nav-mark: where the intro's mark lands, see Loader.tsx) */}
           <span className="nav-mark">
             <Mark width={36} height={38} priority className="h-9 w-auto" />
@@ -202,8 +197,9 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
           <Magnetic className="hidden sm:block">
             <Link
               href="/#contact"
+              replace={open}
               onClick={(e) => {
-                setOpen(false);
+                leave();
                 anchor(e);
               }}
               className="flex h-11 items-center rounded-full border border-paper/15 bg-ink/85 px-5 text-[15px] press duration-300 hover:border-brand hover:bg-brand hover:text-on-brand"
@@ -274,12 +270,13 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
                   >
                     <Link
                       href={l.href}
+                      replace
                       aria-current={active === l.id ? "location" : undefined}
                       onMouseEnter={() => setPointed(i)}
                       onFocus={() => setPointed(i)}
                       onBlur={() => setPointed(null)}
                       onClick={(e) => {
-                        setOpen(false);
+                        leave();
                         anchor(e);
                       }}
                       className="menu-link"
@@ -325,7 +322,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
                 ))}
               </div>
               {/* (a click on the founders closes the menu on the way to their section) */}
-              <div className="menu-people" onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)}>
+              <div className="menu-people" onClickCapture={(e) => (e.target as HTMLElement).closest("a") && leave()}>
                 <FoundersLine />
                 {site.available && (
                   <span className="flex items-center gap-2.5 text-[15px] text-paper/70">

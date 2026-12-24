@@ -1,3 +1,4 @@
+import { pieceById } from "@/content/library";
 import { brief as briefOptions, services, site } from "@/content/site";
 import { briefSubject, briefText, orbitSubject, orbitText } from "@/lib/message";
 import { isEmail, LIMITS, normalizeHandle } from "@/lib/validate";
@@ -74,6 +75,8 @@ export async function POST(request: Request) {
       timeline: pick(data.timeline, briefOptions.timelines),
       budget: pick(data.budget, briefOptions.budgets),
       message: typeof data.message === "string" ? data.message.trim().slice(0, LIMITS.message) : "",
+      // (only pieces that exist: the email prints their own titles, never what was sent)
+      pieces: Array.isArray(data.pieces) ? [...new Set(data.pieces as unknown[])].filter((id): id is string => typeof id === "string" && !!pieceById(id)).slice(0, LIMITS.pieces) : [],
     };
     subject = briefSubject(fields);
     text = briefText(fields);

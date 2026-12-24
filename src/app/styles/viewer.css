@@ -1,0 +1,101 @@
+/* The viewer (components/viewer/), and the same parts on a piece's own page (app/library/[id]). On a phone: the piece, what
+   it is under it, and a bar with the way on that stays in reach. On wide and on sideways screens: the piece fills the
+   screen's height, with the rest in a column beside it. */
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  display: grid;
+  grid-template: "top" auto "main" minmax(0, 1fr) "bar" auto / minmax(0, 1fr);
+}
+.viewer-top { grid-area: top; display: flex; align-items: center; gap: 0.25rem; padding: calc(env(safe-area-inset-top) + 0.375rem) 0.5rem 0.375rem; }
+.viewer-scroll { grid-area: main; overflow-y: auto; overscroll-behavior: contain; padding: 0 1rem 2rem; }
+.viewer-stage { display: grid; justify-items: center; }
+/* --shape: the piece's width ÷ height. As tall as leaves room for the bars and the title, never wider than the screen. */
+.viewer-frame {
+  --tallest: max(50svh, min(40rem, 100svh - 16.5rem));
+  position: relative;
+  width: min(100%, var(--tallest) * var(--shape));
+  aspect-ratio: var(--shape);
+  overflow: hidden;
+  border-radius: var(--r-media);
+}
+.viewer-frame[data-swipe] { touch-action: pan-y pinch-zoom; }
+.viewer-text { max-width: 36rem; margin: 1.5rem auto 0; }
+.viewer-bar {
+  grid-area: bar;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.625rem;
+  padding: 0.75rem 1rem calc(env(safe-area-inset-bottom) + 0.75rem);
+  border-top: 1px solid var(--line);
+}
+.viewer-count { display: none; }
+
+.viewer-tool { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.75rem; border-radius: 999px; font-size: 0.9375rem; white-space: nowrap; text-align: left; color: color-mix(in srgb, var(--paper) 85%, transparent); }
+.viewer-tool:hover { color: var(--paper); background: color-mix(in srgb, var(--paper) 8%, transparent); }
+
+.viewer-facts { margin-top: 1.5rem; font-size: 0.9375rem; }
+.viewer-facts > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: center; gap: 1rem; min-height: 2.75rem; padding: 0.5rem 0; border-top: 1px solid var(--line); }
+.viewer-facts dt { color: var(--muted); }
+
+@media (min-width: 1024px), (orientation: landscape) and (max-height: 540px) {
+  .viewer { grid-template: "stage top" auto "stage text" minmax(0, 1fr) "stage bar" auto / minmax(0, 1fr) clamp(18.5rem, 32vw, 27rem); }
+  .viewer-scroll { display: contents; }
+  .viewer-stage { grid-area: stage; container-type: size; align-items: center; margin: clamp(0.75rem, 3svh, 2rem) max(clamp(0.75rem, 3svh, 2rem), env(safe-area-inset-left)); }
+  .viewer-stage .viewer-frame { width: min(100cqw, 100cqh * var(--shape)); }
+  .viewer-top, .viewer-text, .viewer-bar { background: var(--ink-2); border-left: 1px solid var(--line); }
+  .viewer-top { padding-inline: 0.75rem; padding-top: 0.75rem; }
+  .viewer-text { grid-area: text; display: grid; align-content: safe end; max-width: none; margin: 0; padding: 1rem 1.5rem 1.5rem; overflow-y: auto; overscroll-behavior: contain; }
+  .viewer-bar { padding: 1rem 1.5rem; }
+  .viewer-count { display: block; grid-column: 1 / -1; font-size: 0.875rem; color: var(--muted); }
+}
+/* a phone held sideways: little height, so everything in the column is a size smaller */
+@media (orientation: landscape) and (max-height: 540px) {
+  .viewer-text { padding-inline: 1.25rem; }
+  .viewer-text h2 { font-size: 1.5rem; }
+  .viewer-bar { padding: 0.625rem 1.25rem calc(env(safe-area-inset-bottom) + 0.625rem); }
+  .viewer-count { display: none; }
+}
+@media (min-width: 1280px) and (min-height: 541px) {
+  .viewer-text { padding-inline: 2rem; }
+  .viewer-bar { padding-inline: 2rem; padding-bottom: 1.5rem; }
+}
+
+/* one piece gives way to the next */
+@media (prefers-reduced-motion: no-preference) {
+  .viewer-frame:not([data-instant]), .viewer-text:not([data-instant]) { animation: fade 0.3s var(--ease-out); }
+}
+
+/* slides: an arrow at each side, dots or two names below */
+.viewer-turn { position: absolute; top: 50%; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-top: -1.375rem; border-radius: 50%; background: rgb(5 5 6 / 0.72); color: #f6f2ef; font-size: 1.125rem; }
+.viewer-turn:hover { background: #f6f2ef; color: #050506; }
+.viewer-turn[aria-disabled] { opacity: 0.35; pointer-events: none; }
+.viewer-dots { position: absolute; inset: auto 0 0.25rem; display: flex; justify-content: center; }
+.viewer-dots button { display: grid; place-items: center; width: 1.5rem; height: 2.75rem; }
+.viewer-dots button::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 999px; background: #f6f2ef; box-shadow: 0 0 0 1px rgb(5 5 6 / 0.45); opacity: 0.6; }
+.viewer-dots [aria-current]::before { width: 1.25rem; background: var(--brand); opacity: 1; }
+.viewer-sides { position: absolute; left: 50%; bottom: 0.75rem; display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: rgb(5 5 6 / 0.85); translate: -50% 0; }
+.viewer-sides button { min-height: 2.75rem; padding: 0 1.1rem; border-radius: 999px; font-size: 0.9375rem; color: #f6f2ef; }
+.viewer-sides [aria-pressed="true"] { background: #f6f2ef; color: #050506; }
+
+/* before and after: the edit, with the original laid over its left part up to the line */
+.compare { position: absolute; inset: 0; }
+.compare-before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.compare-line { position: absolute; inset: 0 auto 0 var(--at); width: 2px; margin-left: -1px; background: #f6f2ef; pointer-events: none; }
+.compare-line::after { content: "↔"; position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: #f6f2ef; color: #050506; font-size: 1.25rem; translate: -50% -50%; }
+.compare-word { position: absolute; top: 0.75rem; padding: 0.35rem 0.85rem; border-radius: 999px; background: rgb(5 5 6 / 0.85); color: #f6f2ef; font-size: 0.9375rem; pointer-events: none; transition: opacity 0.2s ease; }
+.compare-word[data-off] { opacity: 0; }
+.compare-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y pinch-zoom; }
+.compare:has(.compare-range:focus-visible) .compare-line::after { outline: 3px solid var(--brand); outline-offset: 3px; }
+
+/* ── A piece's own page, and rows of pieces ───────────────── */
+.piece { padding-top: 6.5rem; padding-bottom: clamp(3rem, 7vw, 6rem); }
+.piece-grid { display: grid; gap: 2rem; margin-top: 1rem; }
+.piece-frame { --tallest: min(44rem, 100svh - 12rem); }
+@media (min-width: 1024px) {
+  .piece-grid { grid-template-columns: minmax(0, 1fr) clamp(21rem, 34%, 27rem); align-items: center; gap: clamp(2.5rem, 5vw, 5rem); }
+  .piece-frame { justify-self: center; }
+}
+.piece-row { display: flex; flex-wrap: wrap; gap: 2rem 1.25rem; margin-top: 2.5rem; --tall: min(28rem, 92vw); }
+.piece-row > li { width: calc(var(--tall) * var(--shape)); max-width: 100%; }

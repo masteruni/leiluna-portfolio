@@ -1,47 +1,25 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
-import { spark } from "@/lib/spark";
-import { track } from "@/lib/track";
+import { useShare } from "@/lib/share";
 import { SwapLabel, buttonClass } from "./ui";
 
-const labels = [
-  ["idle", "Share this case study"],
-  ["copied", "Link copied ✦"],
-  ["shared", "Shared ✦"],
-] as const;
-
-// Share the current page: the native share sheet on phones, "copy link" everywhere else.
-export function ShareButton({ title, text, className = "" }: { title: string; text?: string; className?: string }) {
-  const [state, setState] = useState<"idle" | "copied" | "shared">("idle");
-
-  const share = async (e: MouseEvent<HTMLButtonElement>) => {
-    spark(e);
-    const url = window.location.href;
-    try {
-      if (typeof navigator.share === "function" && navigator.canShare?.({ url })) {
-        await navigator.share({ title, text, url });
-        track("Case study shared", { how: "share sheet" });
-        setState("shared");
-      } else {
-        await navigator.clipboard.writeText(url);
-        track("Case study shared", { how: "link copied" });
-        setState("copied");
-      }
-    } catch {
-      // The person closed the share sheet: nothing to report.
-      return;
-    }
-    window.setTimeout(() => setState("idle"), 2000);
-  };
-
+// Share a page: the native share sheet on phones, "copy link" everywhere else. (Without `url`, the current page.)
+export function ShareButton({ title, text, url, what = "case study", label = "Share this case study", className = "" }: {
+  title: string;
+  text?: string;
+  url?: string;
+  what?: string; // for the analytics
+  label?: string;
+  className?: string;
+}) {
+  const [state, share] = useShare({ title, text, url, what });
+  const labels = [
+    ["idle", label],
+    ["copied", "Link copied"],
+    ["shared", "Shared"],
+  ] as const;
   return (
-    <button
-      type="button"
-      onClick={share}
-      aria-live="polite"
-      className={buttonClass("outline", "md", className)}
-    >
+    <button type="button" onClick={share} aria-live="polite" className={buttonClass("outline", "md", className)}>
       <SwapLabel current={state} labels={labels} />
     </button>
   );

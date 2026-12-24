@@ -205,7 +205,8 @@ body {
   .title-section { font-size: clamp(3.5rem, 8.2vw, 7.4rem); }
   .title-inner { font-size: clamp(3rem, 6.4vw, 5.75rem); }
 }
-.section { padding: var(--section) 1.25rem; }
+/* (the negative margin: a link to a section lands on its words, not on the empty space above them) */
+.section { padding: var(--section) 1.25rem; scroll-margin-top: calc(var(--section) * -1); }
 @media (min-width: 640px) { .section { padding-inline: 2.5rem; } }
 .section-head > .title-section { margin-top: 1.5rem; }
 .section-intro { margin-top: 1.5rem; max-width: 38rem; font-size: 1.125rem; line-height: 1.6; color: color-mix(in srgb, var(--paper) 75%, transparent); }

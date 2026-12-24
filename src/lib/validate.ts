@@ -13,5 +13,6 @@ export function normalizeHandle(input: string): string | null {
 
 export const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
 
-// The longest each free-text field may be. The inputs stop at these, and the server trims to them.
-export const LIMITS = { name: 120, email: 200, brand: 160, link: 300, message: 5000 } as const;
+// The longest each free-text field may be, and the most Library pieces a brief can carry. The inputs stop at these, and the
+// server trims to them.
+export const LIMITS = { name: 120, email: 200, brand: 160, link: 300, message: 5000, pieces: 12 } as const;

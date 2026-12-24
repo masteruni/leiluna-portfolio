@@ -7,11 +7,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, type Ref } from "react";
 import { brief as briefOptions, founders, services, site } from "@/content/site";
-import { useAnchor, useGoToBrief, wantsLessMotion } from "@/lib/anchor";
+import { useAnchor, useGoToBrief } from "@/lib/anchor";
 import { clearBriefPrefill, peekBriefPrefill, setBriefOpen, useBriefOpen, useBriefVersion } from "@/lib/brief";
 import { briefSubject, briefText, type BriefData } from "@/lib/message";
+import { clearPicks, usePicks } from "@/lib/picks";
 import { newKey, send } from "@/lib/send";
 import { spark } from "@/lib/spark";
+import { wantsLessMotion } from "@/lib/still";
 import { track } from "@/lib/track";
 import { isEmail, LIMITS } from "@/lib/validate";
 import { Eyebrow, MoonPhase } from "./Eyebrow";
@@ -65,7 +67,7 @@ function Choice({ legend, options, value, onChange }: { legend: string; options:
 }
 
 const DRAFT_KEY = "leiluna:brief";
-type Draft = BriefData;
+type Draft = Omit<BriefData, "pieces">; // (the pieces they picked are kept in lib/picks.ts)
 const empty: Draft = { name: "", email: "", brand: "", link: "", needs: [], timeline: "", budget: "", message: "" };
 
 // Where a send stands. "mailed": the site has no email service set up, so the brief was handed to the visitor's
@@ -199,7 +201,9 @@ function Brief({ onDone }: { onDone: () => void }) {
   }, [draft]);
   useEffect(clearBriefPrefill, []);
 
-  const body = useMemo(() => briefText(draft), [draft]);
+  const picks = usePicks();
+  const data = useMemo<BriefData>(() => ({ ...draft, pieces: picks.map((p) => p.id) }), [draft, picks]);
+  const body = useMemo(() => briefText(data), [data]);
   // Names this exact brief: sending it again unchanged (a retry) can never deliver it twice.
   const key = useMemo(() => (body ? newKey() : ""), [body]);
   const mailto = `mailto:${site.email}?subject=${encodeURIComponent(briefSubject(draft))}&body=${encodeURIComponent(body)}`;
@@ -287,7 +291,7 @@ function Brief({ onDone }: { onDone: () => void }) {
         // "Sending…" stays up for a moment however quick the answer, so the second tap of a double tap still lands on it
         // and not on whatever moves into its place.
         const moment = new Promise((done) => setTimeout(done, 700));
-        Promise.all([send({ kind: "brief", ...draft }, key, website.current?.value), moment]).then(([result]) => {
+        Promise.all([send({ kind: "brief", ...data }, key, website.current?.value), moment]).then(([result]) => {
           if (result === "sent" || result === "unavailable") {
             track("Brief sent", { services: needs.length, timeline: timeline || "not set", budget: budget || "not set" });
           } else {
@@ -298,6 +302,7 @@ function Brief({ onDone }: { onDone: () => void }) {
             try {
               sessionStorage.removeItem(DRAFT_KEY);
             } catch {}
+            clearPicks();
             setSending("sent");
           } else if (result === "unavailable") {
             setSending("mailed");

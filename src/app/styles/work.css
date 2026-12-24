@@ -122,9 +122,8 @@
 .work-rail { --tall: min(132vw, 34rem); }
 @media (min-width: 640px) { .work-rail { --tall: clamp(27rem, 74svh, 42rem); } }
 .work-piece { width: calc(var(--tall) * var(--size) * var(--shape)); }
-.work-piece-art { position: relative; aspect-ratio: var(--shape); overflow: hidden; border-radius: var(--r-media); background: color-mix(in oklab, #6a4c93 24%, var(--ink-2)); }
 /* a hairline over the picture, so a dark one still has an edge */
-.work-piece-art::after, .work-tile-art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+.work-tile-art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
 
 /* A tile's video sits over its poster and fades in once it's really playing, so there's never a black or empty frame. */
 .work-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.25s ease; }
