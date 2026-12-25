@@ -63,12 +63,11 @@ function write(change: Partial<State>) {
   listeners.forEach((l) => l());
 }
 
-// Whether there's anything in the brief worth coming back to. (After one has been sent, the next starts with the same
-// name and address filled in: those alone don't count.)
+// Whether there's anything in the brief worth coming back to. What it opens with doesn't count: a job post has the role
+// ticked, and often a service with it, and after one has been sent the next starts with the same name and address.
 const hasBegun = ({ draft: d, sent }: State) =>
-  d.role ||
-  d.needs.length > 0 ||
-  !!(d.timeline || d.budget || d.message) ||
+  (!d.role && d.needs.length > 0) ||
+  !!(d.roleLink || d.timeline || d.budget || d.message) ||
   (["name", "email", "brand", "link"] as const).some((k) => d[k] && d[k] !== sent?.[k]);
 const nextAfter = (sent: BriefData | null): Draft => (sent ? { ...blank, name: sent.name, email: sent.email, brand: sent.brand, link: sent.link } : blank);
 
@@ -78,7 +77,14 @@ const stepLeft = () => (hasBegun(read()) ? read().step : 0);
 const open = (to: Progress, question = false) =>
   write({ ...to, question, open: true, asked: read().asked + 1, cleared: null, ...(read().sending === "mailed" && { sending: "idle" }) });
 
-export const setBriefOpen = (on: boolean) => (on ? open({ draft: read().draft, step: stepLeft() }) : write({ open: false }));
+export const closeBrief = () => write({ open: false });
+// For a button that names neither, "Let's talk": a job post on the pages for employers, a project everywhere else. One
+// that's half done stays what it is, and so does a question they began to type.
+export function openBriefFor(employers: boolean) {
+  if (!hasBegun(read())) return openBriefWith({ role: employers });
+  const { draft, step, question } = read();
+  open({ draft, step }, question && !!draft.message.trim());
+}
 
 export type BriefPrefill = {
   need?: string; // the title of a service, ticked for them
@@ -87,7 +93,7 @@ export type BriefPrefill = {
   question?: boolean; // they have a question, which the last step asks for
 };
 export function openBriefWith({ need, message, role, question }: BriefPrefill) {
-  const d = { ...read().draft };
+  const d = { ...(hasBegun(read()) ? read().draft : nextAfter(read().sent)) }; // (one nobody has begun starts afresh)
   if (need && !d.needs.includes(need)) d.needs = [...d.needs, need];
   if (message && !d.message.includes(message)) d.message = d.message ? `${d.message}\n\n${message}` : message;
   if (role !== undefined) d.role = role;
@@ -132,7 +138,7 @@ export async function sendBrief(data: BriefData, website?: string) {
   write({ sending: "sending" });
   const result = await send({ kind: "brief", ...data }, last.key, website);
   if (result === "sent" || result === "unavailable") {
-    track("Brief sent", { services: data.needs.length, timeline: data.timeline || "not set", budget: data.budget || "not set", role: data.role });
+    track("Brief sent", { services: data.needs.length, timeline: data.timeline || "not set", budget: data.role ? "not asked" : data.budget || "not set", role: data.role });
   } else {
     track("Send failed", { form: "brief", why: result });
   }
@@ -152,7 +158,8 @@ export type Stage = "new" | "open" | "begun" | "sent";
 const stage = (s: State): Stage => (s.open ? "open" : hasBegun(s) ? "begun" : s.sent ? "sent" : "new");
 export const useBriefStage = () => useSyncExternalStore(subscribe, () => stage(read()), (): Stage => "new");
 // The pages for employers ask for a job post first, all others for a project.
-export const useForEmployers = () => usePathname().startsWith("/hire");
+export const isForEmployers = (path: string) => path.startsWith("/hire");
+export const useForEmployers = () => isForEmployers(usePathname());
 // Whether the words around the brief speak of a job post or of a project: what the page asks for, and from the first answer
 // on what the visitor has made of it. (Only for small parts: whatever uses this is drawn again at every change of page, in
 // the pages kept in the background too.)

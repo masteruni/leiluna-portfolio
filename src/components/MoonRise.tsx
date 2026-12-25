@@ -123,11 +123,14 @@ async function paint(canvas: HTMLCanvasElement) {
   gl.uniform1f(gl.getUniformLocation(prog, "uR"), parseFloat(css.width) / 2);
   gl.viewport(0, 0, off.width, off.height);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+  // Handed over as a finished picture: the browser copies a 2D canvas again for every frame it makes, as it zooms too. (The
+  // picture takes a moment to make. The one before it stays until then, unless the window has changed again meanwhile.)
+  const picture = await createImageBitmap(off);
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  if (canvas.clientWidth !== w) return false;
   canvas.width = off.width;
   canvas.height = off.height;
-  // (handed over as a finished picture: the browser copies a 2D canvas again for every frame it makes, as it zooms too)
-  canvas.getContext("bitmaprenderer")?.transferFromImageBitmap(await createImageBitmap(off));
-  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  canvas.getContext("bitmaprenderer")?.transferFromImageBitmap(picture);
   return true;
 }
 
@@ -151,7 +154,8 @@ export function MoonRise({ className = "" }: { className?: string }) {
       if (await paint(canvas)) canvas.dataset.drawn = "";
     };
     // Drawn well before it is reached, in a quiet moment (Safari has no idle callback: there, after a short pause), and
-    // never while the top of the page is starting up.
+    // never while the top of the page is starting up, or while the page glides past on its way to the brief: drawing it can
+    // hold the page still for a moment.
     const whenQuiet = () => {
       window.clearTimeout(timer);
       if (!window.requestIdleCallback) timer = window.setTimeout(draw, 200);
@@ -159,6 +163,7 @@ export function MoonRise({ className = "" }: { className?: string }) {
         idle = window.requestIdleCallback(
           () => {
             idle = 0;
+            if (document.documentElement.classList.contains("lenis-smooth")) return whenQuiet();
             draw();
           },
           { timeout: 2500 },
@@ -178,7 +183,16 @@ export function MoonRise({ className = "" }: { className?: string }) {
       timer = window.setTimeout(whenQuiet, 180);
     });
     ro.observe(canvas);
+    // Android may throw the finished picture away while another app is in front, and nothing says so: back on the page the moon
+    // is drawn again. (Whatever is there stays until then.)
+    const onBack = () => {
+      if (document.hidden) return;
+      drawnAt = 0;
+      if (near) whenQuiet();
+    };
+    document.addEventListener("visibilitychange", onBack);
     return () => {
+      document.removeEventListener("visibilitychange", onBack);
       io.disconnect();
       ro.disconnect();
       window.clearTimeout(timer);

@@ -30,7 +30,7 @@ export function PieceRow({ list, rows = [1.4, 2.2, 4.4], across = 94, large = fa
               <span className="relative block">
                 <PieceArt p={p} first={large && i === 0} sizes={`(min-width: 1280px) ${Math.round(wide.share * across)}vw, ${Math.round(Math.max(tablet.share, phone.share) * 94)}vw`} />
                 {large && p.kind === "video" && (
-                  <span aria-hidden className="piece-play">
+                  <span aria-hidden data-top={p.own || undefined} className="piece-play">
                     <Play className="size-5 fill-current" />
                   </span>
                 )}

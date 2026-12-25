@@ -27,7 +27,7 @@ export function caseLook(p: Project) {
     lead,
     rest: metrics.filter((m) => m !== lead),
     ratio: ratio ? parseFloat(ratio.value.replace(/,/g, "")) : null,
-    art: staging === "wings" ? pictures.slice(1).at(-1)?.src : undefined,
+    art: staging === "wings" ? pictures.at(-1)?.src : undefined,
     films,
     colors: { "--c1": p.palette[0], "--c2": p.palette[1] } as CSSProperties,
   };

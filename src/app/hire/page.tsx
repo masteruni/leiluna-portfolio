@@ -7,7 +7,7 @@ import { People } from "@/components/hire/People";
 import { ProfileData } from "@/components/hire/ProfileData";
 import { Roles } from "@/components/hire/Roles";
 import { Nav } from "@/components/Nav";
-import { nameOf, overview } from "@/content/hire";
+import { jobHeadline, nameOf, overview } from "@/content/hire";
 import { founders } from "@/content/site";
 import { describe } from "./describe";
 
@@ -27,7 +27,7 @@ export default function HirePage() {
           <ProfileData title={title} path="/hire" people={founders} />
         </article>
         <Dusk tuck />
-        <Contact />
+        <Contact headline={jobHeadline} />
       </main>
       <Footer />
     </>

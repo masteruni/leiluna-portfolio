@@ -4,7 +4,7 @@ import { useLenis } from "lenis/react";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { site } from "@/content/site";
-import { setBriefOpen, useAsksForJob, useBriefStage, type Stage } from "@/lib/brief";
+import { closeBrief, useAsksForJob, useBriefStage, type Stage } from "@/lib/brief";
 import { ignoreSecondTap } from "@/lib/secondTap";
 import { wantsLessMotion } from "@/lib/still";
 import { Brief } from "./brief/Brief";
@@ -20,15 +20,16 @@ import { TrustLine } from "./TrustLine";
 // asks for, whatever they answer: a line more or less up here would move the very button they're pressing.
 function Intro({ stage }: { stage: Stage }) {
   const jobPost = useAsksForJob(stage === "open" ? "new" : stage);
-  const reply = `reply within ${site.replyTime}${jobPost ? "" : " with ideas, not a sales script"}.`;
+  const reply = `reply within ${site.replyTime}${jobPost ? "" : " with our first ideas"}.`;
   if (stage === "sent") return `Your ${jobPost ? "job post" : "brief"} is with us. We ${reply}`;
   if (stage === "begun") return `Your answers are still here. Only your name and email are needed, and we ${reply}`;
   return `Four short steps, and only your name and email are needed. We ${reply}`;
 }
 
 // The finale: the moon that has been waxing down the page rises, full width, and the one thing to do stands on it. The
-// brief (components/brief/) opens in its place; after sending, the people who have it stand there instead.
-export function Contact() {
+// brief (components/brief/) opens in its place; after sending, the people who have it stand there instead. The pages for
+// employers have a `headline` of their own.
+export function Contact({ headline = ["Let’s build", "your brand."] }: { headline?: string[] }) {
   const ref = useRef<HTMLElement>(null);
   const stage = useBriefStage();
   const lenis = useLenis();
@@ -40,8 +41,8 @@ export function Contact() {
 
   // Closing the brief hands the keyboard back to the button that opens it again, and brings that button into view: at
   // the foot of a long step it is far above the screen.
-  const closeBrief = () => {
-    setBriefOpen(false);
+  const close = () => {
+    closeBrief();
     ignoreSecondTap();
     requestAnimationFrame(() => {
       const button = start.current;
@@ -59,7 +60,7 @@ export function Contact() {
       <div className="relative z-10 mx-auto w-full max-w-7xl text-center">
         <Eyebrow id="contact" className="text-paper/70" />
         <h2 className="close-headline font-display font-bold">
-          <LineReveal inView lines={["Let’s build", "your brand."]} />
+          <LineReveal inView lines={headline} />
         </h2>
         <p className="section-intro close-intro">
           <Intro stage={stage} />
@@ -83,7 +84,7 @@ export function Contact() {
           <AnimatePresence mode="wait" initial={false}>
             {(stage === "open" || stage === "sent") && (
               <div key={stage} id="project-brief">
-                {stage === "open" ? <Brief onClose={closeBrief} /> : <BriefSent />}
+                {stage === "open" ? <Brief onClose={close} /> : <BriefSent />}
               </div>
             )}
           </AnimatePresence>

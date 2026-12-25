@@ -9,7 +9,7 @@ import { useOverlay } from "@/lib/overlay";
 import { isShortcut } from "@/lib/roving";
 import { useStill } from "@/lib/still";
 import { closeViewer, pieceUrl, reopenViewer, stepViewer, tileOnShow, useViewer } from "@/lib/viewer";
-import { useWant } from "@/lib/want";
+import { useWant, wantWords } from "@/lib/want";
 import { firstSlideOf, spokenOf } from "../pieceLook";
 import { buttonClass, IconButton } from "../ui";
 import { SharePiece } from "./PieceActions";
@@ -46,10 +46,10 @@ export function Viewer() {
 }
 
 function Dialog({ dialog }: { dialog: RefObject<HTMLDivElement | null> }) {
-  const { list, index, from } = useViewer();
+  const { list, index, from, forJob } = useViewer();
   const p = list[index];
   const present = useIsPresent(); // false while it fades out: the sound stops at once
-  const want = useWant();
+  const want = useWant(forJob);
   const { note, onSave, clear } = useSavedNote();
   const [openedOn] = useState(p.id);
   const [said, setSaid] = useState(""); // for screen readers: what each step came to
@@ -174,6 +174,7 @@ function Dialog({ dialog }: { dialog: RefObject<HTMLDivElement | null> }) {
                 onSlide={showSlide}
                 glide={by !== "key"}
                 saved={{ note: i === index ? note : null, onSave }}
+                forJob={forJob}
               />
             )}
           </div>
@@ -191,7 +192,7 @@ function Dialog({ dialog }: { dialog: RefObject<HTMLDivElement | null> }) {
           </IconButton>
         )}
         <button type="button" onClick={() => want(p)} className={buttonClass("primary", "lg", "viewer-want text-base!")}>
-          I want this style
+          {wantWords(forJob)}
         </button>
         {!alone && (
           <IconButton label="Next piece" title="Next piece (right arrow key)" onClick={() => step(1, "press")} className="viewer-next size-12 text-lg">

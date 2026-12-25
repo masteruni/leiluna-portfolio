@@ -101,6 +101,8 @@
   .hero-arc, .hero-ring { animation: none; }
   .hero-tile-spare { display: none; }
 }
+/* In Windows' high contrast the shade over the wall is gone, and black letters would stand on dark pictures. */
+@media (forced-colors: active) { .hero-arc { display: none; } .hero-actions a { border: 1px solid; } }
 
 /* ── The copy ── */
 .hero-copy {
@@ -109,10 +111,9 @@
   padding: 188px 1.25rem 3rem; /* (px: the covers above the headline don't grow with the visitor's text size) */
 }
 .hero-title { align-self: stretch; margin-inline: -1.25rem; font-size: 13vw; line-height: 0.86; letter-spacing: -0.035em; }
-/* (each line is as wide as the screen, so a long word isn't cut at the sides as it leaves; on a phone the headline may
-   break as it loads, which it only does when someone has their text enlarged, and then its words don't change) */
-@media (max-width: 639.98px) { .hero-word:not([aria-hidden]) { white-space: normal; } }
-@media (min-width: 640px) { .hero-title { white-space: nowrap; } }
+/* (each line is as wide as the screen, so a long word isn't cut at the sides as it leaves; the headline may break as it
+   loads, which it only does when someone has their text enlarged, and then its words don't change) */
+.hero-word:not([aria-hidden]) { white-space: normal; }
 /* each line's mask (LineReveal.tsx) reaches past the letters, so the top of the f and the tails of the p's aren't cut */
 .hero-line { padding-block: 0.12em 0.26em; margin-bottom: -0.32em; }
 .hero-line:last-child { margin-bottom: -0.2em; }

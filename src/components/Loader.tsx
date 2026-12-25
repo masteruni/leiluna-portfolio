@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { markReady } from "@/lib/ready";
-import { INTRO_KEY } from "@/lib/theme-script";
+import { INTRO_KEY, themeScript } from "@/lib/theme-script";
 import { Crescent } from "./Crescent";
 
 // All counted from the first paint, when the moon came up: on a phone the page's scripts take a second to follow it.
@@ -52,6 +52,11 @@ export function Loader() {
   const shadow = useRef<HTMLSpanElement>(null);
   const mark = useRef<HTMLDivElement>(null);
   const started = useRef(false);
+
+  // (A 404 below /work, /library or /hire is drawn in the browser, where the script in <head> doesn't run.)
+  useLayoutEffect(() => {
+    if (!document.documentElement.dataset.theme) new Function(themeScript)();
+  }, []);
 
   // Runs exactly once. (Settings are read here rather than through hooks in the dependency list, so a re-render
   // can never restart the intro or mark it as "seen" twice.)

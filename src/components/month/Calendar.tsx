@@ -68,7 +68,8 @@ export function Calendar({ month, was, turn, sel, glide, onPick }: {
           {(week + 1) * 7 > last && (
             <div role="gridcell" aria-colspan={(week + 1) * 7 - last} className="month-notes">
               <p>
-                <span>Day {today} is today, circled in pen.</span> <span className="month-notes-dots">The dots show how far along each piece is.</span>{" "}
+                <span>{`Day ${today} is today, circled in pen. `}</span>
+                <span className="month-notes-dots">{"The dots show how far along each piece is. "}</span>
                 <span>{month.days.some(isOpen) ? "The empty frames are for your posts." : "Blank days are for stories and replies."}</span>
               </p>
             </div>

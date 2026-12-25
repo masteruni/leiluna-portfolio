@@ -11,14 +11,21 @@ import { closeViewer } from "./viewer";
 
 const videoAndGraphics = services.find((s) => s.id === "content")!.title;
 
-// "I want this style": the piece joins the visitor's picks, which the brief lists and sends along, and the brief opens
-// with the right service ticked.
-export function useWant() {
+// What a piece's pink button says and does. "I want this style": the piece joins the visitor's picks, which the brief lists
+// and sends along, and the brief opens with the right service ticked. In a viewer that was opened from a page for employers
+// (`forJob`) the piece is proof for a role, so there it asks for the job post.
+export const wantWords = (forJob?: boolean) => (forJob ? "Send us the job post" : "I want this style");
+export function useWant(forJob?: boolean) {
   const goToBrief = useGoToBrief();
   return (p: Piece) => {
-    track("Style requested", { piece: p.id });
-    addPick(p);
-    openBriefWith({ need: videoAndGraphics });
+    if (forJob) {
+      track("Start project", { from: "job post" });
+      openBriefWith({ role: true });
+    } else {
+      track("Style requested", { piece: p.id });
+      addPick(p);
+      openBriefWith({ need: videoAndGraphics });
+    }
     leaveOverlay("#contact");
     closeViewer();
     goToBrief();

@@ -54,7 +54,7 @@
 .library-pick:hover { border-color: var(--paper); }
 .library-pick-label { flex: 1; min-width: 0; padding-left: 1.125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .library-pick-arrow { flex-shrink: 0; width: 0.5rem; height: 0.5rem; margin: 0 1.25rem 0 0.75rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
-.library-pick select { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; opacity: 0; font-size: 1rem; cursor: pointer; }
+.library-pick select { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); border-radius: inherit; opacity: 0; font-size: 1rem; cursor: pointer; }
 .library-pick option { background: var(--ink-2); color: var(--paper); }
 .library-pick:has(select:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 24.37375rem) {
@@ -71,9 +71,10 @@
    short: the line below the filters has it in full. */
 .library-picks:has([data-on]) .library-pick { flex-basis: auto; }
 .library-pick:not([data-on]) { flex-shrink: 0; }
-.library-pick-clear { position: relative; flex-shrink: 0; width: 2.75rem; height: 100%; border-radius: 999px; }
+.library-pick-clear { position: relative; flex-shrink: 0; width: 2.75rem; height: 2.75rem; border-radius: 999px; }
 .library-pick-clear::before, .library-pick-clear::after { content: ""; position: absolute; left: 50%; top: 50%; width: 0.875rem; height: 1.75px; border-radius: 2px; background: currentColor; translate: -50% -50%; rotate: 45deg; }
 .library-pick-clear::after { rotate: -45deg; }
+@media (forced-colors: active) { .library-pick-clear::before, .library-pick-clear::after { background: ButtonText; } }
 .library-pick-clear:focus-visible { outline-offset: -5px; }
 
 /* With a mouse, and where the browser allows it (Chrome), the list that drops down is ours too: a small moon marks the
@@ -146,17 +147,17 @@
 /* ── The wall ─────────────────────────────────────────────── */
 /* Every tile carries its place for three screen widths (layout.ts); the media queries choose. */
 .library-grid { position: relative; height: var(--h-s); }
-.library-tile { position: absolute; left: var(--x-s); top: var(--y-s); width: var(--w-s); container-type: inline-size; }
+.library-tile { --caption: 5.5rem; position: absolute; left: var(--x-s); top: var(--y-s); width: var(--w-s); container-type: inline-size; } /* its caption's height: CAPTION in layout.ts */
 .library-tile-ask { height: var(--h-s); }
 @media (max-width: 47.99875rem) { .library-off-s { display: none; } }
 @media (min-width: 48rem) {
   .library-grid, .library-tile-ask { height: var(--h-m); }
-  .library-tile { left: var(--x-m); top: var(--y-m); width: var(--w-m); }
+  .library-tile { --caption: 7rem; left: var(--x-m); top: var(--y-m); width: var(--w-m); }
 }
 @media (min-width: 48rem) and (max-width: 79.99875rem) { .library-off-m { display: none; } }
 @media (min-width: 80rem) {
   .library-grid, .library-tile-ask { height: var(--h-l); }
-  .library-tile { left: var(--x-l); top: var(--y-l); width: var(--w-l); }
+  .library-tile { --caption: 5.75rem; left: var(--x-l); top: var(--y-l); width: var(--w-l); }
   .library-off-l { display: none; }
 }
 /* a new set of pieces comes in one tile after the other, quickly */
@@ -166,8 +167,9 @@
 .library-link { display: block; }
 /* (for the keyboard: nothing it reaches ends up behind the header and the filters) */
 .library-link, .library-save, .library-ask, .library-text-button { scroll-margin-block: 5.5rem 1rem; }
-.library-caption { display: block; height: 5.5rem; padding-top: 0.7rem; font-size: 0.9375rem; line-height: 1.35; } /* its height: CAPTION in layout.ts */
-@media (min-width: 48rem) { .library-caption { height: 5.75rem; font-size: 1rem; } }
+.library-caption { display: block; height: var(--caption); padding-top: 0.7rem; overflow: clip; font-size: 0.9375rem; line-height: 1.35; }
+.library-kind { display: block; margin-top: 0.125rem; font-size: 0.875em; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; text-wrap: balance; color: color-mix(in srgb, var(--paper) 65%, transparent); }
+@media (min-width: 48rem) { .library-caption { font-size: 1rem; } }
 @container (max-width: 14.99rem) { .library-caption-extra { display: none; } }
 /* (the narrowest, on a small phone and an upright tablet: letters a touch smaller, so that a title is whole in three lines) */
 @container (max-width: 8.4rem) { .library-title { font-size: 0.9375em; } }
@@ -190,7 +192,8 @@
 .library-link:focus-visible .library-open { visibility: visible; opacity: 1; scale: 1; }
 @media (hover: hover) and (pointer: fine) { .library-tile:hover .library-open { visibility: visible; opacity: 1; scale: 1; } }
 
-/* Save, on the corner of the picture and beside the link: the disc is smaller than the room to tap it. */
+/* Save, on a corner of the picture and beside the link: the disc is smaller than the room to tap it. A mouse finds it at the
+   top right. (On a touch screen it's always there: see below.) */
 .library-tile .library-save { position: absolute; right: 0.25rem; top: 0.25rem; }
 .library-tile .library-save, .library-tile .library-save:hover { background: none; }
 .library-save::before { content: ""; position: absolute; inset: 0.3125rem; border-radius: 50%; background: rgb(5 5 6 / 0.62); }
@@ -213,6 +216,14 @@
 .library-said > span { display: block; padding: 0.4375rem 0.75rem; border-radius: 1.0625rem; background: rgb(5 5 6 / 0.8); font-size: 0.875rem; font-weight: 500; line-height: 1.25rem; white-space: nowrap; color: var(--paper); transition: opacity 0.2s ease; }
 @container (max-width: 17rem) { .library-said > span > span { display: block; } }
 @container (max-width: 9.5rem) { .library-said { right: 0.5rem; top: 3rem; } }
+/* On a touch screen the disc is always there. It keeps to the lower left then, where the fewest pieces have words, and what
+   it says stands to its right, or above it on a small tile. */
+@media (min-width: 20rem) and (hover: none), (min-width: 20rem) and (pointer: coarse) {
+  .library-tile .library-save { inset: auto auto calc(var(--caption) + 0.25rem) 0.25rem; }
+  .library-open { left: auto; right: 0.75rem; }
+  .library-said { inset: auto auto calc(var(--caption) + 0.5625rem) 2.875rem; }
+  @container (max-width: 9.5rem) { .library-said { left: 0.5rem; bottom: calc(var(--caption) + 3rem); } }
+}
 .library-said > span[data-out] { opacity: 0; }
 @starting-style { .library-said > span { opacity: 0; } }
 /* in the shortlist: the picture of a piece that has just been taken out dims, and stays where it is until the visitor

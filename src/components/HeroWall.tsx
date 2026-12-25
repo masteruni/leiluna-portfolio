@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { pieces } from "@/content/library";
+import { stillOf } from "./pieceLook";
 
 const RINGS = 3;
 const PER_RING = 8;
@@ -15,15 +16,15 @@ const PER_RING = 8;
 // another one's is. When a reel leaves the Library the rest move up, and the places at the end go to reels that aren't
 // named here (never to a sample edit) or, if there are none, to the first ones again.
 const ORDER = [
-  "promotion-reel", "kabogera-perfect-bar-3d-ad", "sephora-haul", "lipstick-ad", "kabogera-serum-ugc", "ramen-ad", "lot-to-home", "overtrading-reel",
+  "promotion-reel", "kabogera-perfect-bar-3d-ad", "sephora-haul", "lot-to-home", "kabogera-serum-ugc", "ramen-ad", "lumiere-skincare-ad", "overtrading-reel",
   "realestate-reel", "relationship-story-reel", "kabogera-perfect-series", "md-raymundo-logo-reveal", "fenty-foundation-review", "editor-tips-reel", "kabogera-glow-app-promo", "muse-beauty-edit",
-  "dior-foundation-review", "outfit-details", "kinetic-typography", "ai-edge-meeting-notes", "lumiere-skincare-ad", "trading-reel", "masterclass-reel", "kabogera-distributor-call",
+  "dior-foundation-review", "outfit-details", "kinetic-typography", "ai-edge-meeting-notes", "street-food-menu", "trading-reel", "masterclass-reel", "kabogera-distributor-call",
 ];
 const place = (id: string) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
 
-// Vertical reels with a cover, for the wall behind the hero.
+// The reels, and any upright poster that's named above.
 const reels = pieces
-  .filter((p) => p.kind === "video" && p.format === "reel" && p.poster && (ORDER.includes(p.id) || !p.sample))
+  .filter((p) => p.format === "reel" && stillOf(p) && (ORDER.includes(p.id) || (p.kind === "video" && !p.sample)))
   .sort((a, b) => place(a.id) - place(b.id));
 
 // The reel wall behind the hero: real reel covers riding three wide arcs over the horizon, like things in orbit, bright
@@ -54,7 +55,7 @@ export function HeroWall() {
                 return (
                   <div key={n} className={`hero-tile ${phone ? "" : "hero-tile-wide"} ${spare ? "hero-tile-spare" : ""}`} style={{ "--slot": slot } as CSSProperties}>
                     <Image
-                      src={p.poster!}
+                      src={stillOf(p)!}
                       alt=""
                       fill
                       sizes="(min-aspect-ratio: 5/3) 14vw, 23vh" // the tile's width, --w in hero.css

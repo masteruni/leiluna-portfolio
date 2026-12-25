@@ -158,7 +158,7 @@
 @media (min-width: 40rem) { .month-name { padding-inline: 1rem; } }
 .month-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .month-week + .month-week { border-top: 1px solid var(--line); }
-.month-week > * + * { border-left: 1px solid var(--line); }
+.month-week > :not(:first-child) { border-left: 1px solid var(--line); }
 .month-weekdays { padding-block: 0; font-size: 0.8125rem; font-weight: 500; color: var(--muted); }
 .month-weekdays > span { padding: 0.45rem 0.4rem; }
 
@@ -231,6 +231,7 @@
 .month-detail { --tall: min(16rem, 70vw); }
 .month-top { --pad: 1rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem; min-height: calc(var(--tall) + var(--pad) * 2); padding: var(--pad); }
 .month-top > .month-facts:only-child { grid-column: 1 / -1; }
+@media (max-width: 17.5rem) { .month-top { grid-template-columns: minmax(0, 1fr); } } /* (a phone with its text set twice as large) */
 .month-piece { position: relative; display: block; align-self: start; width: calc(var(--tall) * 9 / 16); border-radius: var(--r-media); }
 .month-play { position: absolute; left: 0.6rem; bottom: 0.6rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--sheet); color: var(--paper); transition: background-color 0.2s ease, color 0.2s ease; }
 .month-date { display: grid; gap: 0.7rem; }

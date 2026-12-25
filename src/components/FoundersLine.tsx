@@ -19,6 +19,7 @@ export function FoundersLine({ align = "start", className = "" }: { align?: "sta
   return (
     <Link
       href="/#founders"
+      replace // (it takes the menu's place in the browser's history, like the menu's other links)
       onClick={anchor}
       className={`group inline-flex items-center gap-3 text-sm text-paper/60 transition-colors hover:text-paper pointer-coarse:min-h-11 ${
         align === "center" ? "flex-col justify-center text-center sm:flex-row sm:text-left" : ""

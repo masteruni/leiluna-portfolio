@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { Ref } from "react";
+import { useState, type Ref } from "react";
 import { brief as options, founders, services } from "@/content/site";
 import { editBrief, useBrief, useForEmployers } from "@/lib/brief";
 import { useRoving } from "@/lib/roving";
@@ -92,15 +92,21 @@ export function AboutYou({ nameRef, emailRef, wrong, onEdit, last }: {
 
 // The five services, as many as apply, and set apart from them the choice of someone who isn't starting a project but
 // filling a job. That one asks where the job post is, and points to the pages about the two of them for employers (unless
-// that's where they are).
+// that's where they are). Someone who came to send a job post is asked for that first, and what it covers after it.
 export function WhatYouNeed({ titleId }: { titleId: string }) {
   const { needs, role, roleLink } = useBrief().draft;
+  const [jobFirst] = useState(role); // (as they arrived: it doesn't change places under the finger that presses it)
   const forEmployers = useForEmployers();
   const roving = useRoving(services.length);
   const chip = (on: boolean) => chipClass(on, "brand", "md", "text-base! sm:px-5 sm:py-3 short:sm:py-2.5");
-  return (
+  const offered = (
     <>
-      <div role="toolbar" aria-labelledby={titleId} className="flex flex-wrap gap-2" {...roving.row}>
+      {jobFirst && (
+        <p id={`${titleId}-covers`} className={`${fieldLabel} mb-3`}>
+          What it covers
+        </p>
+      )}
+      <div role="toolbar" aria-labelledby={jobFirst ? `${titleId}-covers` : titleId} className="flex flex-wrap gap-2" {...roving.row}>
         {services.map((s, i) => {
           const on = needs.includes(s.title);
           return (
@@ -120,6 +126,11 @@ export function WhatYouNeed({ titleId }: { titleId: string }) {
           );
         })}
       </div>
+    </>
+  );
+  return (
+    <>
+      {!jobFirst && offered}
       <div className="brief-role">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <button
@@ -142,6 +153,7 @@ export function WhatYouNeed({ titleId }: { titleId: string }) {
         {role && (
           <div className="brief-role-more w-full">
             <Field
+              data-first={jobFirst || undefined}
               label="Link to the job post"
               optional
               value={roleLink}
@@ -157,6 +169,7 @@ export function WhatYouNeed({ titleId }: { titleId: string }) {
           </div>
         )}
       </div>
+      {jobFirst && offered}
     </>
   );
 }
@@ -190,12 +203,13 @@ function Choice({ label, options, value, onChange, id }: { label: string; option
   );
 }
 
+// (Nobody fills a job from a price list, so a job post is only asked for the time.)
 export function TimingAndBudget({ titleId }: { titleId: string }) {
-  const { timeline, budget } = useBrief().draft;
+  const { timeline, budget, role } = useBrief().draft;
   return (
     <div className="grid gap-8 short:gap-6">
       <Choice id={`${titleId}-when`} label="Timeline" options={options.timelines} value={timeline} onChange={(v) => editBrief({ timeline: v })} />
-      <Choice id={`${titleId}-budget`} label="Budget" options={options.budgets} value={budget} onChange={(v) => editBrief({ budget: v })} />
+      {!role && <Choice id={`${titleId}-budget`} label="Budget" options={options.budgets} value={budget} onChange={(v) => editBrief({ budget: v })} />}
     </div>
   );
 }

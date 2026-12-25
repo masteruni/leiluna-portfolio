@@ -101,7 +101,7 @@ function Player({ p, closing, focus }: { p: Piece; closing: boolean; focus: bool
       </p>
       {trouble === "failed" && (
         <div role="alert" className="absolute inset-0 grid place-content-center justify-items-center gap-4 bg-ink-2 p-6 text-center">
-          <p className="text-lg">This video didn&rsquo;t load.</p>
+          <p className="text-lg">This video didn’t load.</p>
           <button
             type="button"
             className={buttonClass("solid", "md")}
@@ -134,7 +134,7 @@ export function Film({ p, play, onPage = false, closing = false, sizes }: { p: P
       {play === "ask" && !asked && (
         <>
           {onPage && p.preview && <LoopVideo src={p.preview} />}
-          <button type="button" onClick={() => setAsked(true)} aria-label={`${words}: ${p.title}`} className="viewer-play">
+          <button type="button" onClick={() => setAsked(true)} aria-label={`${words}: ${p.title}`} data-top={p.own || undefined} className="viewer-play">
             <span className={buttonClass("solid", "lg")}>
               <Play aria-hidden className="size-5 fill-current" /> <span>{words}</span>
             </span>

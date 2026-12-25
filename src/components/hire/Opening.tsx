@@ -1,14 +1,17 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import moon from "@/assets/moons/full.webp";
-import { titleOf, type Founder } from "@/content/hire";
+import { titleOf, type Founder, type Role } from "@/content/hire";
+import { brands } from "@/content/recent";
 import { founders } from "@/content/site";
 import { CallLink } from "../CallLink";
 import { HorizonLoop } from "../HorizonLoop";
 import { LineReveal } from "../LineReveal";
+import { stillOf } from "../pieceLook";
 import { Reveal } from "../Reveal";
 import { buttonClass } from "../ui";
 import { JobPostLink } from "./JobPostLink";
+import { ProofLink } from "./ProofLink";
 
 // The two photos, in the order of `founders` in site.ts. `tall`: how tall each stands beside the other, so both heads are the
 // same size (like `crops` in Founders.tsx). `most`: as tall as it gets, in rem, before it turns soft. `name`: how far
@@ -19,10 +22,29 @@ const photos = [
   { tall: 1, most: 68, name: "18%" },
 ];
 
+const main = buttonClass("primary", "lg", "min-h-14 px-7 text-base!");
+
+// The first of the work that's waiting below: three pieces, or the pictures of the pages we looked after.
+function Covers({ role }: { role: Role }) {
+  const pages = role.stories.flatMap((p) => brands.find((b) => b.name === p.client)?.logo ?? []);
+  const covers = pages.length ? pages : role.pieces.slice(0, 3).flatMap((p) => stillOf(p) ?? []);
+  return (
+    <span aria-hidden className="hire-covers" data-round={pages.length > 0 || undefined}>
+      {covers.map((src) => (
+        <span key={src}>
+          <Image src={src} alt="" fill sizes="64px" loading="eager" className="object-cover object-top" />
+        </span>
+      ))}
+    </span>
+  );
+}
+
 // The first screen: the question from their job post and its answer, with the person it names in front of a full moon that
 // hangs low over the horizon, where the page begins. All of the entrance runs in CSS, so it shows the moment the page
 // arrives: the question first, then who it is.
-export function Opening({ ask, answer, intro, people, need }: { ask: string[]; answer: string[]; intro: string; people: Founder[]; need?: string }) {
+// Whoever opens a role's page (`role`) has had an application from us: they've written their job post already. So it offers
+// the call, and beside it the work, which is what they came to see. On /hire it's the job post that's asked for.
+export function Opening({ ask, answer, intro, people, role }: { ask: string[]; answer: string[]; intro: string; people: Founder[]; role?: Role }) {
   const pair = people.length > 1;
   const long = ask.some((line) => line.length > 13);
   return (
@@ -59,10 +81,24 @@ export function Opening({ ask, answer, intro, people, need }: { ask: string[]; a
             <p className="hire-intro">{intro}</p>
           </Reveal>
           <Reveal css y={16} delay={0.38} className="hire-actions">
-            <JobPostLink need={need} className={buttonClass("primary", "lg", "min-h-14 px-7 text-base!")}>Send us the job post</JobPostLink>
-            <CallLink from="hire" className="inline-flex min-h-11 items-center">
-              Book a free 30-min call
-            </CallLink>
+            {role ? (
+              <>
+                <CallLink from="hire" look={main}>
+                  Book a 30-min call
+                </CallLink>
+                <ProofLink className="hire-see">
+                  <Covers role={role} />
+                  {role.proof.see}
+                </ProofLink>
+              </>
+            ) : (
+              <>
+                <JobPostLink className={main}>Send us the job post</JobPostLink>
+                <CallLink from="hire" className="inline-flex min-h-11 items-center">
+                  Book a free 30-min call
+                </CallLink>
+              </>
+            )}
           </Reveal>
         </div>
       </header>

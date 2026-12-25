@@ -7,7 +7,8 @@ import type { BriefData } from "@/lib/message";
 export const stepsOf = (role: boolean, question = false) => [
   { name: "About you", title: "Who are we talking to?" },
   { name: "What you need", title: "What can we help with?" },
-  { name: "Timing & budget", title: "When, and roughly how much?" },
+  // (what a job pays is for the employer to say, and it's in their post)
+  role ? { name: "Timing", title: "When do you need someone?" } : { name: "Timing & budget", title: "When, and roughly how much?" },
   question
     ? { name: "Your question", title: "What would you like to know?" }
     : role
@@ -22,6 +23,6 @@ const list = (...parts: (string | false)[]) => parts.filter(Boolean).join(", ");
 export const answersOf = (b: Draft | BriefData) => [
   list(b.name.trim(), b.brand.trim()),
   list(b.role && brief.role, ...services.map((s) => b.needs.includes(s.title) && s.short), b.role && b.roleLink.trim().replace(/^https?:\/\/(www\.)?/, "")),
-  list(b.timeline, b.budget),
+  list(b.timeline, !b.role && b.budget),
   b.message.trim(),
 ];

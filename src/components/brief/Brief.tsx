@@ -88,7 +88,7 @@ export function Brief({ onClose }: { onClose: () => void }) {
   }, [asked, step, arrive, goToBrief]);
 
   const goTo = (n: number) => {
-    if (busy || (n > 0 && step === 0 && !contactOk())) return;
+    if (busy || (n > 0 && step === 0 && !askLast && !contactOk())) return;
     if (mailed) backToBrief();
     setDir(n > step ? 1 : -1);
     arriving.current = true;
@@ -112,7 +112,7 @@ export function Brief({ onClose }: { onClose: () => void }) {
   const contactOk = () => {
     const wrong = {
       ...nothingWrong,
-      name: name.trim() ? "" : "Add your name so we know who we're talking to.",
+      name: name.trim() ? "" : "Add your name so we know who we’re talking to.",
       email: !email.trim() ? "Add your email so we can reply to you." : !isEmail(email) ? "Check your email address for a typo." : "",
     };
     setChecked(wrong);
@@ -186,7 +186,16 @@ export function Brief({ onClose }: { onClose: () => void }) {
 
       <div className="brief-main">
         {mailed ? (
-          <HandedOver what={what} subject={subject} text={text} onDone={() => briefGone(data)} onBack={backToBrief} />
+          <HandedOver
+            what={what}
+            subject={subject}
+            text={text}
+            onDone={() => briefGone(data)}
+            onBack={() => {
+              arriving.current = true;
+              backToBrief();
+            }}
+          />
         ) : (
           <>
             <div className="brief-step-panel">
@@ -221,7 +230,7 @@ export function Brief({ onClose }: { onClose: () => void }) {
                         ? `Only your name and email are needed.${role && !askLast ? " The job post comes next." : ""}`
                         : step === 1
                           ? "Pick everything that applies."
-                          : "Skip what you're not sure about."}
+                          : "Skip what you’re not sure about."}
                     </p>
                   )}
                   <div className="brief-answers">
@@ -237,15 +246,15 @@ export function Brief({ onClose }: { onClose: () => void }) {
             {sends && failed && <NotSent what={what} subject={subject} text={text} busy={sending === "busy"} />}
 
             <div className="brief-buttons">
-              {step > 0 && (
-                <button type="button" onClick={() => goTo(step - 1)} aria-disabled={busy || undefined} className="brief-back">
+              {(step > 0 || askLast) && (
+                <button type="button" onClick={() => goTo(step > 0 ? step - 1 : LAST_STEP)} aria-disabled={busy || undefined} className="brief-back">
                   Back
                 </button>
               )}
               {/* where the answer will go, at the last moment a slip in the address can still be seen */}
               {sends && !failed && (
                 <p className="brief-note">
-                  We&apos;ll reply to <span className="text-paper">{email.trim() || "you"}</span> within {site.replyTime}.{" "}
+                  We’ll reply to <span className="text-paper">{email.trim() || "you"}</span> within {site.replyTime}.{" "}
                   <button type="button" onClick={copyBrief} className="brief-link">
                     {copied === "copied" ? "Copied" : `Copy the ${what}`}
                   </button>

@@ -29,7 +29,7 @@ export const examples: Record<string, Shown> = {
   },
   content: {
     first: ["Short-form editing (Reels, TikTok, Shorts)", "Long-form video editing", "Social graphics & carousels"],
-    shown: real(pieceById("lipstick-ad"), pieceById("promotion-reel"), pieceById("kabogera-new-look")),
+    shown: real(pieceById("ramen-ad"), pieceById("promotion-reel"), pieceById("kabogera-new-look")),
     more: { label: "See examples", href: "/#library" },
   },
   ai: {
@@ -51,7 +51,7 @@ export const examples: Record<string, Shown> = {
 export const isStory = (x: Example): x is Project => "slug" in x;
 export const pictureOf = (x: Example) => (isStory(x) ? x.cover : x.kind === "video" ? x.poster : x.src);
 
-// An example's name and the line under it: "Lipstick in violet light" and "Luxury product ad, 0:10", or a client's name
+// An example's name and the line under it: "Ramen, slurp by slurp" and "Animated restaurant ad, 0:10", or a client's name
 // and "Instagram page, 306K followers".
 export function wordsFor(x: Example): [name: string, line: string] {
   if (!isStory(x)) return [x.title, x.client ? `${x.style}, ${x.client}` : captionOf(x)];

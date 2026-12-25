@@ -16,7 +16,7 @@ export const boxOf = (p: Piece): Box => ({ id: p.id, shape: shapeOf(p) });
 // The tile that ends a list with "Want one like these?" takes whatever shape fills its row.
 export const ASK = "ask";
 
-const CAPTION: Record<Screen, number> = { s: 88, m: 92, l: 92 }; // under each picture: a title of three lines and the small line (.library-caption)
+const CAPTION: Record<Screen, number> = { s: 88, m: 112, l: 92 }; // under each picture: a title of three lines and the small line, two of those on a tablet, where the tiles are at their narrowest (.library-caption)
 const ROW = 12; // between a caption and the next picture
 const GAP: Record<Screen, number> = { s: 12, m: 16, l: 20 };
 const BAND: Record<Screen, number> = { s: 176, m: 168, l: 184 }; // the ask tile on a row of its own

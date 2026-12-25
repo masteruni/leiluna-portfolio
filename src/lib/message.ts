@@ -14,7 +14,7 @@ export type BriefData = {
   role: boolean; // they're filling a job, not starting a project
   roleLink: string; // where the job post is
   timeline: string;
-  budget: string;
+  budget: string; // (only a project has one: a brief that was turned into a job post may still hold it)
   message: string;
   pieces: string[]; // ids of the Library pieces they picked
 };
@@ -34,7 +34,7 @@ export function briefText(b: BriefData) {
     b.role && b.roleLink ? `Job post: ${b.roleLink}` : ``,
     b.needs.length ? `${b.role ? "It covers" : "What we need"}: ${b.needs.join(", ")}` : ``,
     b.timeline ? `Timeline: ${b.timeline}` : ``,
-    b.budget ? `Budget: ${b.budget}` : ``,
+    b.budget && !b.role ? `Budget: ${b.budget}` : ``,
     ``,
     b.message,
     ``,

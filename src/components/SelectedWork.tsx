@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useInView, useSpring } from "motion/react";
-import { useRef, ViewTransition } from "react";
+import { motion, useSpring } from "motion/react";
+import { ViewTransition } from "react";
 import { projects, workIntro, type Project } from "@/content/projects";
 import { openOrbitCheck } from "@/lib/orbitCheck";
 import { useStill } from "@/lib/still";
@@ -122,18 +122,6 @@ function Scene({ p }: { p: Project }) {
   );
 }
 
-// The light that runs round the edge of a button, like a moon on its orbit (work.css). It's only there while the button is
-// in sight, so off screen it costs nothing.
-function RimLight() {
-  const box = useRef<HTMLSpanElement>(null);
-  const inView = useInView(box);
-  return (
-    <span ref={box} aria-hidden className="work-rim motion-reduce:hidden">
-      {inView && <span className="work-rim-light" />}
-    </span>
-  );
-}
-
 export function SelectedWork() {
   return (
     <section id="work" className="section relative px-0!">
@@ -157,16 +145,15 @@ export function SelectedWork() {
         </StartLink>
 
         <div className="mt-6 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-lg text-paper/80">Want this for your brand? Start with a free look at your feed.</p>
+          <p className="text-lg text-balance text-paper/80">Want this for your brand? Get 3 fixes for your Instagram within 48 hours, free.</p>
           <button
             type="button"
             onClick={() => {
               track("Free audit", { from: "work" });
               openOrbitCheck();
             }}
-            className={buttonClass("outline", "lg", "relative")}
+            className={buttonClass("primary", "lg", "min-h-13 shrink-0 px-7 text-base!")}
           >
-            <RimLight />
             Get your free audit
           </button>
         </div>

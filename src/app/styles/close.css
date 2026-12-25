@@ -16,7 +16,9 @@
 }
 .close-moon canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .close-moon canvas[data-drawn] { opacity: 1; transition: opacity 0.6s ease; }
-/* the plain disc that stands in until (or instead of) the drawn one; like that one, dark well before the box ends */
+/* The plain disc that stands in until (or instead of) the drawn one; like that one, dark well before the box ends. Once the
+   drawn one covers it, it goes: its large soft fades would be painted again at every step of a pinch-zoom. */
+.close-moon:has([data-drawn]) .close-moon-disc { visibility: hidden; transition: visibility 0s 0.6s; }
 .close-moon-disc {
   position: absolute;
   top: var(--close-sky);
@@ -128,19 +130,20 @@
 .close-contact::after { content: ""; position: absolute; inset: auto 0 0; height: 22rem; background: linear-gradient(transparent, var(--ink) 82%); pointer-events: none; }
 .close-headline {
   margin-top: clamp(1.25rem, 3vh, 2rem);
-  font-size: clamp(3.2rem, min(17.4vw, 22.5svh), 14rem);
+  font-size: clamp(min(3.2rem, 17.4vw), min(17.4vw, 22.5svh), 14rem);
   line-height: 0.86;
   letter-spacing: -0.03em; /* any tighter and the letters run together */
 }
 @media (min-width: 64rem) { .close-headline { letter-spacing: -0.015em; } } /* (larger still, they need more room) */
-@media (max-height: 42rem) { .close-headline { font-size: clamp(3.2rem, min(17.4vw, 18svh), 14rem); } } /* so the button below stays in view */
+@media (max-height: 42rem) { .close-headline { font-size: clamp(min(3.2rem, 17.4vw), min(17.4vw, 18svh), 14rem); } } /* so the button below stays in view */
 /* room for the tails of letters inside each line's mask */
 .close-headline .overflow-hidden { padding-bottom: 0.24em; margin-bottom: -0.16em; }
 .close-intro { margin-inline: auto; max-width: 39rem; }
 .close-start { display: grid; justify-content: center; padding-top: clamp(3rem, 7.5svh, 4.75rem); }
-.brief-start { height: 4.5rem; gap: 1.75rem; padding: 0 0.625rem 0 2.25rem; font-size: 1.25rem; }
-@media (min-width: 40rem) { .brief-start { height: 5.25rem; gap: 2.25rem; padding: 0 0.75rem 0 2.75rem; font-size: 1.5rem; } }
+.brief-start { min-height: 4.5rem; gap: 1.75rem; padding: 0.625rem 0.625rem 0.625rem 2.25rem; font-size: 1.25rem; line-height: 1.2; text-align: left; }
+@media (min-width: 40rem) { .brief-start { min-height: 5.25rem; gap: 2.25rem; padding: 0.75rem 0.75rem 0.75rem 2.75rem; font-size: 1.5rem; } }
 @media (max-width: 23.375rem) { .brief-start { gap: 1rem; padding-left: 1.5rem; font-size: 1.125rem; } }
+@media (max-width: 16rem) { .brief-start { padding-right: 1.5rem; text-align: center; } .brief-start > :last-child { display: none; } } /* (letters twice as large: the words need the arrow's room) */
 
 /* Who answers, and the smaller ways in: on phones a list, one to a line; from tablets up, columns with a fine line between
    them. */
@@ -215,6 +218,7 @@
 
 /* the choice set apart from the services */
 .brief-role { display: grid; gap: 1.25rem; justify-items: start; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.brief-role:first-child { margin: 0 0 1.75rem; padding-top: 0; border-top: 0; } /* (a job post is asked for first) */
 .brief-role-more { transition: color 0.3s var(--ease-out), opacity 0.3s var(--ease-out), translate 0.3s var(--ease-out); }
 @starting-style { .brief-role-more { opacity: 0; translate: 0 -0.5rem; } }
 
@@ -322,8 +326,8 @@
 
 /* ── Footer ── */
 .close-footer { padding-top: clamp(2.5rem, 5vw, 4rem); }
-.close-footer-top { display: grid; gap: 2rem; border-top: 1px solid var(--line); padding-top: clamp(2rem, 4vw, 3rem); }
-.close-footer-links { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; }
+.close-footer-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; border-top: 1px solid var(--line); padding-top: clamp(2rem, 4vw, 3rem); }
+.close-footer-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
 .close-footer-links :is(a, button), .close-footer-mail {
   display: inline-flex;
   min-width: 2.75rem;

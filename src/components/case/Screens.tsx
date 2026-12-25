@@ -6,18 +6,25 @@ import { keepNumbers } from "../caseLook";
 import { PieceArt } from "../PieceArt";
 import { captionOf } from "../pieceLook";
 import { Reveal } from "../Reveal";
-import { Lens } from "../ui/lens";
 import { PieceLink } from "../viewer/PieceLink";
 import { PlayMark } from "./PlayMark";
+import { ReelList } from "./ReelList";
 
-// how wide the page is shown, and a film beside it (work.css: two columns, from a tablet or a phone on its side)
-const sizes = "(min-width: 768px) min(38vw, 33rem), (min-width: 640px) and (max-height: 480px) 38vw, 100vw";
-
-// The client's page and something we made for it, side by side at one height, each with its caption.
-export function Screens({ pictures, page }: { pictures: NonNullable<Project["gallery"]>; page?: string }) {
+// What was made for the client's page, side by side at one height, each with its caption: the best reels as a list beside
+// the page's artwork, or a film and two stills from it (`data-three`).
+export function Screens({ pictures, reels }: { pictures: NonNullable<Project["gallery"]>; reels?: Project["reels"] }) {
+  const three = pictures.length > 2;
+  // how wide each is shown (work.css): two columns, or three, from a tablet or a phone on its side
+  const across = three ? 30 : 54;
+  const sizes = `(min-width: 768px) min(${across}vw, ${three ? 26 : 46}rem), (min-width: 640px) and (max-height: 480px) ${across}vw, 100vw`;
   return (
-    <div className="case-screens">
-      {pictures.map((g) => ("piece" in g ? <Film key={g.piece} g={g} /> : <Still key={g.src} g={g} isPage={g.src === page} />))}
+    <div className="case-screens" data-three={three || undefined}>
+      {reels && (
+        <Shown caption={reels.caption}>
+          <ReelList reels={reels.top} />
+        </Shown>
+      )}
+      {pictures.map((g) => ("piece" in g ? <Film key={g.piece} g={g} sizes={sizes} /> : <Still key={g.src} g={g} sizes={sizes} />))}
     </div>
   );
 }
@@ -36,32 +43,24 @@ function Shown({ caption, more, children }: { caption: string; more?: string; ch
   );
 }
 
-// The picture of the page carries its numbers in small print: with a mouse, a magnifying glass follows the pointer so they
-// can be read, showing a sharper copy that's fetched the first time it's used. Artwork is cropped to fill the space beside it.
-function Still({ g: { src, alt, caption }, isPage }: { g: Picture; isPage: boolean }) {
+function Still({ g: { src, alt, caption }, sizes }: { g: Picture; sizes: string }) {
   return (
     <Shown caption={caption}>
-      {isPage ? (
-        <Lens className="case-screen" magnified={<Image src={src} alt="" width={941} height={1672} sizes="(min-width: 1024px) 66vw, 100vw" className="block h-auto w-full" />}>
-          <Image src={src} alt={alt} width={941} height={1672} sizes={sizes} className="block h-auto w-full" />
-        </Lens>
-      ) : (
-        <div className="case-screen case-art">
-          <Image src={src} alt={alt} fill sizes="(min-width: 768px) min(54vw, 46rem), (min-width: 640px) and (max-height: 480px) 54vw, 100vw" className="object-cover" />
-        </div>
-      )}
+      <div className="case-screen case-art">
+        <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" />
+      </div>
     </Shown>
   );
 }
 
-// A film is never cropped, as its words reach from edge to edge: it stands whole in the middle, and its own backdrop goes on
-// to either side. The whole tile plays it, in the viewer, with sound.
-function Film({ g }: { g: GalleryPiece }) {
+// A film is never cropped, as its words reach from edge to edge: it stands whole in its tile. The whole tile plays it, in the
+// viewer, with sound.
+function Film({ g, sizes }: { g: GalleryPiece; sizes: string }) {
   const p = clientPieces.find((c) => c.id === g.piece);
   if (!p) return null; // (it has left recent.ts)
   return (
     <Shown caption={g.caption} more={captionOf(p)}>
-      <PieceLink p={p} list={[p]} className="case-screen case-film group" style={{ background: g.backdrop }}>
+      <PieceLink p={p} list={[p]} className="case-screen case-film group">
         <PieceArt p={p} sizes={sizes} />
         <PlayMark p={p} />
       </PieceLink>

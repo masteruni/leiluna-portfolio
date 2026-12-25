@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { pieces, type Piece } from "@/content/library";
+import { isForEmployers } from "./brief";
+import { ignoreSecondTap } from "./secondTap";
 import { track } from "./track";
 
 // The one viewer of the site (components/viewer/Viewer.tsx, mounted once in the layout). Anything that shows a piece opens
@@ -13,8 +15,9 @@ export type ViewerState = {
   // the picture of the tile that opened it, and where it sits on screen: it flies from there into the viewer
   from: { rect: DOMRect; picture?: string } | null;
   tile: HTMLElement | null; // that tile
+  forJob: boolean; // opened from a page for employers, where a piece is proof for a role
 };
-const initial: ViewerState = { open: false, list: [], index: 0, from: null, tile: null };
+const initial: ViewerState = { open: false, list: [], index: 0, from: null, tile: null, forJob: false };
 
 // `list` and `index` stay set after closing, so the viewer keeps showing the same piece while it fades out.
 let state = initial;
@@ -31,12 +34,14 @@ export const pieceUrl = (p: Piece) => `/library/${p.id}`;
 export function openViewer(list: Piece[], piece: Piece, tile?: HTMLElement | null) {
   const art = tile && (tile.querySelector("[data-art]") ?? tile);
   track("Library piece opened", { piece: piece.id, kind: piece.kind });
+  ignoreSecondTap(); // (a double click would open the film and pause it at once)
   set({
     open: true,
     list,
     index: Math.max(list.findIndex((p) => p.id === piece.id), 0),
     from: art ? { rect: art.getBoundingClientRect(), picture: art.querySelector("img")?.currentSrc } : null,
     tile: tile ?? null,
+    forJob: isForEmployers(window.location.pathname),
   });
 }
 export const stepViewer = (by: number) => set({ index: (state.index + by + state.list.length) % state.list.length });

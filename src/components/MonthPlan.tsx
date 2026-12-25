@@ -66,7 +66,7 @@ export function MonthPlan() {
       <div className="mx-auto max-w-7xl">
         {/* centred, under the crest of the curve */}
         <SectionHead id="month" titleId="month-title" lines={["A month with us,", "day by day."]} wide className="max-lg:px-2 text-center [&_.section-intro]:mx-auto">
-          What goes out, and when, on a sample content plan. Pick any day to see what&apos;s being made for it and where each step stands.
+          What goes out, and when, on a sample content plan. Pick any day to see what’s being made for it and where each step stands.
         </SectionHead>
 
         <div className="section-body month-layout">
@@ -74,7 +74,7 @@ export function MonthPlan() {
           <div className="month-sheet month-calendar">
             <p className="month-name">
               <span className="font-display font-semibold tracking-[-0.02em]">A sample month for {month.name.toLowerCase()}</span>
-              <span className="text-[0.9375rem] text-muted">Sample plan with our own pieces</span>
+              <span className="text-[0.9375rem] text-muted">Filled with pieces we made</span>
             </p>
             <Calendar month={month} was={was} turn={turn} sel={sel} glide={!still && !byKey} onPick={tap} />
           </div>
@@ -99,7 +99,7 @@ export function MonthPlan() {
         {/* what it costs: a separate matter, since every plan is fitted to the brand */}
         <div className="month-price">
           <p className="max-w-[38rem] text-xl leading-normal text-paper/80">
-            <span className="text-paper">This is a sample month.</span> What yours holds depends on the plan. Plans start at {site.plansFrom}, and we&apos;ll fit one to you on
+            <span className="text-paper">This is a sample month.</span> What yours holds depends on the plan. Plans start at {site.plansFrom}, and we’ll fit one to you on
             a free call.
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">

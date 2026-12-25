@@ -1,6 +1,6 @@
 // The second half of a double tap lands on whatever has just taken the button's place: it would pick an answer in the next
-// step of the brief, follow a link below it, or close the window the first half opened. Called at such a change, this
-// ignores presses anywhere on the page for half a second.
+// step of the brief, follow a link below it, pause the film the first half opened, or close its window. Called at such a
+// change, this ignores presses anywhere on the page for half a second.
 const presses = ["mousedown", "click"] as const; // (the first is what puts the keyboard into a field)
 let timer = 0;
 

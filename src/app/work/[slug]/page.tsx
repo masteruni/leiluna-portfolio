@@ -23,6 +23,7 @@ import { getProject, projects, type Project } from "@/content/projects";
 import { brandOf } from "@/content/recent";
 import { site } from "@/content/site";
 import { ArrowCircle, buttonClass } from "@/components/ui";
+import { Lens } from "@/components/ui/lens";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -38,7 +39,7 @@ export const instant = false;
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const project = getProject(slug);
-  if (!project) return {};
+  if (!project) return { title: "Page not found" };
   const title = `${project.title}, ${project.client}`;
   return {
     title,
@@ -116,7 +117,11 @@ function Opening({ project, page }: { project: Project; page?: string }) {
             <ViewTransition name={`cover-${project.slug}`} share="cover-morph" default="none">
               <div className="work-screen">
                 <div className="work-screen-face">
-                  <Image src={project.cover} alt={`${project.client} on Instagram`} fill preload sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover object-top" />
+                  {/* The page's numbers are in small print: with a mouse, a magnifying glass follows the pointer so they can
+                      be read, showing a sharper copy that's fetched the first time it's used. */}
+                  <Lens className="absolute inset-0" magnified={<Image src={project.cover} alt="" fill sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover object-top" />}>
+                    <Image src={project.cover} alt={project.coverAlt ?? `${project.client} on Instagram`} fill preload sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover object-top" />
+                  </Lens>
                 </div>
               </div>
             </ViewTransition>
@@ -256,11 +261,10 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
                   </dl>
                 </div>
                 <p className="case-note">
-                  These numbers come from the client&rsquo;s Instagram page.
+                  These numbers come from the client’s Instagram page.
                   {page && (
                     <>
-                      {" "}
-                      You can{" "}
+                      {" You can "}
                       <a href={page} target="_blank" rel="noopener noreferrer" className="work-ask">
                         check them there<span className="sr-only"> (opens in a new tab)</span>
                       </a>
@@ -271,7 +275,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
               </section>
             )}
 
-            {gallery && <Screens pictures={gallery} page={project.cover} />}
+            {gallery && <Screens pictures={gallery} reels={reels} />}
 
             {reels && (
               <section aria-labelledby="reels" className="border-t border-line py-20 md:py-28">
@@ -283,10 +287,8 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
                   <ReelMoons views={reels.views} />
                 </Reveal>
                 <p className="case-note">
-                  {keepNumbers(reels.note)}{" "}
-                  <a href={reels.list} target="_blank" className="work-ask">
-                    See the list<span className="sr-only"> (opens in a new tab)</span>
-                  </a>
+                  {keepNumbers(reels.note)}
+                  {reels.onPicture && <span className="print:hidden">{` ${keepNumbers(reels.onPicture)}`}</span>}
                 </p>
               </section>
             )}
@@ -344,14 +346,16 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
           {/* (only on paper, see the print rules in work.css) */}
           <p className="case-colophon">
             {page && (
-              <>
+              <span>
                 {project.client} on Instagram: {page}
-                <br />
-              </>
+              </span>
             )}
-            {site.name}: {site.email}
-            <br />
-            This page: {site.url}/work/{project.slug}
+            <span>
+              {site.name}: {site.email}
+            </span>
+            <span>
+              {site.url}/work/{project.slug}
+            </span>
           </p>
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
         </article>

@@ -76,7 +76,7 @@ export async function POST(request: Request) {
       role,
       roleLink: role ? line(data.roleLink, LIMITS.roleLink) : "",
       timeline: pick(data.timeline, briefOptions.timelines),
-      budget: pick(data.budget, briefOptions.budgets),
+      budget: role ? "" : pick(data.budget, briefOptions.budgets),
       message: typeof data.message === "string" ? data.message.trim().slice(0, LIMITS.message) : "",
       // (only pieces that exist: the email prints their own titles, never what was sent)
       pieces: Array.isArray(data.pieces) ? [...new Set(data.pieces as unknown[])].filter((id): id is string => typeof id === "string" && !!pieceById(id)).slice(0, LIMITS.pieces) : [],

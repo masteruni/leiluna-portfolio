@@ -27,7 +27,7 @@ export function ScrollOrbit() {
       style={{ opacity, visibility }}
       onClick={toTop}
       aria-label="Back to top"
-      className={`${over} group fixed bottom-6 right-6 z-[60] hidden size-14 rounded-full bg-ink/85 text-paper transition-transform duration-300 ease-[var(--ease-out)] hover:scale-105 active:scale-[0.97] 2xl:block`}
+      className={`${over} group fixed bottom-6 right-[calc(1.5rem+var(--bar,0px))] z-[60] hidden size-14 rounded-full bg-ink/85 text-paper transition-transform duration-300 ease-[var(--ease-out)] hover:scale-105 active:scale-[0.97] 2xl:block`}
     >
       <span aria-hidden className="absolute inset-[6px] rounded-full border border-line">
         <span className="absolute -inset-px left-1/2 overflow-hidden">

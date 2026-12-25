@@ -20,11 +20,10 @@ type Props = {
   slide: number;
   onSlide: (to: number) => void;
   glide: boolean;
-  saved: ComponentProps<typeof PieceActions>["saved"];
-};
+} & Pick<ComponentProps<typeof PieceActions>, "saved" | "forJob">;
 
 // One piece in the viewer: the picture as large as the screen allows, and one column of words.
-export function ViewerPage({ p, on, closing, fade, from, landed, slide, onSlide, glide, saved }: Props) {
+export function ViewerPage({ p, on, closing, fade, from, landed, slide, onSlide, glide, saved, forJob }: Props) {
   const { pair } = p;
   const [easy] = useState(goEasy); // (asked once: a film that's playing stays when the connection is rated slower)
   // With a mouse, a press beside the picture closes the viewer.
@@ -51,7 +50,7 @@ export function ViewerPage({ p, on, closing, fade, from, landed, slide, onSlide,
         <div className="mt-5">
           <PieceAbout p={p} aboutId={on ? "viewer-about" : undefined} />
         </div>
-        <PieceActions p={p} saved={saved} className="viewer-wide" />
+        <PieceActions p={p} saved={saved} forJob={forJob} className="viewer-wide" />
       </div>
     </div>
   );

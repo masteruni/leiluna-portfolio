@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSPropertie
 import type { Piece } from "@/content/library";
 import { asPiece, brandOf, brands as ourBrands, recent as ourRecent } from "@/content/recent";
 import type { RecentData } from "@/content/recent.fixtures";
+import { clients } from "@/content/site";
 import { isShortcut } from "@/lib/roving";
 import { wantsLessMotion } from "@/lib/still";
 import { PieceArt } from "./PieceArt";
@@ -27,6 +28,9 @@ function BrandMark({ name, logo }: { name: string; logo?: string }) {
   }
   return <Image src={logo} alt="" width={36} height={36} onError={() => setFailed(true)} className="size-9 shrink-0 rounded-full border border-line object-cover" />;
 }
+
+// "MD Raymundo Consulting Services" doesn't fit beside its logo; "MD Raymundo" does (`short` in site.ts).
+const shortName = (name?: string) => clients.find((c) => c.name === name)?.short ?? name;
 
 function Card({ p, list, date, logo, index, stop, onFocus }: {
   p: Piece;
@@ -60,7 +64,7 @@ function Card({ p, list, date, logo, index, stop, onFocus }: {
           <span className="mt-2.5 flex min-w-0 items-center gap-2.5 text-[0.9375rem] leading-snug">
             <BrandMark name={p.client ?? ""} logo={logo} />
             <span className="min-w-0">
-              <span className="block truncate">{p.client}</span>
+              <span className="block truncate">{shortName(p.client)}</span>
               <span className="sr-only">, </span>
               <span className="block truncate tabular-nums text-paper/65">
                 {captionOf(p)}
@@ -133,7 +137,7 @@ export function RecentWork() {
   return (
     <section id="recent" className="section work-recent relative px-0!">
       <SectionHead id="recent" lines={["Fresh off", "the timeline."]} className="work-recent-head">
-        The latest films and reels we made for clients.
+        The latest pieces we made for clients.
       </SectionHead>
 
       <div className="work-recent-row" data-start={edge.start || undefined}>

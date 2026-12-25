@@ -71,7 +71,7 @@ export const recent: RecentPiece[] = [
     about: "One prompt is typed into an AI chat, and a page of rough notes becomes a recap email with everyone’s task marked.",
     src: "/recent/ai-edge-meeting-notes-prompt-v2.mp4",
     preview: "/recent/ai-edge-meeting-notes-prompt-preview.mp4",
-    poster: "/recent/ai-edge-meeting-notes-prompt-poster.webp",
+    poster: "/recent/ai-edge-meeting-notes-prompt-poster-v2.webp",
     duration: "0:22",
     date: "Nov 2026",
   },

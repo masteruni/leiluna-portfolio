@@ -59,7 +59,7 @@ export function TrustedBy() {
   useEffect(() => {
     const el = rows.current;
     if (!el) return;
-    const io = new IntersectionObserver((seen) => el.toggleAttribute("data-away", !seen.at(-1)!.isIntersecting), { rootMargin: "10% 0px" });
+    const io = new IntersectionObserver((seen) => el.toggleAttribute("data-away", !seen.at(-1)!.isIntersecting));
     io.observe(el);
     return () => io.disconnect();
   }, []);

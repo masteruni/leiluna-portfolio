@@ -222,6 +222,10 @@ Most sections are a single column or an asymmetric two-column split (text beside
 
 One section pins while the visitor scrolls through its content (the service orbits, on wide screens), and the Questions headline keeps its place beside the list. On screens shorter than 760px (`short`), pinned sections and the menu tighten so nothing falls below the fold. Touch targets are at least 2.75rem tall on coarse pointers. Breakpoints are Tailwind's defaults: 640, 768, 1024 and 1280px.
 
+**The Large Text Rule.** Everything stays readable with the visitor's text set twice as large, on a phone too: columns are `minmax(0, 1fr)`, buttons and headlines may wrap, long words may break, and a phone set like that is narrower than 17.5rem (`@media (max-width: 17.5rem)`), where things side by side go below each other.
+
+**The Held Page Rule.** While a layer is open, nothing behind it moves: the page is locked where it was and keeps the scrollbar's room free (`--bar`, `lib/overlay.ts`).
+
 ## Elevation & Depth
 
 Flat, lit by glow. Surfaces sit on the page without shadows; a raised surface is told apart by a slightly lighter ink and a hairline border. Depth comes from light instead: radial pink glows behind objects, the lit horizon, and a faint, still film grain over everything (left out on touch screens).
@@ -245,7 +249,7 @@ Soft and round, with no sharp corners anywhere. Every control is a full pill (99
 
 Borders are a single 1px hairline at 10% of the text colour. There are no thick or coloured side borders. Form fields are the exception to the pill: they have no box at all, only a 1px line along the bottom, at 50% of the text colour.
 
-The recurring geometry is the circle and its parts: crescents (the mark, the phase markers), full orbits (services, the scroll indicator, the light circling a button's rim), a round window onto real work at the centre of the service orbits and long shallow arcs (the horizon that closes the hero, the curved edges of the paper sections, the moon that rises in the contact section).
+The recurring geometry is the circle and its parts: crescents (the mark, the phase markers), full orbits (services, the scroll indicator), a round window onto real work at the centre of the service orbits and long shallow arcs (the horizon that closes the hero, the curved edges of the paper sections, the moon that rises in the contact section).
 
 Wherever the moon itself is shown (the founders, how we work, the services, the menu) it is the same moon: still pictures drawn once by `src/assets/moons/draw.py`, one cratered ground under a light that moves. The contact section's is the same kind of surface seen up close, in Eclipse Pink.
 
@@ -256,11 +260,10 @@ Soft and tactile: fully rounded, quick to respond, and physical when pressed.
 ### Buttons
 - **Shape:** full pill (9999px). Three sizes: small (0.5rem 1rem, 12px text), medium (0.625rem 1.25rem, 14px), large (0.875rem 1.5rem, 14px).
 - **Primary:** Eclipse Pink fill with dark text; the one main action in a section. On hover it swaps to Moonlight with ink text.
-- **Solid:** Moonlight fill with ink text, for a strong action on a busy or pink background. On hover it swaps to pink. The contact section's "Start a project" is the deliberate exception to the pink main action: it stands on the pink moon, so it is Moonlight.
+- **Solid:** Moonlight fill with ink text, for a strong action on a busy or pink background. On hover it swaps to pink. The contact section's "Start a project" is the deliberate exception to the pink main action: it stands on the pink moon, so it is Moonlight. On the pages for employers the same button reads "Send us the job post".
 - **Outline:** a hairline border and 80% text, for a secondary action beside a primary one. On hover the border and text go to full Moonlight.
 - **Glass:** 70% ink with a backdrop blur, only for buttons laid over photos and video.
 - **Press:** every button scales to 0.97 while held (160ms), so a tap is felt as it lands. Disabled buttons drop to 30% opacity.
-- **Orbit Check:** buttons that open the free audit carry a small pink light circling their rim. No other button does.
 
 ### Chips
 - **Style:** a pill with a hairline border and 70% text, in two sizes.
@@ -280,16 +283,22 @@ Soft and tactile: fully rounded, quick to respond, and physical when pressed.
 
 ### Navigation
 - **Style:** a fixed header with the mark at the left, a pill of five section links in the centre (wide screens), and at the right one capsule with two switches (pause motion and theme; on smaller screens the first is in the menu), a "Let's talk" pill and the Menu button. On wide screens "Let's talk" is the bright one; where the section links are hidden, the Menu button is. A small pink moon rides the pill's lower edge to the section being read, and a faint Moonlight pill follows the pointer. A 1px pink gradient line along the header's bottom edge shows how far the page has been scrolled.
-- **Menu:** a full-screen layer that slides down, night in both themes, listing the sections in display type. On wide screens the moon hangs beside the list and a dark disc moves off it from name to name, a crescent at Work and full at Contact; on phones each name carries its own small phase.
+- **Menu:** a full-screen layer that slides down, night in both themes, listing the sections in display type. On wide screens the moon hangs beside the list and a dark disc moves off it from name to name, a crescent at Work and full at Contact; on phones each name carries its own small phase. Under the names stand the lead button, the ways to write or call, the founders' faces, and one quiet line for employers that links to their pages.
 
 ### Section marker
 Each section opens with a small moon beside its name in the italic serif. The moon's phase follows the section's place on the page, waxing from a thin crescent in the first section to full at the last, so the markers double as a sense of progress.
+
+### Results
+A client's numbers are set in type, as large as a headline, and where two are compared they are drawn to scale: a disc and its dot, eleven moons. A screenshot full of small print is never the proof by itself. Its numbers stand beside it as a list (the best reels, each by the first words of its caption), so they can be read on a phone, aloud and on paper.
+
+### Play sign
+A round Moonlight button at the lower left of every film's still. On the studio's own films, which have words along the bottom, it moves to the upper left.
 
 ### Arrow circle
 A circle holding an up-right arrow marks a whole card or row as a link. On hover it turns pink and rotates a quarter-turn.
 
 ### Hover extras
-With a mouse only, and always with a plain fallback for touch and keyboard: client logos name themselves in a small tooltip, the hero's numbers preview the client page they come from, a magnifying lens follows the pointer over the picture of the client's page in a case study, and in the Library and Recent work the piece under the pointer stays lit while the rest dim to half.
+With a mouse only, and always with a plain fallback for touch and keyboard: client logos name themselves in a small tooltip, the hero's numbers preview the client page they come from, a magnifying lens follows the pointer over the picture of the client's page in a case study, and in the Library and Recent work the piece under the pointer stays lit while the pictures of the rest dim to half (their words don't, so they can still be read).
 
 ### Motion
 One easing curve for everything that moves under CSS: `cubic-bezier(0.16, 1, 0.3, 1)`, at 160ms for presses, 300ms for hovers and state changes, and 500 to 700ms for entrances. Sections fade in without sliding; only headlines rise, line by line. Things that follow the pointer use springs. With reduced motion, or with the visitor's own Pause motion switch, loops stop, entrances appear in place and pointer-following effects are off.

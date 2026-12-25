@@ -4,8 +4,8 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { wantsLessMotion } from "@/lib/still";
 
 // A "680×" figure drawn to scale: the disc is the views of one reel, the small dot beside it the followers of the page it
-// was on, and the disc really is that many times the dot's area. `label` reads "2.6M views vs. 3,804 followers", and is
-// split at "vs." so each number stands on the shape it is.
+// was on, and the disc really is that many times the dot's area. `label` reads "2.6M views on one reel vs. 3,804
+// followers", and is split at "vs." so each number stands on the shape it is.
 // The first time it scrolls into view the disc grows out of the dot's size. It's full size in the page itself, so
 // without JavaScript, or with motion paused or reduced, it's simply there.
 export function ScaleDisc({ value, ratio, label }: { value: string; ratio: number; label: string }) {

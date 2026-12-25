@@ -32,7 +32,7 @@ export function CopyBox({ text, className = "" }: { text: string; className?: st
   return (
     <div className={className}>
       <label htmlFor={id} className={fieldLabel}>
-        Your browser didn&apos;t let us copy it. Here&apos;s the text, already selected.
+        Your browser didn’t let us copy it. Here’s the text, already selected.
       </label>
       <textarea
         ref={select}

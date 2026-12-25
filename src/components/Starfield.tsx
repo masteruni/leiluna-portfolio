@@ -95,15 +95,25 @@ export function Starfield() {
       return () => window.removeEventListener("resize", redraw);
     }
 
-    const page = document.documentElement.dataset;
-    let raf = requestAnimationFrame(function loop(t) {
-      if (page.overlay === undefined && page.zoomed === undefined) draw(t); // (not behind the menu, or zoomed in)
+    const page = document.documentElement;
+    let raf = 0;
+    const loop = (t: number) => {
+      draw(t);
       raf = requestAnimationFrame(loop);
-    });
+    };
+    // (not behind the menu, or zoomed in)
+    const run = () => {
+      cancelAnimationFrame(raf);
+      if (page.dataset.overlay === undefined && page.dataset.zoomed === undefined) raf = requestAnimationFrame(loop);
+    };
+    run();
+    const watch = new MutationObserver(run);
+    watch.observe(page, { attributeFilter: ["data-overlay", "data-zoomed"] });
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", move);
     return () => {
       cancelAnimationFrame(raf);
+      watch.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", move);
     };

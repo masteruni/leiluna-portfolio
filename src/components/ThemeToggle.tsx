@@ -23,6 +23,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
         const root = document.documentElement;
         root.dataset.vt = "theme";
         const vt = document.startViewTransition(() => setTheme(next));
+        vt.ready.catch(() => {}); // (skipped, if they go to another page at the same moment)
         vt.finished.finally(() => delete root.dataset.vt);
       }}
       aria-label={name}

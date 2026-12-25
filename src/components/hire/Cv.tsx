@@ -33,7 +33,7 @@ export function Cv({ role }: { role: Role }) {
             <Does items={role.does} />
           </div>
           <div>
-            <h3 className="hire-label">Certified in</h3>
+            <h3 className="hire-label">{role.certified ?? "Certified in"}</h3>
             <Certificates f={f} />
             <h3 className="hire-label">Working with us</h3>
             <p className="hire-facts">We work fully remotely with brands worldwide, and reply within {site.replyTime}.</p>

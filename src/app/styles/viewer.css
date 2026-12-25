@@ -64,17 +64,17 @@
 .piece-about { font-size: 1.0625rem; line-height: 1.6; color: color-mix(in srgb, var(--paper) 85%, transparent); }
 
 .viewer-top { grid-area: top; display: flex; align-items: center; gap: 0.25rem; min-height: 3.25rem; padding: env(safe-area-inset-top) 0.375rem 0; }
-.viewer-tools { display: flex; margin-right: auto; }
+.viewer-tools { display: flex; flex-wrap: wrap; min-width: 0; margin-right: auto; }
 .viewer-count { font-size: 0.875rem; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
 .viewer-tool { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.75rem; border-radius: 999px; font-size: 0.9375rem; white-space: nowrap; text-align: left; color: color-mix(in srgb, var(--paper) 85%, transparent); }
 .viewer-tool:hover { color: var(--paper); background: color-mix(in srgb, var(--paper) 8%, transparent); }
-.viewer-tool > svg { flex: none; }
+.viewer-tool > svg, .viewer-close { flex: none; }
 
 .viewer-bar { grid-area: bar; position: relative; display: flex; align-items: center; gap: 0.625rem; padding: 0.375rem 0.75rem calc(env(safe-area-inset-bottom) + 0.75rem); }
 /* (a line that runs on under the bar fades into it, instead of being cut in half) */
 .viewer-bar::before { content: ""; position: absolute; inset: auto 0 100%; height: 0.875rem; background: linear-gradient(to top, var(--ink), transparent); pointer-events: none; }
 .viewer-bar > button { flex: none; }
-.viewer-bar > .viewer-want { flex: 0 1 26rem; margin-inline: auto; }
+.viewer-bar > .viewer-want { flex: 0 1 26rem; min-width: 0; margin-inline: auto; white-space: normal; }
 .viewer-bar .viewer-count { display: none; }
 .viewer-want { min-height: 3rem; padding: 0.5rem 1.125rem; }
 /* (a phone with its letters set larger: Close and the arrows stay on the screen) */
@@ -82,7 +82,7 @@
   .viewer-top .viewer-count { display: none; }
   .viewer-tool { padding-inline: 0.5rem; }
   .viewer-bar { gap: 0.375rem; padding-inline: 0.375rem; }
-  .viewer-bar > .viewer-want { white-space: normal; }
+  .viewer-prev, .viewer-next { width: 56px; height: 56px; }
 }
 
 /* The line after a press on Save. On a narrow screen it lies above the bar, over the words. */
@@ -105,6 +105,7 @@
 .viewer-facts { margin-top: 1.25rem; font-size: 0.9375rem; line-height: 1.4; }
 .viewer-facts > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: 1rem; padding: 0.625rem 0; border-top: 1px solid var(--line); }
 .viewer-facts > div:has(img) { align-items: center; }
+@media (max-width: 17.5rem) { .viewer-facts > div { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; } .viewer-from > span > * { white-space: normal; } } /* (a phone with its text set twice as large) */
 .viewer-facts dt { color: var(--muted); }
 .viewer-facts dd { text-wrap: balance; }
 .viewer-story { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; font-size: 0.9375rem; color: var(--accent); }
@@ -186,6 +187,10 @@
   .viewer-play > span { width: 3.25rem; padding: 0 0 0 0.125rem; }
   .viewer-play > span > span { display: none; }
 }
+/* (our own ads end on our address, down there: the sign goes to the top, and only the sign) */
+.viewer-play[data-top] { place-items: start; }
+.viewer-play[data-top] > span { width: 3.25rem; padding: 0 0 0 0.125rem; }
+.viewer-play[data-top] > span > span { display: none; }
 .viewer-play:focus-visible { outline: none; }
 .viewer-play:focus-visible > span { outline: 2px solid var(--brand); outline-offset: 3px; }
 .viewer-wait { position: absolute; top: 0.75rem; left: 0.75rem; }
@@ -326,7 +331,7 @@
 
 /* Whose page it is (FromStudio.tsx). */
 .viewer-from { display: flex; align-items: center; gap: 0.875rem; min-height: 2.75rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 0.9375rem; line-height: 1.4; color: color-mix(in srgb, var(--paper) 70%, transparent); }
-.viewer-from > span { text-wrap: balance; }
+.viewer-from > span { min-width: 0; text-wrap: balance; }
 .viewer-from-faces { display: grid; place-items: center; min-height: 2.75rem; }
 /* (links in a line of text: easy to press, without pushing the lines apart. Their names reach up, the studio's down, so that
    neither lies over the other when they're on two lines) */
@@ -345,13 +350,14 @@
 }
 @media (min-width: 80rem) { .piece-row > li { width: var(--wide); } }
 @media (orientation: landscape) and (max-height: 580px) and (min-width: 35rem) and (max-width: 63.9375rem) { .piece-row > li { width: var(--side); } }
-.piece-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 0.75rem; font-weight: 500; line-height: 1.25; transition: color 0.3s ease; }
+.piece-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 0.75rem; font-weight: 500; line-height: 1.25; text-wrap: balance; transition: color 0.3s ease; }
 .piece-row a:hover .piece-name { color: var(--accent); }
-.piece-caption { display: block; margin-top: 0.25rem; font-size: 0.875rem; line-height: 1.4; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--paper) 65%, transparent); }
+.piece-caption { display: block; margin-top: 0.25rem; font-size: 0.875rem; line-height: 1.4; text-wrap: balance; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--paper) 65%, transparent); }
 .piece-row[data-large] .piece-name { margin-top: 1rem; font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.015em; }
 .piece-row[data-large] .piece-caption { font-size: 0.9375rem; }
 /* (as on the reels in Recent work) */
 .piece-play { position: absolute; bottom: 1rem; left: 1rem; display: grid; place-items: center; width: 3rem; height: 3rem; padding-left: 0.125rem; border-radius: 50%; background: #f6f2ef; color: #050506; transition: background-color 0.2s ease; }
+.piece-play[data-top] { top: 1rem; bottom: auto; } /* (our own ads have words along their foot) */
 .piece-row a:hover .piece-play { background: var(--brand); }
 
 /* ── A shortlist (/picks, PicksList.tsx) ──────────────────── */

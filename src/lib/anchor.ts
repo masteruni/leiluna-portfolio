@@ -4,7 +4,7 @@ import type Lenis from "lenis";
 import { useLenis } from "lenis/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, type MouseEvent } from "react";
-import { setBriefOpen } from "./brief";
+import { openBriefFor, useForEmployers } from "./brief";
 import { leaveStep } from "./steps";
 import { wantsLessMotion } from "./still";
 
@@ -39,8 +39,8 @@ export const newTab = (e: MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey ||
 
 // Links like "/#work" normally jump. On the homepage this glides to the section with Lenis instead, and the address and
 // Back work as they do for any link; the keyboard goes along, to the section's headline. On any other page the link
-// navigates as usual, except to the contact section, which nearly every page ends with. A link to the page the visitor is
-// already on (the logo on the homepage) goes to the top of it.
+// navigates as usual, except to the contact section, which nearly every page ends with. One that is only a "#proof" stays
+// on its own page. A link to the page the visitor is already on (the logo on the homepage) goes to the top of it.
 export function useAnchor() {
   const lenis = useLenis();
   const pathname = usePathname();
@@ -55,8 +55,9 @@ export function useAnchor() {
         requestAnimationFrame(toTop);
         return addStep("", e.currentTarget);
       }
-      const hash = href.startsWith("/#") ? href.slice(1) : href.startsWith("#") ? href : null;
-      if (!hash || (pathname !== "/" && hash !== "#contact")) return;
+      const own = href.startsWith("#");
+      const hash = own ? href : href.startsWith("/#") ? href.slice(1) : null;
+      if (!hash || (!own && pathname !== "/" && hash !== "#contact")) return;
       const section = onPage(hash);
       if (!section) return;
       e.preventDefault();
@@ -115,21 +116,23 @@ export function useGoToBrief() {
   );
 }
 
-// Every "Start a project" and "Let's talk": opens the project brief and goes to it. Nearly every page ends with one; from a
-// page without it (a 404) this leads to the homepage's, which is open on arrival.
+// Every "Start a project" and "Let's talk": opens the brief and goes to it (on the pages for employers it asks for a job
+// post). Nearly every page ends with one; from a page without it (a 404) this leads to the homepage's, which is open on
+// arrival.
 // For a link's or a button's onClick. `replace`: the new page takes the place of the open menu in the browser's history.
 export function useStartProject({ replace = false } = {}) {
   const goToBrief = useGoToBrief();
+  const forEmployers = useForEmployers();
   const router = useRouter();
   return useCallback(
     (e: MouseEvent) => {
       if (newTab(e)) return;
       e.preventDefault();
-      setBriefOpen(true);
+      openBriefFor(forEmployers);
       if (onPage("#contact")) goToBrief();
       else if (replace) router.replace("/#contact");
       else router.push("/#contact");
     },
-    [goToBrief, router, replace],
+    [goToBrief, forEmployers, router, replace],
   );
 }

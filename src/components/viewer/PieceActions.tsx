@@ -4,7 +4,7 @@ import { Link2 } from "lucide-react";
 import type { Piece } from "@/content/library";
 import { sharedWords, useShare } from "@/lib/share";
 import { pieceUrl } from "@/lib/viewer";
-import { useWant } from "@/lib/want";
+import { useWant, wantWords } from "@/lib/want";
 import { buttonClass, SwapLabel } from "../ui";
 import { SaveButton } from "./SaveButton";
 import { SavedNote, useSavedNote } from "./SavedNote";
@@ -31,16 +31,16 @@ export function SharePiece({ p, className = "" }: { p: Piece; className?: string
   );
 }
 
-// The three things to do with a piece, in a row: ask for its style, save it, send it to someone. (`saved`: the viewer
-// keeps the line after a press on Save itself, so it's gone with the next piece.)
-export function PieceActions({ p, saved, className = "" }: { p: Piece; saved?: Pick<ReturnType<typeof useSavedNote>, "note" | "onSave">; className?: string }) {
-  const want = useWant();
+// The three things to do with a piece, in a row: ask for its style (or send the job post, see want.ts), save it, send it to
+// someone. (`saved`: the viewer keeps the line after a press on Save itself, so it's gone with the next piece.)
+export function PieceActions({ p, saved, forJob, className = "" }: { p: Piece; saved?: Pick<ReturnType<typeof useSavedNote>, "note" | "onSave">; forJob?: boolean; className?: string }) {
+  const want = useWant(forJob);
   const own = useSavedNote();
   const { note, onSave } = saved ?? own;
   return (
     <div className={`viewer-do ${className}`}>
       <button type="button" onClick={() => want(p)} className={buttonClass("primary", "lg", "viewer-want text-base!")}>
-        I want this style
+        {wantWords(forJob)}
       </button>
       <SaveButton p={p} onSave={onSave} className="viewer-pill" />
       <SharePiece p={p} className="viewer-pill" />

@@ -8,6 +8,7 @@ import { services } from "@/content/site";
 import { useGoToBrief } from "@/lib/anchor";
 import { openBriefWith } from "@/lib/brief";
 import { usePicks } from "@/lib/picks";
+import { ignoreSecondTap } from "@/lib/secondTap";
 import { wantsLessMotion } from "@/lib/still";
 import { track } from "@/lib/track";
 import { Closer, withPicks } from "./library/Closer";
@@ -205,7 +206,7 @@ export function Library() {
 
           {asking && (
             <div className="library-other">
-              <p>Don&apos;t see your industry?</p>
+              <p>Don’t see your industry?</p>
               <button
                 type="button"
                 onClick={() => {
@@ -220,14 +221,20 @@ export function Library() {
             </div>
           )}
           <p role="status" className="sr-only">
-            {asking && "Don't see your industry? Ask us, right after the filters. "}
+            {asking && "Don’t see your industry? Ask us, right after the filters. "}
             {countOf(view, list.length)}
             {isFiltered(view) && ` in ${titleOf(view)}`}
           </p>
 
           <div key={turn} ref={results} id="library-pieces" role="tabpanel" aria-labelledby={`library-tab-${view.tab}`} data-mine={mine || undefined} className="library-results">
             {isEverything(view) ? (
-              <Shelves entrance={turn > 0} onSeeAll={(tab) => choose({ tab }, { all: true })} />
+              <Shelves
+                entrance={turn > 0}
+                onSeeAll={(tab) => {
+                  ignoreSecondTap(); // (a piece will have taken the button's place, here and at the two below)
+                  choose({ tab }, { all: true });
+                }}
+              />
             ) : (
               <>
                 {mine || isFiltered(view) ? (
@@ -243,6 +250,7 @@ export function Library() {
                       <button
                         type="button"
                         onClick={() => {
+                          ignoreSecondTap();
                           track("Library expanded", { pieces: list.length });
                           // (the keyboard goes to the first of the new ones)
                           change({ ...shown, all: true }, () => results.current?.querySelectorAll<HTMLElement>("[data-piece]")[first]?.focus({ preventScroll: true }));
@@ -252,7 +260,14 @@ export function Library() {
                         Show all {countOf(view, list.length)}
                       </button>
                     ) : (
-                      <button type="button" onClick={() => change({ ...shown, all: false }, () => toFilters())} className="library-text-button">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          ignoreSecondTap();
+                          change({ ...shown, all: false }, () => toFilters());
+                        }}
+                        className="library-text-button"
+                      >
                         Show less
                       </button>
                     )}

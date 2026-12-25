@@ -9,13 +9,14 @@ import { useLenis } from "lenis/react";
 import { projects } from "@/content/projects";
 import { founders, profileLinks, services, site } from "@/content/site";
 import { newTab, onPage, useAnchor, useStartProject } from "@/lib/anchor";
+import { useAsksForJob, useBriefStage } from "@/lib/brief";
 import { leaveOverlay, useOverlay } from "@/lib/overlay";
 import { backInPlace } from "@/lib/steps";
 import { useTheme } from "@/lib/theme";
 import { useActiveSection } from "@/lib/useActiveSection";
 import { useOver } from "@/lib/useOver";
 import { track } from "@/lib/track";
-import { CallLink, textLink } from "./CallLink";
+import { CallLink } from "./CallLink";
 import { MoonPhase } from "./Eyebrow";
 import { FoundersLine } from "./FoundersLine";
 import { Magnetic } from "./Magnetic";
@@ -23,6 +24,7 @@ import { Mark } from "./Mark";
 import { Moon } from "./MoonArt";
 import { MotionToggle } from "./MotionToggle";
 import { ThemeToggle } from "./ThemeToggle";
+import { textLink } from "./ui";
 
 // `about` is the line beside each name in the menu, read from the site's own content.
 const links = [
@@ -46,6 +48,12 @@ const bright = "bg-paper text-ink ring-paper";
 const quiet = "bg-ink/85 text-paper ring-paper/15";
 const brightOnWide = "min-[68.75rem]:bg-paper min-[68.75rem]:text-ink min-[68.75rem]:ring-paper";
 const quietOnWide = "min-[68.75rem]:bg-ink/85 min-[68.75rem]:text-paper min-[68.75rem]:ring-paper/15";
+
+// What the menu's main button opens: a project, or on the pages for employers a job post. One they've begun stays what it is.
+function StartWords() {
+  const stage = useBriefStage();
+  return useAsksForJob(stage === "sent" ? "new" : stage) ? "Send us the job post" : "Start a project";
+}
 
 // `start` is the surface the page opens on, so the header has the right colours before the scripts load.
 export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) {
@@ -97,7 +105,9 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
     ),
   );
   // (here because every page has a header)
-  useLayoutEffect(backInPlace, []);
+  const pathname = usePathname();
+  const [page] = useState(pathname); // the one this header belongs to
+  useLayoutEffect(() => backInPlace(page), [page]);
   const anchor = useAnchor();
   const openBrief = useStartProject({ replace: open });
   // On to somewhere else: the menu closes, and the page or the section it leads to takes the menu's place in the browser's
@@ -118,7 +128,6 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
     openBrief(e);
   };
   // The section being read; on a page of its own, the section that page belongs to.
-  const pathname = usePathname();
   const parent = pathname.startsWith("/work/") ? "work" : /^\/(library|picks)/.test(pathname) ? "library" : pathname.startsWith("/hire") ? "founders" : null;
   const active = useActiveSection(ids) ?? parent;
   const here = parent ? "true" : "location"; // for aria-current: a place on this page, or the part of the site it's in
@@ -126,12 +135,13 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.3 });
   useOverlay(menu, { open, name: "menu", onClose: () => setOpen(false), onReopen: () => setOpen(true), before: menuButton });
-  // The page can't be seen behind it, so a screen reader doesn't come across it either.
+  // The page can't be seen behind it, so a screen reader doesn't come across it either. (Not with `inert`: for that the
+  // browser works out the styles of the whole page again, and a tap waits for it. The keyboard stays in the menu as it is.)
   useEffect(() => {
     if (!open) return;
-    const page = document.querySelectorAll<HTMLElement>("main, footer");
-    page.forEach((el) => (el.inert = true));
-    return () => page.forEach((el) => (el.inert = false));
+    const page = document.querySelectorAll("main, footer");
+    page.forEach((el) => el.setAttribute("aria-hidden", "true"));
+    return () => page.forEach((el) => el.removeAttribute("aria-hidden"));
   }, [open]);
   // How much of the menu's moon is lit: the link being pointed at, else the section being read, else the first.
   const phase = ((pointed ?? Math.max(ids.indexOf(active ?? ""), 0)) + 1) / links.length;
@@ -254,7 +264,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
               }}
               className={`flex ${pill} px-5 ${quiet} ${open ? "" : brightOnWide}`}
             >
-              Let&apos;s talk
+              Let’s talk
             </Link>
           </Magnetic>
           <Magnetic>
@@ -352,7 +362,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
                 }}
                 className="group inline-flex min-h-14 items-center justify-between gap-6 rounded-full bg-brand py-2 pl-7 pr-2.5 text-base font-medium text-on-brand press duration-300 hover:bg-paper hover:text-ink forced-colors:border"
               >
-                Start a project
+                <StartWords />
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-paper">
                   <ArrowRight aria-hidden className="size-4 -rotate-45 transition-transform duration-300 ease-[var(--ease-out)] group-hover:rotate-0" />
                 </span>

@@ -3,7 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import type { Ref } from "react";
 import { useGoToBrief } from "@/lib/anchor";
-import { openBriefWith, setBriefOpen, startOver, undoStartOver, useAsksForJob, useBrief } from "@/lib/brief";
+import { openBriefFor, startOver, undoStartOver, useAsksForJob, useBrief } from "@/lib/brief";
 import { track } from "@/lib/track";
 import { Magnetic } from "../Magnetic";
 import { buttonClass } from "../ui";
@@ -17,13 +17,8 @@ export function StartBrief({ ref, stage }: { ref: Ref<HTMLButtonElement>; stage:
   const jobPost = useAsksForJob(stage);
   const begun = stage === "begun";
   const start = () => {
-    if (jobPost && !begun) {
-      track("Start project", { from: "job post" });
-      openBriefWith({ role: true });
-    } else {
-      track("Start project", { from: "contact" });
-      setBriefOpen(true);
-    }
+    track("Start project", { from: jobPost && !begun ? "job post" : "contact" });
+    openBriefFor(jobPost);
     goToBrief();
   };
   const second = begun ? { label: "Start over", act: startOver } : cleared ? { label: "Undo", act: undoStartOver } : null;
@@ -39,7 +34,7 @@ export function StartBrief({ ref, stage }: { ref: Ref<HTMLButtonElement>; stage:
           className="brief-start press group relative inline-flex items-center overflow-hidden rounded-full bg-paper font-semibold tracking-[-0.01em] text-ink hover:text-on-brand"
         >
           <span className="absolute inset-0 translate-y-full rounded-full bg-brand transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-y-0 group-focus-visible:translate-y-0" />
-          <span className="relative whitespace-nowrap">
+          <span className="relative sm:whitespace-nowrap">
             {begun ? `Continue your ${jobPost ? "job post" : "brief"}` : jobPost ? "Send us the job post" : "Start a project"}
           </span>
           <span className="relative grid size-13 shrink-0 place-items-center rounded-full bg-ink text-paper sm:size-15">

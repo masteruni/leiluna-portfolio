@@ -24,7 +24,7 @@ export function Stories({ stories }: { stories: Project[] }) {
 function Story({ p }: { p: Project }) {
   const { scene, lead, rest, ratio, art, colors } = caseLook(p);
   if (!lead) return null;
-  // "2.6M views vs. 3,804 followers": here the views themselves stand on the disc
+  // "2.6M views on one reel vs. 3,804 followers": here the views themselves stand on the disc
   const [views, ...others] = lead.label.split(" ");
   return (
     <Link href={`/work/${p.slug}`} prefetch style={colors} className={`hire-story group ${scene}`}>
@@ -52,7 +52,8 @@ function Story({ p }: { p: Project }) {
         <span className="hire-story-rest">
           {rest.slice(0, ratio ? 1 : 2).map((m) => (
             <span key={m.label}>
-              <b>{m.value}</b> {keepNumbers(m.label)}
+              <b>{m.value}</b>
+              {` ${keepNumbers(m.label)}`}
             </span>
           ))}
         </span>

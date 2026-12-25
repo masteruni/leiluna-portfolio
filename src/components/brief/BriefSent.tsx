@@ -47,7 +47,7 @@ export function BriefSent() {
           {sent.role ? "Job post" : "Brief"} sent.
         </h3>
         <p className="mt-4 max-w-md text-lg leading-relaxed text-paper/75 [overflow-wrap:anywhere] sm:text-xl sm:leading-relaxed">
-          Thanks, {sent.name.trim().split(/\s+/)[0]}. We&apos;ll reply to <span className="text-paper">{sent.email.trim()}</span> within {site.replyTime}.
+          Thanks, {sent.name.trim().split(/\s+/)[0]}. We’ll reply to <span className="text-paper">{sent.email.trim()}</span> within {site.replyTime}.
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
           <a

@@ -28,7 +28,7 @@ export const instant = false;
 
 export async function generateMetadata({ params }: PageProps<"/library/[id]">): Promise<Metadata> {
   const p = pieceById((await params).id);
-  if (!p) return {};
+  if (!p) return { title: "Page not found" };
   const url = `/library/${p.id}`;
   return {
     title: p.title,

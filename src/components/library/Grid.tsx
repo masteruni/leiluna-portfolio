@@ -90,14 +90,12 @@ function Tile({ p, list, on, wait }: { p: Piece; list: Piece[]; on: Wall; wait?:
         <span className="library-caption">
           <span className="library-title line-clamp-3 font-medium leading-[1.25] text-balance transition-colors duration-300 group-hover:text-accent">{whole(p.title)}</span>
           <span className="sr-only">, </span>
-          {/* (a small tile leaves out the part after the plus; where that isn't enough the words give way, never the length) */}
-          <span className="mt-0.5 flex text-[0.875em] tabular-nums tracking-[-0.02em] text-paper/65">
-            <span className="truncate">
-              {main}
-              {extra && <span className="library-caption-extra">{extra}</span>}
-              {comma}
-            </span>
-            {p.duration && <span className="ml-[0.2em] shrink-0">{p.duration}</span>}
+          {/* (a small tile leaves out the part after the plus) */}
+          <span className="library-kind">
+            {main}
+            {extra && <span className="library-caption-extra">{extra}</span>}
+            {comma}
+            {p.duration && <span className="whitespace-nowrap">{p.duration}</span>}
           </span>
         </span>
       </PieceLink>

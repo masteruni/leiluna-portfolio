@@ -6,7 +6,8 @@ export function Mark({ width, height, className = "", priority }: { width: numbe
   return (
     <>
       <Image src="/brand/mark.png" alt="" width={width} height={height} preload={priority} className={`mark-night ${className}`} />
-      <Image src="/brand/mark-ink.png" alt="" width={width} height={height} className={`mark-day ${className}`} />
+      {/* (in the header both are there from the start: it changes from one to the other as it passes over a pale section) */}
+      <Image src="/brand/mark-ink.png" alt="" width={width} height={height} loading={priority ? "eager" : undefined} className={`mark-day ${className}`} />
     </>
   );
 }

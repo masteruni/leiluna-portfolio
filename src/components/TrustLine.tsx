@@ -23,7 +23,6 @@ export function TrustLine({ align = "start", className = "" }: { align?: "start"
   if (!list.length) return null;
   const [a, b] = list.map((c) => c.short ?? c.name);
   const rest = list.length - 2;
-  const names = list.length === 1 ? a : rest > 0 ? `${a}, ${b} and ${rest} more` : `${a} and ${b}`;
 
   return (
     <Link
@@ -36,10 +35,18 @@ export function TrustLine({ align = "start", className = "" }: { align?: "start"
       <AnimatedTooltip
         items={list.flatMap((c) => (c.logo ? { name: c.name, image: c.logo } : [])).slice(0, 4)}
         className="shrink-0 gap-1.5"
+        itemClassName="max-sm:nth-4:hidden"
         imageClassName="size-7 ring-1 ring-paper/20"
       />
       <span>
-        Trusted by <span className="text-paper/85 group-hover:text-paper">{names}</span>
+        Trusted by{" "}
+        <span className="text-paper/85 group-hover:text-paper">
+          {/* (a name moves to the next line as a whole) */}
+          <span className="inline-block">{rest > 0 ? `${a},` : a}</span>
+          {b && (rest > 0 ? " " : " and ")}
+          {b && <span className="inline-block">{b}</span>}
+          {rest > 0 && ` and ${rest} more`}
+        </span>
       </span>
     </Link>
   );

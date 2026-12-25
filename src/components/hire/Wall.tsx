@@ -22,7 +22,7 @@ export function Wall({ list, across }: { list: Piece[]; across: number }) {
             <span className="relative block">
               <PieceArt p={p} sizes={`(min-width: 1024px) ${Math.round(wide[i].share * 96)}vw, (min-width: 640px) ${Math.round(tablet[i].share * 94)}vw, ${Math.round(phone[i].share * 94)}vw`} />
               {p.kind === "video" && (
-                <span aria-hidden className="piece-play">
+                <span aria-hidden data-top={p.own || undefined} className="piece-play">
                   <Play className="size-5 fill-current" />
                 </span>
               )}

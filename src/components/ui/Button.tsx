@@ -9,12 +9,14 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "reac
 //   outline  a hairline: secondary actions next to a primary one ("Back", "Show all")
 //   glass    frosted, for buttons laid over photos and video ("Sound on")
 //
+// On a phone the words may wrap: with letters set twice as large they'd run off the screen.
+//
 // Pass `href` for a link (internal paths use Next's <Link>), or leave it out for a <button>.
 
 export type ButtonVariant = "primary" | "solid" | "outline" | "glass";
 export type ButtonSize = "sm" | "md" | "lg";
 
-const base = "press inline-flex items-center justify-center gap-2 rounded-full whitespace-nowrap pointer-coarse:min-h-11 disabled:opacity-30 forced-colors:border";
+const base = "press inline-flex items-center justify-center gap-2 rounded-full text-center sm:whitespace-nowrap pointer-coarse:min-h-11 disabled:opacity-30 forced-colors:border";
 
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-brand font-medium text-on-brand hover:bg-paper hover:text-ink",

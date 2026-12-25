@@ -49,13 +49,13 @@ const plans: Plan[] = [
   {
     id: "all",
     name: "All kinds of brands",
-    reel: ["promotion-reel", "muse-beauty-edit", "ramen-ad", "trading-reel", "relationship-story-reel", "lipstick-ad", "realestate-reel", "outfit-details", "kabogera-serum-ugc", "ai-edge-meeting-notes", "lot-to-home", "kabogera-perfect-series"],
+    reel: ["promotion-reel", "muse-beauty-edit", "ramen-ad", "trading-reel", "relationship-story-reel", "kabogera-perfect-bar-3d-ad", "realestate-reel", "outfit-details", "kabogera-serum-ugc", "ai-edge-meeting-notes", "lot-to-home", "kabogera-perfect-series"],
     post: ["quote-cards", "street-food-menu", "zest-identity", "wellness-infographic", "whisk-crumb-opening", "re-edit-bungalow", "brew-and-bean-identity", "kabogera-new-look"],
   },
   {
     id: "beauty",
     name: "Beauty and fashion",
-    reel: ["sephora-haul", "muse-beauty-edit", "kabogera-perfect-bar-3d-ad", "fenty-foundation-review", "lumiere-skincare-ad", "lipstick-ad", "kabogera-serum-ugc", "outfit-details", "kabogera-glow-app-promo", "dior-foundation-review", "kabogera-perfect-series", "kabogera-distributor-call"],
+    reel: ["sephora-haul", "muse-beauty-edit", "outfit-details", "fenty-foundation-review", "lumiere-skincare-ad", "kabogera-perfect-bar-3d-ad", "kabogera-serum-ugc", "muse-beauty-edit", "kabogera-glow-app-promo", "dior-foundation-review", "kabogera-perfect-series", "kabogera-distributor-call"],
     post: ["kabogera-new-look", "wellness-infographic", "", "", "kabogera-new-look", "", "wellness-infographic"],
     industry: ["Beauty & Wellness", "Fashion"],
   },
@@ -74,8 +74,8 @@ const plans: Plan[] = [
 // A real piece in the right shape: never the studio's own, never a sample edit. (A YouTube thumbnail or a podcast cover
 // isn't a post.)
 const feed = ["reel", "portrait", "tall", "square", "long"];
-// Right shape, but not a day's reel: a six-second logo.
-const never = ["md-raymundo-logo-reveal"];
+// Right shape, but nothing you'd post on a given day: two logos.
+const never = ["md-raymundo-logo-reveal", "resilience-phoenix"];
 const fits = (p: Piece, kind: "reel" | "post") =>
   !p.own && !p.sample && !never.includes(p.id) && (kind === "reel" ? p.kind === "video" && p.format === "reel" : p.kind === "graphic" && feed.includes(p.format));
 
@@ -150,7 +150,7 @@ function tasksOf(kind: DayKind, n: number): Task[] {
       ];
     case "plan":
       return [
-        { label: "Review last month's results", before: 0 },
+        { label: "Review last month’s results", before: 0 },
         { label: "Agree content pillars and hooks", before: 0 },
         { label: "Lock the posting calendar", before: 0 },
       ];

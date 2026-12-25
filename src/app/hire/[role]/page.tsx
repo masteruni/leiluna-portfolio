@@ -9,7 +9,7 @@ import { Opening } from "@/components/hire/Opening";
 import { ProfileData } from "@/components/hire/ProfileData";
 import { Proof } from "@/components/hire/Proof";
 import { Nav } from "@/components/Nav";
-import { answerOf, getRole, hrefOf, nameOf, roles } from "@/content/hire";
+import { answerOf, getRole, hrefOf, jobHeadline, nameOf, roles } from "@/content/hire";
 import { describe } from "../describe";
 
 // One finished page per role, so opening one waits for the whole page and an address that isn't a role gets a real 404. The
@@ -23,7 +23,7 @@ export const instant = false;
 export async function generateMetadata({ params }: PageProps<"/hire/[role]">): Promise<Metadata> {
   const { role } = await params;
   const r = getRole(role);
-  return r ? describe({ title: nameOf({ ask: r.ask, answer: answerOf(r) }), description: r.search, path: hrefOf(r) }) : {};
+  return r ? describe({ title: nameOf({ ask: r.ask, answer: answerOf(r) }), description: r.search, path: hrefOf(r) }) : { title: "Page not found" };
 }
 
 export default async function RolePage({ params }: PageProps<"/hire/[role]">) {
@@ -36,14 +36,14 @@ export default async function RolePage({ params }: PageProps<"/hire/[role]">) {
       <Nav start="over-night" />
       <main id="main">
         <article className="hire">
-          <Opening ask={r.ask} answer={answer} intro={r.intro} people={[r.founder]} need={r.need} />
+          <Opening ask={r.ask} answer={answer} intro={r.intro} people={[r.founder]} role={r} />
           <Proof role={r} />
           <Cv role={r} />
           <Colophon path={hrefOf(r)} />
           <ProfileData title={nameOf({ ask: r.ask, answer })} path={hrefOf(r)} people={[r.founder]} />
         </article>
         <Dusk tuck />
-        <Contact />
+        <Contact headline={jobHeadline} />
       </main>
       <Footer />
     </>

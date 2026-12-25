@@ -141,8 +141,8 @@ export const brief = {
 // there, and with a mouse shows the client's own page as a preview: one slug opens that case study, several open
 // the Work section. Leave `proof` out for a number with no case study behind it; it then shows as plain text.
 export const stats: { value: number; suffix: string; label: string; short: string; proof?: string[] }[] = [
-  { value: 29, suffix: "M+", label: "views on our clients' six pinned reels", short: "views on pinned reels", proof: ["business-resilience-mindset", "the-ai-edge-daily"] },
-  { value: 680, suffix: "×", label: "the top reel's views vs. the page's followers", short: "more views than followers", proof: ["the-ai-edge-daily"] },
+  { value: 29, suffix: "M+", label: "views on our clients’ six pinned reels", short: "views on pinned reels", proof: ["business-resilience-mindset", "the-ai-edge-daily"] },
+  { value: 680, suffix: "×", label: "the top reel’s views vs. the page’s followers", short: "more views than followers", proof: ["the-ai-edge-daily"] },
   { value: 306, suffix: "K", label: "followers on a page we managed", short: "followers on one page", proof: ["business-resilience-mindset"] },
 ];
 
@@ -170,11 +170,11 @@ export const faqs: { q: string; a: string; link?: { label: string; href: string 
   },
   {
     q: "How does a project start?",
-    a: `Send a short brief through “Start a project”. We reply within ${site.replyTime}, then set up a call and look through your channels. After that we agree on the themes you'll post about and a calendar, before anything gets made.`,
+    a: `Send a short brief through “Start a project”. We reply within ${site.replyTime}, then set up a call and look through your channels. After that we agree on the themes you’ll post about and a calendar, before anything gets made.`,
   },
   {
     q: "What do you need from us to start?",
-    a: "Access to the accounts we'll manage, your brand assets (logo, fonts, colors, any past content) and time for a first call. If you don't have all of it yet, that's fine: building it is part of the work.",
+    a: "Access to the accounts we’ll manage, your brand assets (logo, fonts, colors, any past content) and time for a first call. If you don’t have all of it yet, that’s fine: building it is part of the work.",
   },
   {
     q: "Can we hire you for a role?",
@@ -244,15 +244,15 @@ export const founders = [
     name: "Mj",
     fullName: "Marian Jurielle D. Raymundo",
     role: "Co-founder · Social Media & Client Strategy Lead",
-    bio: "Mj looks after every client. She asks what you want from social media, turns it into a content plan, and runs your accounts day to day. It's her job to make sure every project fits your brand and your business goals.",
+    bio: "Mj looks after every client. She asks what you want from social media, turns it into a content plan, and runs your accounts day to day. It’s her job to make sure every project fits your brand and your business goals.",
     leads: [
       "Social media management",
       "Content strategy & planning",
-      "Creative direction",
+      "Content direction",
       "Client relations & onboarding",
       "Business development & finance",
     ],
-    photo: "/team/juri-hq.webp" as string | null,
+    photo: "/team/juri-hq-v2.webp" as string | null,
     // Where the face is in the photo, for the small round avatar in the hero and contact section: x and y from 0
     // (left / top) to 1 (right / bottom), and how far to zoom in. Adjust these when the photo changes.
     face: { x: 0.4, y: 0.21, zoom: 2 },
@@ -281,10 +281,10 @@ export const founders = [
     // Only the ones that matter for the studio's work. `logoLight` is the issuer's mark for a light background, when its
     // usual mark is white (the founders section shows every logo on a white tile).
     certifications: [
-      { name: "Certified User: The Editor's Guide to DaVinci Resolve 20", issuer: "Blackmagic Design", logo: "/certs/blackmagic.webp", logoLight: "/certs/blackmagic-ink.webp" },
+      { name: "Certified User: The Editor’s Guide to DaVinci Resolve 20", issuer: "Blackmagic Design", logo: "/certs/blackmagic.webp", logoLight: "/certs/blackmagic-ink.webp" },
       { name: "Google Ads Apps Certification", issuer: "Google", logo: "/certs/google.webp" },
       { name: "Social Media Marketing Crash Course", issuer: "Semrush", logo: "/certs/semrush.webp" },
-      { name: "The Beginner's Guide to DaVinci Resolve 20", issuer: "Blackmagic Design", logo: "/certs/blackmagic.webp", logoLight: "/certs/blackmagic-ink.webp" },
+      { name: "The Beginner’s Guide to DaVinci Resolve 20", issuer: "Blackmagic Design", logo: "/certs/blackmagic.webp", logoLight: "/certs/blackmagic-ink.webp" },
     ] as { name: string; issuer: string; logo?: string; logoLight?: string }[],
   },
 ];

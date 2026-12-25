@@ -2,7 +2,7 @@
 //
 // There are three ways to tell one (components/caseLook.ts), and what you fill in decides which:
 //   - `metrics`, one of them written "680×": the two numbers behind it are drawn to scale. Its label names both,
-//     split by "vs.": "2.6M views vs. 3,804 followers".
+//     split by "vs.": "2.6M views on one reel vs. 3,804 followers".
 //   - `metrics` without one: the first number is set as large as the page allows, over the client's own artwork
 //     (the last picture of the `gallery`).
 //   - `pieces`: a client whose story is the work itself. The pieces (ids from recent.ts) play on the page.
@@ -11,18 +11,16 @@
 // then simply doesn't have that part. Every number comes from the client's own page, which the story links to.
 //
 // Pictures: put the files in /public/work/<slug>/ (.jpg/.png/.webp). `cover` shows the client's page, on the homepage and
-// at the top of the case study. Each picture of the `gallery` needs an `alt` (what's in it, with the numbers that can be
-// read in it, for people who can't see it and for search engines) and a short `caption`. A piece made for the client (its
-// id from recent.ts) can stand in the gallery too, and plays there. Two of them look best: the client's page first, and
-// something we made for it beside it. The card people see when the page is shared shows a small JPEG copy of the cover:
+// at the top of the case study (`coverAlt`: what can be read in it, for people who can't see it and for search engines).
+// The `gallery` is what we made for that page. Each picture in it needs an `alt` and a short `caption`. A piece made for the
+// client (its id from recent.ts) can stand there too, and plays. It takes one picture beside the list of the `reels`, or a
+// film and two stills from it. The card people see when the page is shared shows a small JPEG copy of the cover:
 // src/app/og-covers/<slug>.jpg.
 
 export type Category = "Social" | "Video" | "Design" | "Strategy" | "AI";
 
 export type Picture = { src: string; alt: string; caption: string };
-// `backdrop`: the film's own background, as a colour or a CSS gradient. It fills the space on either side of the film.
-// Left out, that's the client's dark colour.
-export type GalleryPiece = { piece: string; caption: string; backdrop?: string };
+export type GalleryPiece = { piece: string; caption: string };
 
 export type Project = {
   slug: string;
@@ -32,12 +30,21 @@ export type Project = {
   categories: Category[];
   summary: string;
   cover?: string;
+  coverAlt?: string;
   gallery?: (Picture | GalleryPiece)[];
   palette: [string, string]; // the client's bright colour and their dark one
   metrics?: { value: string; label: string }[];
-  // The page's best reels, drawn to scale (case/ReelMoons.tsx): the views of each, in millions, highest first, and `list`,
-  // the picture that lists them.
-  reels?: { title: string; intro: string; views: string[]; note: string; list: string };
+  // The page's best reels. `views`: those of each, in millions, highest first, drawn to scale (case/ReelMoons.tsx). `top`:
+  // the ones we have more numbers of, by the first words of their captions (case/ReelList.tsx), and the line under them.
+  reels?: {
+    title: string;
+    intro: string;
+    views: string[];
+    note: string;
+    onPicture?: string; // about the picture of the page at the top, so left out in print, where that isn't shown
+    top: { words: string; views: string; likes: string; sends: string }[];
+    caption: string;
+  };
   // `use`: what the piece is for, as a headline. `color`: the film's own backdrop, which fills the room around it;
   // `pale` for a light one, which takes dark words.
   pieces?: { id: string; use: string; color: string; pale?: boolean }[];
@@ -62,12 +69,8 @@ export const projects: Project[] = [
     summary:
       "We planned, edited and posted daily quote reels for @resilientsuccessmindset, wrote the captions and designed its phoenix logo.",
     cover: "/work/business-resilience-mindset/profile.webp",
+    coverAlt: "Instagram profile of Business Resilience Mindset: 306K followers, 672 posts, three pinned reels with 9M, 8.2M and 6.2M views",
     gallery: [
-      {
-        src: "/work/business-resilience-mindset/profile.webp",
-        alt: "Instagram profile of Business Resilience Mindset: 306K followers, 672 posts, three pinned reels with 9M, 8.2M and 6.2M views",
-        caption: "The page: 672 posts, 306K followers. The reel marked 8.2M here is the 8.3M one below.",
-      },
       {
         src: "/work/business-resilience-mindset/phoenix-v2.webp",
         alt: "The page’s logo: a glowing light-blue phoenix with its wings raised, on dark blue",
@@ -84,17 +87,29 @@ export const projects: Project[] = [
       title: "Eleven moons",
       intro: "One for every reel past 3 million views. The bigger the moon, the more views.",
       views: ["9M", "8.3M", "6.2M", "4.3M", "4.0M", "3.9M", "3.9M", "3.9M", "3.7M", "3.5M", "3.3M"],
-      note: "The 9M and 6.2M reels are pinned on the page above. The other nine are in the list, all posted within 14 weeks of each other. People sent those nine on 546K times.",
-      list: "/work/business-resilience-mindset/top-reels.webp",
+      note: "The 9M and 6.2M reels are pinned at the top of the page. The other nine are the ones listed above, all posted within 14 weeks of each other.",
+      onPicture: "(The one marked 8.2M in the picture is the 8.3M one here.)",
+      top: [
+        { words: "Men don’t hide emotions…", views: "8.3M", likes: "1.1M", sends: "183.2K" },
+        { words: "Look closely at these…", views: "4.3M", likes: "442K", sends: "37.1K" },
+        { words: "Anyone can love you…", views: "4.0M", likes: "220K", sends: "10.4K" },
+        { words: "There’s a different kind…", views: "3.9M", likes: "259.1K", sends: "10.7K" },
+        { words: "You can fake a smile, but…", views: "3.9M", likes: "299.8K", sends: "53.8K" },
+        { words: "There’s a moment…", views: "3.9M", likes: "489.6K", sends: "29.1K" },
+        { words: "Some people rush into…", views: "3.7M", likes: "277.6K", sends: "58.2K" },
+        { words: "Everyone has a code word.", views: "3.5M", likes: "564.3K", sends: "81.9K" },
+        { words: "Growing up, many of us…", views: "3.3M", likes: "236.2K", sends: "82.1K" },
+      ],
+      caption: "Nine of the reels, by the first words of their captions. People sent them on 546K times.",
     },
     challenge:
       "Mindset and motivation is one of the most crowded corners of Instagram, with countless quote pages posting look-alike content. The page needed an identity people would recognize at a glance and reels worth stopping for, saving and sending.",
     approach: [
       "Content strategy: chose the emotional angles and hooks (resilience, relationships, self-worth) that people save and send.",
-      "Video editing: cut quote reels from powerful moments, with clean captions, pacing and music.",
+      "Video editing: cut the quote reels, with captions and music.",
       "Account management: consistent daily posting, scheduling and community engagement.",
       "Graphics & branding: the glowing blue phoenix identity, profile and visual style.",
-      "SEO captions: written so reels get found in Instagram search, not just the feed.",
+      "SEO captions: written so people also find the reels through Instagram search.",
     ],
     results:
       "Eleven reels have passed 3 million views each, led by 9M, 8.3M and 6.2M. The 8.3M reel alone drew 1.1M likes, 147K reposts and 183K sends.",
@@ -110,29 +125,31 @@ export const projects: Project[] = [
     summary:
       "For @theaiedgedaily we picked the topics, edited fast reels with bold on-screen text, posted every day and looked after the community.",
     cover: "/work/the-ai-edge-daily/profile.webp",
+    coverAlt: "Instagram profile of The AI Edge Daily: 3,804 followers, 248 posts, three pinned reels with 2.6M, 2.2M and 852K views",
     gallery: [
+      { piece: "ai-edge-meeting-notes", caption: "One of the reels we made for the page. It opens on the problem." },
       {
-        src: "/work/the-ai-edge-daily/profile.webp",
-        alt: "Instagram profile of The AI Edge Daily: 3,804 followers, 248 posts, three pinned reels with 2.6M, 2.2M and 852K views",
-        caption: "The page: 248 posts, 3,804 followers, and three reels with 5.6M+ views between them.",
+        src: "/work/the-ai-edge-daily/demo.webp",
+        alt: "The same reel, later: “Messy notes → clean email in seconds”, over a chat window where rough notes have become a recap email",
+        caption: "Then the demo: rough notes become a recap email.",
       },
       {
-        piece: "ai-edge-meeting-notes",
-        caption: "One of the reels we made for the page.",
-        backdrop: "linear-gradient(#021053, #021767 28%, #000935)",
+        src: "/work/the-ai-edge-daily/comment.webp",
+        alt: "The end of the reel: “Comment TEAM for 5 more prompts like this”",
+        caption: "And a reason to comment.",
       },
     ],
     palette: ["#3d9bff", "#0b2a4a"],
     metrics: [
-      { value: "680×", label: "2.6M views vs. 3,804 followers" },
+      { value: "680×", label: "2.6M views on one reel vs. 3,804 followers" },
       { value: "5.6M+", label: "Views on 3 pinned reels" },
       { value: "2.2M", label: "Views on the next best reel" },
     ],
     challenge:
       "A young AI tips page with a small following, in a space flooded with recycled “10 AI tools” posts. The reels had to reach people who didn’t follow the page yet.",
     approach: [
-      "Content strategy: picked AI topics and curiosity-driven hooks that stop non-followers mid-scroll.",
-      "Video editing: fast, punchy reels with bold on-screen text built for the Explore and Reels feeds.",
+      "Content strategy: picked the AI topics and wrote opening lines that make people curious.",
+      "Video editing: fast reels with bold on-screen text, made for the Explore and Reels feeds.",
       "Account management: a consistent daily posting rhythm, scheduling and community engagement.",
       "Graphics & branding: the AI-head logo with lightning accents, profile and the blue visual identity.",
     ],

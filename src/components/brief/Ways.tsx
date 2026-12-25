@@ -87,7 +87,7 @@ export function Ways({ stage }: { stage: Stage }) {
 function TeamSummary() {
   const [state, copy] = useCopy();
   const share = async () => {
-    const text = teamSummary();
+    const text = teamSummary(window.location.pathname);
     const touch = window.matchMedia("(pointer: coarse)").matches;
     if (touch && navigator.canShare?.({ text })) {
       try {
@@ -108,7 +108,7 @@ function TeamSummary() {
       <span role="status" className="sr-only">
         {state === "copied" ? "Summary copied" : ""}
       </span>
-      {state === "blocked" && <CopyBox text={teamSummary()} className="mt-3 text-left" />}
+      {state === "blocked" && <CopyBox text={teamSummary(window.location.pathname)} className="mt-3 text-left" />}
     </>
   );
 }

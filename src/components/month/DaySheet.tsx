@@ -22,12 +22,12 @@ const about: Record<DayKind, { fact: string; title: string; text: string }> = {
   plan: {
     fact: "Strategy call",
     title: "Strategy call and calendar",
-    text: "We review last month together, agree on this month's content pillars and hooks, and lock the posting calendar.",
+    text: "We review last month together, agree on this month’s content pillars and hooks, and lock the posting calendar.",
   },
   report: {
     fact: "Report",
     title: "Monthly report",
-    text: "Views, reach, saves and follower growth from your own insights, what worked, and what we'll do more of next month.",
+    text: "Views, reach, saves and follower growth from your own insights, what worked, and what we’ll do more of next month.",
   },
   stories: {
     fact: "Stories and replies",

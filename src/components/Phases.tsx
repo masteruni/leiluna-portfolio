@@ -22,7 +22,7 @@ export function Phases() {
     <section id="process" className="plum section story-before-seam relative">
       <div className="mx-auto max-w-7xl">
         <SectionHead id="process" lines={["From new moon", "to full orbit."]} className="phase-head">
-          Five phases in order the first time, then Create, Launch and Grow on repeat every month. You always know what&apos;s being made, why, and what you get back.
+          Five phases in order the first time, then Create, Launch and Grow on repeat every month. You always know what’s being made and why.
         </SectionHead>
 
         <div className="phase-body relative">
@@ -43,7 +43,8 @@ export function Phases() {
                 </div>
                 <p className="phase-text">{p.text}</p>
                 <p className="phase-output">
-                  <span className="phase-get">You get</span> {p.output}
+                  <span className="phase-get">You get</span>
+                  {` ${p.output}`}
                 </p>
               </li>
             ))}

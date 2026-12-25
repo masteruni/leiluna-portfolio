@@ -25,7 +25,7 @@ Each file starts with a short guide to adding something to it. A piece with a mi
 
 ## Links worth sending
 
-- **With an application:** `/hire` (both of you), or the page for the role: `/hire/social-media-manager`, `/hire/video-editor`, `/hire/graphic-designer`. Each one also saves as a clean PDF.
+- **With an application:** `/hire` (both of you), or the page for the role: `/hire/social-media-manager`, `/hire/video-editor`, `/hire/graphic-designer`. Each one also saves as a clean PDF. The role pages open with a call and the work, because whoever gets one has already written their job post; `/hire` asks for the job post.
 - **A shortlist:** open pieces in the Library, press the moon to save them, then "Your picks" and "Share this list". The link (`/picks?p=...`) opens a page with only those pieces: handy when answering a job post.
 - **A part of the Library:** choose a kind of work or an industry and copy the address, e.g. `leilunastudio.com/?kind=talking-heads&industry=coaching-education#library`.
 - **One piece:** every piece has its own page, `/library/<id>`.
@@ -65,7 +65,7 @@ npx shadcn@latest add @aceternity/<component>
 
 They land in `src/components/ui/` (lower-case file names, next to the site's own pieces) and are then restyled with the brand colours in `globals.css`. Don't run `shadcn init`: it would overwrite the palette. In use so far:
 
-- `lens.tsx`: a magnifying glass over the picture of the client's page in a case study's gallery, so its small numbers can be read.
+- `lens.tsx`: a magnifying glass over the picture of the client's page at the top of a case study, so its small numbers can be read.
 - `animated-tooltip.tsx`: each logo in the "Trusted by" line names its brand on hover.
 - `link-preview.tsx`: the hero's numbers link to the case study they come from and preview the client's page on hover. Set which case studies with `proof` on each entry of `stats` in `src/content/site.ts`.
 - Focus cards, as a few lines of CSS in `globals.css`: in the Library and Recent work, the piece under the mouse stays lit and the others dim. Add `data-focus-group` to a list and `data-focus` to its cards to use it elsewhere.

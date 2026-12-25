@@ -9,10 +9,10 @@ import { useAnchor, useGoToBrief } from "@/lib/anchor";
 import { openBriefWith, type BriefPrefill } from "@/lib/brief";
 import { useStill } from "@/lib/still";
 import { track } from "@/lib/track";
-import { CallLink, textLink } from "./CallLink";
+import { CallLink } from "./CallLink";
 import { Seam } from "./Seam";
 import { SectionHead } from "./SectionHead";
-import { buttonClass } from "./ui";
+import { buttonClass, textLink } from "./ui";
 
 // An answer that sends the reader to the brief takes them there itself.
 const offers: { names: string; label: string; opens: BriefPrefill }[] = [

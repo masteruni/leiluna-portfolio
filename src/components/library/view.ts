@@ -25,8 +25,8 @@ export const isEverything = (v: View) => v.tab === "all" && !isFiltered(v);
 // ── Their order ──────────────────────────────────────────────
 
 // The wall that opens the Library: our most crafted pieces, chosen so that one look shows the range (food, a talking head,
-// a product launch, property in 3D, a product film, beauty, a graphic).
-const wall = ["ramen-ad", "relationship-story-reel", "lip-veil-launch", "lot-to-home", "lipstick-ad", "muse-beauty-edit", "podcast-cover-unfiltered"];
+// a product launch, property in 3D, a client's product in 3D, beauty, a graphic).
+const wall = ["ramen-ad", "relationship-story-reel", "lip-veil-launch", "lot-to-home", "kabogera-perfect-bar-3d-ad", "muse-beauty-edit", "podcast-cover-unfiltered"];
 // What comes next, per format: neighbours that differ. After that the pieces made for clients, then the rest in the order of
 // library.ts.
 const next = [

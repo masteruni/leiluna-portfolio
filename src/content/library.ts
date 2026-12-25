@@ -77,7 +77,7 @@ export type Piece = {
   captions?: string; // .vtt, for talking that isn't written on screen
   duration?: string; // videos, e.g. "0:24"
   silent?: boolean; // the file has no sound
-  client?: string; // the brand it was made for (set by recent.ts)
+  client?: string; // the brand it was made for, by its name in recent.ts (which sets it for its own pieces)
   link?: string; // the live post
   own?: boolean; // made for Leiluna Studio itself: shown with everything, never under an industry
   sample?: string; // a sample edit made on our own, not for the brand shown: the brand's name, e.g. "Spotify"
@@ -92,7 +92,7 @@ const library: Piece[] = [
     id: "client-interviews",
     kind: "video",
     format: "wide",
-    style: "Client interview edit",
+    style: "Interview edit",
     work: "Podcasts and interviews",
     industry: ["Beauty & Wellness", "Automotive", "Home & Living", "Food & Beverage"],
     title: "Real people. Real stories.",
@@ -132,6 +132,7 @@ const library: Piece[] = [
   },
   {
     id: "lipstick-ad",
+    hold: "The ring and the cap carry a garbled copy of Dior’s logo (at 4.6, 6.2 and 9.7 seconds). It needs a plain case.",
     kind: "video",
     format: "reel",
     style: "Luxury product ad",
@@ -140,7 +141,7 @@ const library: Piece[] = [
     title: "Lipstick in violet light",
     about: "A red lipstick is swiped through cream, then turns in its gold and purple case under violet light.",
     src: "/library/lipstick-ad.mp4",
-    preview: "/library/lipstick-ad-preview.mp4",
+    preview: "/library/lipstick-ad-preview-v2.mp4",
     poster: "/library/lipstick-ad-poster.webp",
     duration: "0:10",
   },
@@ -241,8 +242,8 @@ const library: Piece[] = [
     title: "The coaching masterclass, raw and edited",
     about: "The raw recording and our edit play side by side, so you can see what captions, graphics and pacing add.",
     src: "/library/masterclass-reel-v4.mp4",
-    preview: "/library/masterclass-reel-v3-preview.mp4",
-    poster: "/library/masterclass-reel-v3-poster.webp",
+    preview: "/library/masterclass-reel-v5-preview.mp4",
+    poster: "/library/masterclass-reel-v5-poster.webp",
     duration: "0:37",
     own: true, // (our own ad: it ends on our address)
   },
@@ -354,7 +355,7 @@ const library: Piece[] = [
     work: "Reviews and vlogs",
     industry: "Beauty & Wellness",
     title: "Kellsie Bain: a week in Texas with BK Beauty",
-    about: "Highlights of Kellsie Bain's Texas vlog: a makeup demo, a packing race, a garden party and a night swim.",
+    about: "Highlights of Kellsie Bain’s Texas vlog: a makeup demo, a packing race, a garden party and a night swim.",
     src: "/library/bk-beauty-week.mp4",
     preview: "/library/bk-beauty-week-preview.mp4",
     poster: "/library/bk-beauty-week-poster-v2.webp",
@@ -369,7 +370,7 @@ const library: Piece[] = [
     work: "Product ads",
     industry: "Beauty & Wellness",
     title: "Maison Nova Lip Veil: six shades",
-    about: "A logo opens onto a shop page, six lip colors in silver-capped bottles and close-ups of a model's lips.",
+    about: "A logo opens onto a shop page, six lip colors in silver-capped bottles and close-ups of a model’s lips.",
     src: "/library/lip-veil-launch.mp4",
     preview: "/library/lip-veil-launch-preview.mp4",
     poster: "/library/lip-veil-launch-poster.webp",
@@ -403,6 +404,18 @@ const library: Piece[] = [
     src: "/library/brew-and-bean-identity.webp",
   },
   {
+    id: "resilience-phoenix",
+    kind: "graphic",
+    format: "portrait",
+    style: "Logo design",
+    work: "Logos and branding",
+    industry: "Coaching & Education",
+    client: "Business Resilience Mindset",
+    title: "A glowing blue phoenix",
+    about: "The logo of Business Resilience Mindset’s Instagram page: a light-blue phoenix with its wings raised, on dark blue.",
+    src: "/work/business-resilience-mindset/phoenix-v2.webp",
+  },
+  {
     id: "whisk-crumb-opening",
     kind: "graphic",
     format: "portrait",
@@ -410,7 +423,7 @@ const library: Piece[] = [
     work: "Posters and menus",
     industry: "Food & Beverage",
     title: "Whisk & Crumb opening week",
-    about: "A bakery's opening weeks as a winding path: fourteen dates, from menu reveal to grand opening.",
+    about: "A bakery’s opening weeks as a winding path: fourteen dates, from menu reveal to grand opening.",
     src: "/library/whisk-crumb-opening-week.webp",
   },
   {
@@ -661,7 +674,7 @@ const library: Piece[] = [
     style: "YouTube thumbnail",
     work: "YouTube thumbnails",
     industry: "Gaming & Creators",
-    title: "Don't look behind you",
+    title: "Don’t look behind you",
     about: "A shocked face beside black-and-white security footage of someone at a desk.",
     src: "/library/thumbnail-dont-look-behind-you.webp",
   },

@@ -64,7 +64,9 @@ export function Hero() {
                 {site.hero.title[0]}
               </RotatingText>,
               <span key="b">
-                {site.hero.title[1]} <span className="hero-aside serif text-accent">{site.hero.title[2]}</span>
+                {/* (the word and its space in one: apart, a screen reader gets "peoplestop") */}
+                {`${site.hero.title[1]} `}
+                <span className="hero-aside serif text-accent">{site.hero.title[2]}</span>
               </span>,
             ]}
           />
@@ -72,7 +74,8 @@ export function Hero() {
 
         <div className="hero-words flex w-full flex-col items-center">
           <p className="hero-in hero-intro text-paper/85" style={{ "--d": "0.2s" } as CSSProperties}>
-            <span className="font-semibold text-paper">Social media &amp; content studio.</span> {site.hero.intro}
+            <span className="font-semibold text-paper">Social media &amp; content studio.</span>
+            {` ${site.hero.intro}`}
           </p>
 
           <div className="hero-in hero-actions flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:justify-center" style={{ "--d": "0.3s" } as CSSProperties}>

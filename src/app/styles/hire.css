@@ -26,6 +26,7 @@
   isolation: isolate;
   overflow: clip;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* (here and below: letters set larger on a phone wrap, instead of running off it) */
   align-items: end;
   min-height: var(--open);
   background: linear-gradient(var(--ink) 8%, #1d0d18 34%, #3b1a2d 62%, #6a3350);
@@ -44,18 +45,29 @@
 .hire-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent calc(var(--eyes) + 0.24 * var(--h)), rgb(5 5 6 / 0.88) calc(var(--eyes) + 0.56 * var(--h)), var(--ink) calc(var(--eyes) + 0.8 * var(--h))); }
 
 .hire-words { width: 100%; padding-block: 45svh calc(var(--horizon) + 1rem); }
-.hire-title { margin-left: -0.04em; font-family: var(--font-display); font-weight: 700; font-size: var(--title); line-height: 0.92; letter-spacing: -0.035em; white-space: nowrap; }
+.hire-title { margin: 0 -1.25rem 0 -0.04em; font-family: var(--font-display); font-weight: 700; font-size: var(--title); line-height: 0.92; letter-spacing: -0.035em; }
 .hire-title > span { display: block; }
 .hire-answer { margin-top: 0.02em; color: var(--accent); }
 .hire-answer > span { line-height: 0.82; }
 .hire-intro { margin-top: 1rem; max-width: 32em; font-size: clamp(1.0625rem, 2.5vw, 1.3125rem); line-height: 1.5; color: color-mix(in srgb, var(--paper) 82%, transparent); }
 .hire-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: 1.25rem; }
+/* the way to the work, with the first of it: covers lying over each other, or the round pictures of two Instagram pages */
+.hire-see { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; font-weight: 500; transition: color 0.2s ease; }
+.hire-covers { display: flex; }
+.hire-covers > span { position: relative; overflow: hidden; width: 2.25rem; aspect-ratio: 4 / 5; border: 2px solid #1a0b16; border-radius: 0.5rem; background: #3b1a2d; transition: transform 0.3s var(--ease-out); }
+.hire-covers > span + span { margin-left: -0.5rem; }
+.hire-covers[data-round] > span { width: 2.75rem; aspect-ratio: 1; border-radius: 50%; }
+@media (hover: hover) {
+  .hire-see:hover { color: var(--accent); }
+  .hire-see:hover .hire-covers > span { transform: translateY(-0.2rem); }
+}
 /* On a phone a little tighter, and on a short one a little higher, so the button is there without scrolling. (In svh, not by
    the window's height: that changes when the browser's bars slide away, and the page would jump under the thumb.) */
 @media (max-width: 39.99rem) {
   .hire-words { padding-top: clamp(41svh, 41svh + (100svh - 42rem) / 2, 45svh); }
   .hire-intro { margin-top: 0.75rem; font-size: 1rem; line-height: 1.4; }
   .hire-actions { margin-top: 1rem; }
+  .hire-see { margin-top: 0.375rem; } /* (the covers stand off the button above them) */
 }
 
 /* side by side: the words, and the person standing on the horizon, as tall as fits under the header */
@@ -83,7 +95,7 @@
   .hire-open[data-pair] .hire-person img { top: calc(100% - (1 - var(--y)) * var(--h) - var(--y) * var(--high)); bottom: auto; }
   /* the name stands on the suit, just over the horizon */
   .hire-person figcaption { position: absolute; z-index: 1; left: var(--name); bottom: calc(var(--horizon) * 0.95); display: grid; gap: 0.25rem; font-size: 0.9375rem; line-height: 1.3; text-wrap: balance; color: color-mix(in srgb, var(--paper) 80%, transparent); }
-  .hire-person figcaption .serif { font-size: 1.75rem; line-height: 1.05; color: var(--paper); }
+  .hire-person figcaption .serif { font-size: min(1.75rem, var(--high) * 0.032); line-height: 1.05; color: var(--paper); } /* (never wider than the suit: beside it is the bright moon) */
   .hire-open[data-pair] .hire-person figcaption { max-width: 11.5rem; }
 }
 /* a phone held sideways, or a laptop zoomed in: smaller words, so the button is there without scrolling */
@@ -118,8 +130,9 @@
 
 /* ── The proof (Proof.tsx) ── */
 .hire-proof { padding-block: clamp(3rem, 5vw, 5rem) calc(var(--section) + var(--seam)); }
-.hire-head { display: grid; gap: 1.25rem; }
-.hire-head > .section-intro { margin-top: 0; }
+.hire-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.hire-head > .section-intro { margin-top: 0; text-wrap: balance; }
+.hire-pages { display: flex; flex-wrap: wrap; column-gap: 1.25rem; margin-top: 0.35rem; font-size: 1.125rem; overflow-wrap: anywhere; }
 .hire-more { margin-top: 2.5rem; }
 /* (two reels side by side on a phone: words and button to match) */
 @media (max-width: 39.99rem) {
@@ -127,17 +140,18 @@
   .hire .piece-row .piece-caption { font-size: 0.875rem; }
   .hire .piece-play { left: 0.625rem; bottom: 0.625rem; width: 2.25rem; height: 2.25rem; }
   .hire .piece-play > svg { width: 1rem; height: 1rem; }
+  .hire .piece-play[data-top] { top: 0.625rem; bottom: auto; }
 }
 @media (min-width: 64rem) {
   .hire-head { grid-template-columns: max-content minmax(0, 26rem); align-items: end; justify-content: space-between; gap: 3rem; }
-  .hire-head > .section-intro { padding-bottom: 0.35rem; text-wrap: balance; }
+  .hire-head > .section-intro { padding-bottom: 0.35rem; }
   .hire .piece-row > li { width: var(--wide); } /* (a tablet held sideways has room for a laptop's rows) */
 }
 
 /* ── Two pages we looked after, and a month (Stories.tsx) ── */
 .hire-stories { display: grid; gap: 1rem; margin-top: 2.5rem; }
 .hire-story, .hire-month { position: relative; display: grid; overflow: hidden; border-radius: var(--r-card); color: var(--paper); }
-.hire-story { container-type: inline-size; align-content: space-between; gap: 2rem; padding: 1.5rem 1.25rem; }
+.hire-story { container-type: inline-size; grid-template-columns: minmax(0, 1fr); align-content: space-between; gap: 2rem; padding: 1.5rem 1.25rem; }
 .hire-story > :not(.work-wings-art, .work-wings-shade) { position: relative; }
 /* The phoenix, here and on the first door of /hire: as wide as its card and hung on the number's own row, so that the wing
    tips (36% of that width down the picture) stand above the number and under the words at any size. On a narrow card the
@@ -146,8 +160,10 @@
 .hire-story > .work-wings-shade { background: linear-gradient(to top, var(--ink) 30%, transparent 75%); }
 .hire-story-words { display: grid; gap: 0.5rem; max-width: 34rem; }
 .hire-story-name { font-size: 1.0625rem; font-weight: 500; }
-.hire-story-text { line-height: 1.55; text-wrap: balance; }
+.hire-story-text { line-height: 1.55; text-wrap: balance; overflow-wrap: anywhere; }
 .hire-story-lead { display: block; }
+/* (the two giant numbers are as wide as their card already: a phone's larger letters would push the end of them out) */
+.hire-story-lead > :first-child, .hire-number b { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .hire-story-lead > :first-child { display: block; margin-left: -0.05em; font-family: var(--font-display); font-size: 41cqw; font-weight: 700; line-height: 0.8; letter-spacing: -0.045em; }
 .hire-story-label { display: block; margin-top: 1rem; font-size: 1.25rem; font-weight: 500; }
 .hire-story .work-disc { width: min(72cqw, 22rem); margin: 0; }
@@ -159,6 +175,7 @@
 .hire-month-title { font-family: var(--font-display); font-size: clamp(1.75rem, 2.7vw, 2.5rem); font-weight: 700; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
 .hire-days { display: grid; align-self: center; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.375rem; }
 .hire-days > * { position: relative; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 0.375rem; background: color-mix(in srgb, var(--paper) 7%, transparent); }
+.hire-days > :not(:has(img)) { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper) 18%, transparent); } /* (a day of stories: drawn, or it'd look like a picture that's missing) */
 .hire-days img { object-fit: cover; object-position: top; }
 .hire-days > * > span { position: absolute; left: 0.25rem; top: 0.25rem; min-width: 1.35rem; padding: 0.2rem 0.3rem; border-radius: 999px; background: #fdfbf9; font-size: 0.75rem; font-weight: 600; line-height: 1; text-align: center; }
 .hire-month-arrow { position: absolute; right: 1.25rem; top: 1.25rem; }
@@ -170,6 +187,7 @@
 @media (min-width: 60rem) {
   .hire-stories { grid-template-columns: 1fr 1fr; gap: 1.25rem; }
   .hire-story { min-height: 37rem; gap: 1.5rem; padding: 2rem; }
+  .hire-story .work-disc { width: min(72cqw, 26rem); justify-self: center; }
   .hire-month { grid-column: 1 / -1; grid-template-columns: auto 1fr; gap: clamp(2rem, 4vw, 4rem); padding: 2rem; }
   .hire-month-arrow { position: static; margin-top: 0.75rem; }
   .hire-days { grid-template-columns: repeat(15, minmax(0, 1fr)); }
@@ -184,7 +202,7 @@
 .hire-does > li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 1.5rem; padding-block: 0.8rem; border-bottom: 1px solid var(--line); font-family: var(--font-display); font-size: clamp(1.375rem, 2.3vw, 2.0625rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; }
 .hire-does .hire-small { font-family: var(--font-sans); font-weight: 400; letter-spacing: 0; }
 .hire-certs { display: grid; margin-top: 0.75rem; border-top: 2px solid var(--paper); }
-.hire-certs > li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1rem; padding-block: 0.85rem; border-bottom: 1px solid var(--line); font-size: 1.0625rem; line-height: 1.3; }
+.hire-certs > li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1rem; padding-block: 0.85rem; border-bottom: 1px solid var(--line); font-size: 1.0625rem; line-height: 1.3; text-wrap: balance; }
 .hire-certs img { width: 3.25rem; height: 3.25rem; padding: 0.25rem; border-radius: 0.75rem; background: #fdfbf9; object-fit: contain; }
 .hire-certs .hire-small { display: block; margin-top: 0.15rem; }
 .hire-facts { margin-top: 0.5rem; max-width: 26rem; line-height: 1.55; }
@@ -200,12 +218,13 @@
    Four doors in a light of their own. The glimpse fills its side to the edges; its pieces keep their own shapes, which set
    the height of the door. */
 .hire-doors { display: grid; gap: 1rem; margin-top: clamp(2rem, 4vw, 3.5rem); }
-.hire-door { position: relative; display: grid; overflow: hidden; border-radius: var(--r-card); color: var(--paper); }
+.hire-door { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: var(--r-card); color: var(--paper); }
 .hire-door-dark { --ink: #121017; box-shadow: inset 0 0 0 1px var(--line); }
 .hire-door-plum { background: linear-gradient(100deg, #2b1122, #4d2239); }
 .hire-door-words { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; padding: 1.5rem 1.25rem; }
-.hire-door-words h3 { font-family: var(--font-display); font-size: clamp(2.5rem, 4.9vw, 6rem); font-weight: 700; line-height: 0.94; letter-spacing: -0.035em; }
+.hire-door-words h3 { font-family: var(--font-display); font-size: clamp(min(2.5rem, 13vw), 4.9vw, 6rem); font-weight: 700; line-height: 0.94; letter-spacing: -0.035em; }
 .hire-door-words p { display: flex; align-items: center; gap: 0.75rem; font-size: clamp(1.75rem, 2.6vw, 2.75rem); line-height: 1; white-space: nowrap; color: var(--accent); }
+@media (max-width: 47.99rem) { .hire-door-words p { flex-wrap: wrap; } }
 .hire-door-words .hire-face { width: 1.9em; }
 .hire-glimpse { display: flex; gap: 0.25rem; }
 .hire-glimpse > * { flex: 1 1 0; min-width: 0; }
@@ -213,10 +232,10 @@
 .hire-glimpse .work-tile-art::after { display: none; }
 .hire-number { position: relative; container-type: inline-size; display: grid; align-content: space-between; overflow: hidden; min-height: 11rem; padding: 1rem; color: var(--paper); font-size: 0.875rem; line-height: 1.3; }
 .hire-number > :not(.work-wings-art) { position: relative; }
-.hire-number > :last-child::first-letter { text-transform: uppercase; } /* ("views vs. 3,804 followers") */
+.hire-number > :last-child::first-letter { text-transform: uppercase; } /* ("views on one reel vs. 3,804 followers") */
 .hire-number b { font-family: var(--font-display); font-size: 38cqw; font-weight: 700; line-height: 0.8; letter-spacing: -0.045em; }
-.hire-runs { display: grid; align-content: space-between; gap: 1.75rem; padding: 0 1.25rem 1.5rem; }
-.hire-runs ol { position: relative; display: grid; gap: 0.75rem; font-weight: 500; line-height: 1.25; }
+.hire-runs { display: grid; grid-template-columns: minmax(0, 1fr); align-content: space-between; gap: 1.75rem; padding: 0 1.25rem 1.5rem; }
+.hire-runs ol { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; font-weight: 500; line-height: 1.25; }
 .hire-runs li { position: relative; display: flex; align-items: center; gap: 0.9rem; }
 .hire-runs .moon { width: 2.75rem; }
 /* (one line runs through all four, behind the moons) */
@@ -226,7 +245,7 @@
 @media (min-width: 40rem) {
   .hire-door-words, .hire-runs { padding: 1.75rem; }
   .hire-runs { padding-top: 0; }
-  .hire-runs ol { display: flex; justify-content: space-between; font-size: 1.0625rem; white-space: nowrap; }
+  .hire-runs ol { display: flex; justify-content: space-between; font-size: 1.0625rem; white-space: nowrap; overflow-wrap: normal; }
   .hire-runs li { display: block; width: 5rem; }
   .hire-runs .moon { width: 5rem; margin-bottom: 0.75rem; }
   .hire-runs ol::before { inset: 2.5rem 1rem auto; width: auto; height: 1px; }
@@ -248,9 +267,10 @@
 @media (min-width: 60rem) and (max-width: 74.99rem) { .hire-runs ol { white-space: normal; } }
 
 /* ── Both of us on paper (People.tsx) ── */
-.hire-people { display: grid; gap: 3.5rem; margin-top: 2.5rem; }
-.hire-people > article { display: grid; align-content: start; gap: 2rem; }
+.hire-people { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3.5rem; margin-top: 2.5rem; }
+.hire-people > article { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 2rem; }
 .hire-who { display: flex; align-items: end; gap: 1.5rem; }
+@media (max-width: 17.5rem) { .hire-who { flex-wrap: wrap; } .hire-door-words p { white-space: normal; } } /* (a phone with its text set twice as large) */
 .hire-who h3 { font-family: var(--font-display); font-size: clamp(3rem, 5vw, 4.5rem); font-weight: 700; line-height: 0.9; letter-spacing: -0.035em; }
 .hire-who .serif { margin-top: 0.75rem; font-size: 1.5rem; line-height: 1.1; }
 .hire-who p:last-child { margin-top: 0.75rem; line-height: 1.4; }

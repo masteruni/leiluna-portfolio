@@ -85,10 +85,11 @@ function Dialog({ dialog, title, handleField }: {
   // (the second tap of a double tap would land on the dark around the card and close it again, or put the keyboard up)
   useEffect(ignoreSecondTap, []);
 
-  // Once it has gone, keyboard and screen-reader users land on the good news.
+  // Once it has gone, keyboard and screen-reader users land on the good news. (And on the title above the form, back from
+  // "Now press send in your email app": the button they pressed there is gone.)
   const was = useRef(stage);
   useEffect(() => {
-    if (stage === "sent" && was.current !== "sent") title.current?.focus();
+    if (stage !== was.current && (stage === "sent" || was.current === "mailed")) title.current?.focus();
     was.current = stage;
   }, [stage, title]);
 
@@ -96,7 +97,7 @@ function Dialog({ dialog, title, handleField }: {
     e.preventDefault();
     if (busy) return;
     const next = {
-      handle: account ? "" : handle.trim() ? "That doesn't look like an Instagram handle. Try @yourbrand." : "Add your Instagram handle.",
+      handle: account ? "" : handle.trim() ? "That doesn’t look like an Instagram handle. Try @yourbrand." : "Add your Instagram handle.",
       email: isEmail(email) ? "" : email.trim() ? "Check your email address for a typo." : "Add your email so we can send your fixes.",
     };
     setWrong(next);
@@ -166,7 +167,7 @@ function Dialog({ dialog, title, handleField }: {
             {stage === "sent" ? (
               <>
                 <p className="mt-4 text-lg leading-relaxed text-paper/75 [overflow-wrap:anywhere]">
-                  We&apos;ll look at @{account} and send 3 fixes to <span className="text-paper">{email.trim()}</span> within 48 hours.
+                  We’ll look at @{account} and send 3 fixes to <span className="text-paper">{email.trim()}</span> within 48 hours.
                 </p>
                 <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
                   <button type="button" onClick={closeOrbitCheck} className={buttonClass("solid", "lg", "min-h-13 px-9 text-base!")}>

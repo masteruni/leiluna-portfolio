@@ -73,7 +73,13 @@ export function useOverlay(ref: RefObject<HTMLElement | null>, { open, name, onC
       close();
     };
     window.addEventListener("keydown", onKey);
+    // A film's own buttons keep what's pressed on them to themselves, so onKey never hears an Esc there. The browser does.
+    // (Not on a touch screen: Android's Back would come here as well, and that's for the history.)
+    const { CloseWatcher } = window as Window & { CloseWatcher?: new () => { onclose: () => void; destroy: () => void } };
+    const esc = CloseWatcher && window.matchMedia("(pointer: fine)").matches ? new CloseWatcher() : null;
+    if (esc) esc.onclose = () => stack.at(-1) === name && close();
     return () => {
+      esc?.destroy();
       window.removeEventListener("keydown", onKey);
       stack.splice(stack.lastIndexOf(name), 1);
       const below = stack.at(-1);
@@ -113,9 +119,16 @@ export function useOverlay(ref: RefObject<HTMLElement | null>, { open, name, onC
   // the layer shouldn't close and open again for that.)
   useEffect(() => {
     if (!open) return;
+    const root = document.documentElement;
+    // Its scrollbar goes too. Where that takes up room (Windows), the page and the header keep it free, or both would jump
+    // sideways: see --bar in globals.css. (Always right after the lock, so the page is laid out once, at its own width.)
+    const bar = window.innerWidth - root.clientWidth;
     lenis?.stop();
+    if (bar) root.style.setProperty("--bar", `${bar}px`);
     return () => {
-      if (!stack.length) lenis?.start();
+      if (stack.length) return;
+      lenis?.start();
+      root.style.removeProperty("--bar");
     };
   }, [open, lenis]);
 

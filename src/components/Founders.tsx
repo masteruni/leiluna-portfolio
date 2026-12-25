@@ -114,7 +114,7 @@ function Details({ f }: { f: Founder }) {
               }}
               onClick={() => choose(n)}
               className={`relative -mb-px whitespace-nowrap pb-3 text-base transition-colors duration-200 pointer-coarse:min-h-11 pointer-coarse:min-w-11 ${
-                tab === n ? "font-medium text-paper" : "text-muted hover:text-paper"
+                tab === n ? "font-medium text-paper" : "text-paper/65 hover:text-paper"
               }`}
             >
               {t.name}

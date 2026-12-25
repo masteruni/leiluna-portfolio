@@ -9,10 +9,10 @@ function Word({ word, at, total, progress }: { word: string; at: number; total: 
   const opacity = useTransform(progress, [start, start + 1 / total], [0.47, 1]);
   return (
     <>
-      <motion.span style={{ opacity }} data-reveal className="inline-block pointer-coarse:opacity-100!">
+      {/* (inline, not inline-block: between blocks Chrome drops the spaces for screen readers, and reads one long word) */}
+      <motion.span style={{ opacity }} data-reveal className="pointer-coarse:opacity-100!">
         {word}
       </motion.span>
-      {/* a real space between words, so screen readers and search engines read a sentence, not one long word */}
       {at < total - 1 && " "}
     </>
   );
