@@ -38,7 +38,10 @@ const ids = links.map((l) => l.id);
 const tool = "relative grid size-11 place-items-center rounded-full text-paper press duration-300 hover:text-accent";
 // The header's two pills, one of them bright: the menu, or, from the width where the sections are beside it (68.75rem, see
 // loader.css), the way to reach us. While it's open, the menu again: that's the way out.
-const pill = "h-11 items-center whitespace-nowrap rounded-full text-[0.9375rem] font-medium ring-1 ring-inset press duration-300 hover:bg-brand hover:text-on-brand hover:ring-brand";
+// (forced-colors: Windows' high contrast leaves out the fills and the rings, so there they get a border, and the menu's two
+// lines a color.)
+const pill = "h-11 items-center whitespace-nowrap rounded-full text-[0.9375rem] font-medium ring-1 ring-inset press duration-300 hover:bg-brand hover:text-on-brand hover:ring-brand forced-colors:border";
+const line = "absolute left-0 top-[5px] block h-[1.5px] w-full rounded-full bg-current transition-[translate,rotate] duration-300 ease-[var(--ease-out)] forced-colors:bg-[ButtonText]";
 const bright = "bg-paper text-ink ring-paper";
 const quiet = "bg-ink/85 text-paper ring-paper/15";
 const brightOnWide = "min-[68.75rem]:bg-paper min-[68.75rem]:text-ink min-[68.75rem]:ring-paper";
@@ -238,7 +241,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
 
         <div className="nav-buttons flex items-center gap-2 sm:gap-2.5">
           {/* whether the site moves and how it looks, in one capsule (on small screens the first is in the menu) */}
-          <div className="nav-tools flex rounded-full bg-ink/85 ring-1 ring-inset ring-paper/15">
+          <div className="nav-tools flex rounded-full bg-ink/85 ring-1 ring-inset ring-paper/15 forced-colors:border">
             <MotionToggle className={`${tool} max-lg:hidden`} />
             <ThemeToggle className={tool} />
           </div>
@@ -272,8 +275,8 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
                 <span className={`col-start-1 row-start-1 ${open ? "" : "invisible"}`}>Close</span>
               </span>
               <span aria-hidden className="relative block h-3 w-4.5">
-                <span className={`absolute left-0 top-[5px] block h-[1.5px] w-full rounded-full bg-current transition-[translate,rotate] duration-300 ease-[var(--ease-out)] ${open ? "rotate-45" : "-translate-y-[3.5px] group-hover:-translate-y-[2px]"}`} />
-                <span className={`absolute left-0 top-[5px] block h-[1.5px] w-full rounded-full bg-current transition-[translate,rotate] duration-300 ease-[var(--ease-out)] ${open ? "-rotate-45" : "translate-y-[3.5px] group-hover:translate-y-[2px]"}`} />
+                <span className={`${line} ${open ? "rotate-45" : "-translate-y-[3.5px] group-hover:-translate-y-[2px]"}`} />
+                <span className={`${line} ${open ? "-rotate-45" : "translate-y-[3.5px] group-hover:translate-y-[2px]"}`} />
               </span>
             </button>
           </Magnetic>
@@ -347,10 +350,10 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
                   track("Start project", { from: "menu" });
                   startProject(e);
                 }}
-                className="group inline-flex min-h-14 items-center justify-between gap-6 rounded-full bg-brand py-2 pl-7 pr-2.5 text-base font-medium text-on-brand press duration-300 hover:bg-paper hover:text-ink"
+                className="group inline-flex min-h-14 items-center justify-between gap-6 rounded-full bg-brand py-2 pl-7 pr-2.5 text-base font-medium text-on-brand press duration-300 hover:bg-paper hover:text-ink forced-colors:border"
               >
                 Start a project
-                <span className="grid size-9 place-items-center rounded-full bg-ink text-paper">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-paper">
                   <ArrowRight aria-hidden className="size-4 -rotate-45 transition-transform duration-300 ease-[var(--ease-out)] group-hover:rotate-0" />
                 </span>
               </button>
