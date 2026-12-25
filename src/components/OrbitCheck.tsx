@@ -2,10 +2,11 @@
 
 import { X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type PointerEvent, type RefObject } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type MouseEvent, type RefObject } from "react";
 import { orbitSubject, orbitText } from "@/lib/message";
 import { closeOrbitCheck, editOrbitCheck, openOrbitCheck, orbitCheckStage, sendOrbitCheck, useOrbitCheck } from "@/lib/orbitCheck";
 import { useOverlay } from "@/lib/overlay";
+import { ignoreSecondTap } from "@/lib/secondTap";
 import { useStill } from "@/lib/still";
 import { isEmail, LIMITS, normalizeHandle } from "@/lib/validate";
 import { Field } from "./brief/Field";
@@ -81,6 +82,9 @@ function Dialog({ dialog, title, handleField }: {
   const text = orbitText(account, email.trim());
   useAboveKeyboard(layer);
 
+  // (the second tap of a double tap would land on the dark around the card and close it again, or put the keyboard up)
+  useEffect(ignoreSecondTap, []);
+
   // Once it has gone, keyboard and screen-reader users land on the good news.
   const was = useRef(stage);
   useEffect(() => {
@@ -93,7 +97,7 @@ function Dialog({ dialog, title, handleField }: {
     if (busy) return;
     const next = {
       handle: account ? "" : handle.trim() ? "That doesn't look like an Instagram handle. Try @yourbrand." : "Add your Instagram handle.",
-      email: isEmail(email) ? "" : email.trim() ? "Check your email address, it looks incomplete." : "Add your email so we can send your fixes.",
+      email: isEmail(email) ? "" : email.trim() ? "Check your email address for a typo." : "Add your email so we can send your fixes.",
     };
     setWrong(next);
     if (next.handle || next.email) {
@@ -107,11 +111,11 @@ function Dialog({ dialog, title, handleField }: {
   // A press on the dark around the card closes it: the whole press, so letting go there after selecting some text
   // doesn't, and never halfway through sending.
   const pressed = useRef(false);
-  const outside = (e: PointerEvent) => !dialog.current?.contains(e.target as Node);
+  const outside = (e: MouseEvent) => !dialog.current?.contains(e.target as Node);
 
   return (
     <motion.div
-      className="fixed inset-0 z-[96] bg-ink/92"
+      className="over-night fixed inset-0 z-[96] bg-ink/92 text-paper"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.2 } }}
@@ -121,7 +125,8 @@ function Dialog({ dialog, title, handleField }: {
         data-lenis-prevent // (the page behind is held still, but this scrolls when it's taller than the screen)
         className="close-audit"
         onPointerDown={(e) => (pressed.current = outside(e))}
-        onPointerUp={(e) => pressed.current && outside(e) && !busy && closeOrbitCheck()}
+        onPointerUp={(e) => (pressed.current &&= outside(e))}
+        onClick={(e) => pressed.current && outside(e) && !busy && closeOrbitCheck()}
       >
         <div className="close-audit-room">
           <motion.div
@@ -173,7 +178,7 @@ function Dialog({ dialog, title, handleField }: {
                       editOrbitCheck({ handle: "" });
                       requestAnimationFrame(() => handleField.current?.focus());
                     }}
-                    className="brief-link text-[15px]"
+                    className="brief-link text-[0.9375rem]"
                   >
                     Ask for another account
                   </button>
@@ -205,6 +210,7 @@ function Dialog({ dialog, title, handleField }: {
                       editOrbitCheck({ handle: e.target.value });
                       if (wrong.handle) setWrong((w) => ({ ...w, handle: "" }));
                     }}
+                    readOnly={busy}
                     onBlur={() => account && handle !== `@${account}` && editOrbitCheck({ handle: `@${account}` })}
                     error={wrong.handle}
                     autoComplete="off"
@@ -227,6 +233,7 @@ function Dialog({ dialog, title, handleField }: {
                       editOrbitCheck({ email: e.target.value });
                       if (wrong.email) setWrong((w) => ({ ...w, email: "" }));
                     }}
+                    readOnly={busy}
                     error={wrong.email}
                     maxLength={LIMITS.email}
                     placeholder="you@yourbrand.com"

@@ -6,7 +6,7 @@ import { useStill } from "@/lib/still";
 import { cn } from "@/lib/utils";
 
 // A magnifying glass that follows the mouse over whatever it wraps: on a case study it lets a visitor read the
-// small numbers in a client's own screenshot. From Aceternity UI (`npx shadcn add @aceternity/lens`), adapted
+// small numbers in the picture of a client's page. From Aceternity UI (`npx shadcn add @aceternity/lens`), adapted
 // for this site: mouse only (touch and keyboard get the plain image), the position is written straight to CSS
 // variables so moving the mouse never re-renders the image, and the glass has a rim so it reads as an object.
 //

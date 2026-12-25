@@ -8,7 +8,7 @@ import { CopyBox, useCopy } from "./copy";
 
 // What the brief and the free audit say when the site couldn't send them. Nothing typed is ever lost: the message can go
 // from the visitor's own email app, or be copied and sent from anywhere.
-type Message = { what: "brief" | "request"; subject: string; text: string };
+type Message = { what: "brief" | "job post" | "request"; subject: string; text: string };
 
 // It didn't go through. Said plainly, beside the button that tries again, with both ways round it.
 export function NotSent({ what, subject, text, busy }: Message & { busy: boolean }) {
@@ -47,7 +47,8 @@ export function HandedOver({ what, subject, text, onDone, onBack, titleId }: Mes
   }, []);
   return (
     <div>
-      <h3 ref={title} id={titleId} tabIndex={-1} className="brief-title font-display">
+      {/* (in the brief on large screens, the Close button is beside it) */}
+      <h3 ref={title} id={titleId} tabIndex={-1} className="brief-title font-display lg:pr-24">
         Now press send in your email app.
       </h3>
       <p className="mt-3 max-w-xl text-lg leading-relaxed text-paper/75 [overflow-wrap:anywhere]">
@@ -65,7 +66,7 @@ export function HandedOver({ what, subject, text, onDone, onBack, titleId }: Mes
         </button>
       </div>
       {copied === "blocked" && <CopyBox text={asEmail(subject, text)} className="mt-5" />}
-      <button type="button" onClick={onBack} className="brief-link mt-6 text-[15px]">
+      <button type="button" onClick={onBack} className="brief-link mt-6 text-[0.9375rem]">
         Change something first
       </button>
     </div>

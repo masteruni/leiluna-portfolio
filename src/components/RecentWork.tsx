@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import type { Piece } from "@/content/library";
-import { asPiece, brandOf, brands as realBrands, recent as realRecent, type Brand, type RecentPiece } from "@/content/recent";
+import { asPiece, brandOf, brands as ourBrands, recent as ourRecent } from "@/content/recent";
+import type { RecentData } from "@/content/recent.fixtures";
+import { isShortcut } from "@/lib/roving";
 import { wantsLessMotion } from "@/lib/still";
 import { PieceArt } from "./PieceArt";
 import { captionOf, shapeOf } from "./pieceLook";
@@ -45,7 +47,7 @@ function Card({ p, list, date, logo, index, stop, onFocus }: {
               aria-hidden
               className="absolute bottom-4 left-4 grid size-12 place-items-center rounded-full bg-[#f6f2ef] text-[#050506] transition-colors duration-200 group-hover:bg-brand"
             >
-              <span className="ml-1 border-y-[7px] border-l-[11px] border-y-transparent border-l-current" />
+              <svg viewBox="0 0 11 14" className="ml-1 h-3.5 w-[11px] fill-current"><path d="M0 0v14l11-7z" /></svg>
             </span>
           )}
         </span>
@@ -55,7 +57,7 @@ function Card({ p, list, date, logo, index, stop, onFocus }: {
             {p.title}
           </span>
           <span className="sr-only">, for </span>
-          <span className="mt-2.5 flex min-w-0 items-center gap-2.5 text-[15px] leading-snug">
+          <span className="mt-2.5 flex min-w-0 items-center gap-2.5 text-[0.9375rem] leading-snug">
             <BrandMark name={p.client ?? ""} logo={logo} />
             <span className="min-w-0">
               <span className="block truncate">{p.client}</span>
@@ -72,65 +74,15 @@ function Card({ p, list, date, logo, index, stop, onFocus }: {
   );
 }
 
-// Dev-only switch between the real data and test data (break-ui). Plain chrome, not part of the design.
-function DataToggle({ mode }: { mode: string }) {
-  const modes = [
-    ["demo", "Demo data"],
-    ["worst", "Worst case"],
-    ["empty", "Empty"],
-    ["one", "One"],
-    ["many", "24 pieces"],
-  ] as const;
-  return (
-    <div
-      role="group"
-      aria-label="Recent work test data (development only)"
-      className="fixed bottom-4 left-1/2 z-[70] flex -translate-x-1/2 gap-0.5 rounded-full bg-[#e5e5e5] p-1 font-sans text-xs text-[#222] shadow-lg"
-    >
-      {modes.map(([m, label]) => (
-        <button
-          key={m}
-          type="button"
-          aria-pressed={mode === m}
-          onClick={() => {
-            const url = new URL(window.location.href);
-            if (m === "demo") url.searchParams.delete("data");
-            else url.searchParams.set("data", m);
-            history.replaceState(null, "", url);
-            window.dispatchEvent(new Event("recent-data"));
-          }}
-          className={`rounded-full px-3 py-1.5 ${mode === m ? "bg-white shadow" : ""}`}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
+// Test data, for `next dev` only: the site that goes live is built without it.
+const Demo = process.env.NODE_ENV === "production" ? null : lazy(() => import("./RecentWorkDemo"));
 
 // Our newest pieces for client brands, as a row you can swipe or step through; each opens in the viewer, with sound. It's
 // the first real work on the page, so the films are as large as still leaves a whole one, its title and its client on the
 // screen together (work.css). It never says which clients are current. Content lives in src/content/recent.ts.
 export function RecentWork() {
   const rail = useRef<HTMLUListElement>(null);
-  const [{ brands, recent }, setData] = useState<{ brands: Brand[]; recent: RecentPiece[] }>({ brands: realBrands, recent: realRecent });
-  const [mode, setMode] = useState("demo");
-
-  // Development only: ?data=worst|empty|one|many swaps in test data from src/content/recent.fixtures.ts (the
-  // switch at the bottom of the page sets it). The whole branch is removed from production builds.
-  useEffect(() => {
-    if (process.env.NODE_ENV === "production") return;
-    const sync = () => {
-      const m = new URLSearchParams(window.location.search).get("data") ?? "demo";
-      import("@/content/recent.fixtures").then(({ fixtures }) => {
-        setMode(fixtures[m] ? m : "demo");
-        setData(fixtures[m] ?? { brands: realBrands, recent: realRecent });
-      });
-    };
-    sync();
-    window.addEventListener("recent-data", sync);
-    return () => window.removeEventListener("recent-data", sync);
-  }, []);
+  const [{ brands, recent }, setData] = useState<RecentData>({ brands: ourBrands, recent: ourRecent });
   const list = useMemo(() => recent.map((p) => asPiece(p, brands)), [recent, brands]);
   const [edge, setEdge] = useState({ start: true, end: false });
 
@@ -147,16 +99,12 @@ export function RecentWork() {
     };
   }, [recent]);
 
-  const behavior = () => (wantsLessMotion() ? "auto" : "smooth");
-  const step = (dir: 1 | -1) => {
-    const card = rail.current?.querySelector("li");
-    if (card) rail.current!.scrollBy({ left: dir * (card.offsetWidth + 24), behavior: behavior() });
-  };
-
   // One Tab stop for the whole row, the piece that had the keyboard last; the arrow keys, Home and End move along it.
   // (-1: nobody has been in it yet. Every piece is a stop until then, and so it stays without JavaScript.)
   const [stop, setStop] = useState(-1);
+  const behavior = () => (wantsLessMotion() ? "auto" : "smooth");
   const onKeyDown = (e: KeyboardEvent) => {
+    if (isShortcut(e)) return;
     const to = { ArrowRight: stop + 1, ArrowLeft: stop - 1, Home: 0, End: list.length - 1 }[e.key];
     if (to === undefined) return;
     e.preventDefault();
@@ -165,9 +113,22 @@ export function RecentWork() {
     card.querySelector("a")?.focus({ preventScroll: true });
     card.scrollIntoView({ inline: "center", block: "nearest", behavior: behavior() });
   };
+  // The arrows under the row go one piece on, or back, and take the Tab stop along to the first piece that's then in sight.
+  const step = (dir: 1 | -1) => {
+    const row = rail.current!;
+    const start = row.getBoundingClientRect().left + parseFloat(getComputedStyle(row).paddingLeft);
+    const lefts = [...row.children].map((card) => card.getBoundingClientRect().left - start);
+    const to = Math.min(Math.max(lefts.findIndex((left) => left > -8) + dir, 0), lefts.length - 1);
+    row.scrollBy({ left: lefts[to], behavior: behavior() });
+    setStop(to);
+  };
 
-  const toggle = process.env.NODE_ENV !== "production" ? <DataToggle mode={mode} /> : null;
-  if (!recent.length) return toggle;
+  const demo = Demo && (
+    <Suspense>
+      <Demo onData={setData} />
+    </Suspense>
+  );
+  if (!recent.length) return demo;
 
   return (
     <section id="recent" className="section work-recent relative px-0!">
@@ -213,7 +174,7 @@ export function RecentWork() {
           </StartLink>
         </p>
       </div>
-      {toggle}
+      {demo}
     </section>
   );
 }

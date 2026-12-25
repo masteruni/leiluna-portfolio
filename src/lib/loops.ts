@@ -58,8 +58,8 @@ export function addLoop(box: Element, video: HTMLVideoElement) {
     };
   }
   const io = new IntersectionObserver(
-    ([e]) => {
-      loop.seen = e.intersectionRatio;
+    (seen) => {
+      loop.seen = seen.at(-1)!.intersectionRatio;
       choose();
     },
     { threshold: [0, 0.45, 0.75] },

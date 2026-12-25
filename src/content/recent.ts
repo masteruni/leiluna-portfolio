@@ -11,8 +11,8 @@
 //   5. `link` (optional): the live post, e.g. "https://www.instagram.com/reel/...". The viewer then links to it.
 // Images: 9:16 or 4:5 .webp/.jpg. Videos: .mp4 under ~10MB. Replacing a file? Give the new one a new name (-v2).
 //
-// A brand you've stopped working with: remove it from `brands` and its pieces from `recent`
-// (its case study, if it has one, stays in Selected work).
+// A brand you've stopped working with: remove its pieces from `recent` and, once nothing refers to it any more, the brand
+// from `brands`. Its case study can stay in Selected work, unless it's made of those pieces (`pieces` in projects.ts).
 
 import type { Industry, Piece } from "./library";
 
@@ -24,10 +24,10 @@ export const brands: Brand[] = [
   { name: "MD Raymundo Consulting Services", logo: "/clients/md-raymundo.webp", industry: "Consulting" },
   {
     name: "Business Resilience Mindset",
-    logo: "/clients/business-resilience-mindset.webp",
+    logo: "/clients/business-resilience-mindset-v2.webp",
     handle: "@resilientsuccessmindset",
     url: "https://www.instagram.com/resilientsuccessmindset/",
-    industry: "Education",
+    industry: "Coaching & Education",
   },
   {
     name: "The AI Edge Daily",
@@ -54,7 +54,7 @@ export const recent: RecentPiece[] = [
     work: "Product ads",
     title: "The five-piece Perfect Series",
     about: "Five skincare products take turns under studio light, from bar soap to night cream, each named as it appears.",
-    src: "/recent/kabogera-perfect-series.mp4",
+    src: "/recent/kabogera-perfect-series-v2.mp4",
     preview: "/recent/kabogera-perfect-series-preview-v2.mp4",
     poster: "/recent/kabogera-perfect-series-poster-v2.webp",
     duration: "0:17",
@@ -84,7 +84,7 @@ export const recent: RecentPiece[] = [
     work: ["Product ads", "Reviews and vlogs"],
     title: "Perfect Ultimate Serum, tried at the mirror",
     about: "Someone holds up the serum, squeezes out a few drops, smooths them in and talks through how it feels.",
-    src: "/recent/kabogera-serum-ugc.mp4",
+    src: "/recent/kabogera-serum-ugc-v2.mp4",
     preview: "/recent/kabogera-serum-ugc-preview-v2.mp4",
     poster: "/recent/kabogera-serum-ugc-poster-v2.webp",
     captions: "/library/captions/kabogera-serum-ugc.en.vtt",
@@ -168,23 +168,5 @@ export const recent: RecentPiece[] = [
 export const brandOf = (name: string | undefined, from = brands) => from.find((b) => b.name === name);
 
 // The same pieces as the Library, the viewer and their own pages use them.
-export const asPiece = ({ brand, ...p }: RecentPiece, from = brands): Piece => ({
-  id: p.id,
-  kind: p.kind,
-  format: p.format,
-  style: p.style,
-  work: p.work,
-  title: p.title,
-  about: p.about,
-  src: p.src,
-  slides: p.slides,
-  slideLabels: p.slideLabels,
-  poster: p.poster,
-  preview: p.preview,
-  captions: p.captions,
-  duration: p.duration,
-  link: p.link,
-  client: brand,
-  industry: brandOf(brand, from)?.industry ?? [],
-});
+export const asPiece = ({ brand, ...p }: RecentPiece, from = brands): Piece => ({ ...p, client: brand, industry: brandOf(brand, from)?.industry ?? [] });
 export const clientPieces: Piece[] = recent.map((p) => asPiece(p));

@@ -29,6 +29,8 @@ type Events = {
   // the visitor pressed send and saw it fail (they can try again, copy the text or use their own email)
   "Send failed": { form: "brief" | "orbit check"; why: "busy" | "failed" };
   "Call booked": { from: string };
+  // someone with a job to fill went to the pages for employers
+  Hiring: { from: string };
   "Email copied": { from: string };
   "Email clicked": { from: string };
   "Founder details opened": { founder: string };

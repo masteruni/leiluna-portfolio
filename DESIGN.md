@@ -186,7 +186,7 @@ A near-monochrome night palette with one warm pink, and a day theme that swaps i
 
 **The Paper Sections Rule.** A month with us and Questions are printed on Moonlight paper in both themes, and their edges are a shallow curve, like the top or the foot of a moon (`Seam.tsx`, `Dusk.tsx`). In the day theme, where the page is already that paper, the calendar takes a slightly warmer, deeper stock (`.day-stock`) so its curves still show. The plum sections start and end in the page's own background, so they meet their neighbours without a line.
 
-**The Night Islands Rule.** The hero, the Library, the menu, the contact section, the footer and the 404 page stay night in the day theme. Anything laid over them (the header, a hover card) takes the night palette with them.
+**The Night Islands Rule.** The hero, the Library, the menu, the free audit, the contact section, the footer, the opening and the work of the pages for employers, and the 404 page stay night in the day theme. Anything laid over them (the header, a hover card) takes the night palette with them.
 
 ## Typography
 
@@ -197,14 +197,14 @@ A near-monochrome night palette with one warm pink, and a day theme that swaps i
 **Character:** One geometric sans carries the whole site, from 9rem headlines down to 12px labels, so the voice never changes register. A single italic serif steps in for asides: a quieter second voice beside the confident first one.
 
 ### Hierarchy
-- **Finale** (`.close-headline`, 700, up to 14rem, tracking -0.03em): the contact section, the 404 and the error page. Only the hero is its equal.
+- **Finale** (`.close-headline`, 700, up to 14rem, tracking -0.015em, below 64rem -0.03em): the contact section, the 404 and the error page. Only the hero is its equal.
 - **Display** (`.title-section`, 700, `clamp(3.5rem, 8.2vw, 7.4rem)`, on phones `clamp(2.5rem, 12.6vw, 3.5rem)`, line-height 0.92, tracking -0.035em): every other section headline, always through `SectionHead.tsx`, set on two short lines.
 - **Headline** (`.title-inner`, 700, `clamp(3rem, 6.4vw, 5.75rem)`, on phones `clamp(2.1rem, 10.4vw, 3rem)`, tracking -0.035em): the titles inside a section, such as a client's scene or a service. Always one step below the section's own headline.
 - **Title** (600, 1.875rem to 2.25rem, tracking -0.03em): dialog and form-step titles, and large numbers.
 - **Body** (400, 1.125rem, line-height 1.625): section intros and paragraphs, usually at 60 to 70% opacity of the text colour and held to about 65 characters by a max width.
 - **Label** (400, 0.75rem to 0.875rem): captions, tags and form labels.
 - **Meta** (400, 0.8125rem): the line of facts above or beside a headline, such as a client and year, or the hero's opening line.
-- **Micro** (400, 0.6875rem): chips laid over media tiles and the calendar's legend. Nothing smaller is used for real text, and on phones no label drops below 11 to 12px.
+- **Micro** (400, 0.6875rem): chips laid over media tiles. Nothing smaller is used for real text, and on phones no label drops below 11 to 12px.
 - **Aside** (Instrument Serif italic, 400, 1.25rem for section markers; up to 3rem for a case study's challenge and results): section markers beside their moon, a founder's full name, the one phrase a headline leans on.
 
 ### Named Rules
@@ -218,7 +218,7 @@ A near-monochrome night palette with one warm pink, and a day theme that swaps i
 
 Content sits in a centred column 80rem wide (the hero stretches to 90rem), with a 1.25rem gutter on phones and 2.5rem from the `sm` breakpoint. Every section takes the same padding top and bottom (`.section`, 4rem on phones to 6rem on wide screens), plus the height of the curve where a paper section rises into its foot. The rhythm is generous rather than dense: each section opens with a small marker, a two-line headline and a short intro under it (`SectionHead.tsx`), then its content after one shared gap (`.section-body`).
 
-Most sections are a single column or an asymmetric two-column split (text beside a visual, or a narrow sticky sidebar beside long text). Lists of work are a horizontal rail of pieces standing on one line (Recent work), labelled shelves that are each arranged their own way (the Library, `libraryLayout.ts`), or full-width scenes in each client's own colours, staged differently from one to the next (Selected work, `caseLook.ts`). Identical card grids are not part of the system.
+Most sections are a single column or an asymmetric two-column split (text beside a visual, or a narrow sticky sidebar beside long text). Lists of work are a horizontal rail of pieces standing on one line (Recent work), a wall of our best, then labelled shelves that are each arranged their own way (the Library, `components/library/layout.ts`), or full-width scenes in each client's own colours, staged differently from one to the next (Selected work, `caseLook.ts`: the client's artwork under a giant number, two numbers drawn to scale, or a wall of their films). Identical card grids are not part of the system.
 
 One section pins while the visitor scrolls through its content (the service orbits, on wide screens), and the Questions headline keeps its place beside the list. On screens shorter than 760px (`short`), pinned sections and the menu tighten so nothing falls below the fold. Touch targets are at least 2.75rem tall on coarse pointers. Breakpoints are Tailwind's defaults: 640, 768, 1024 and 1280px.
 
@@ -243,9 +243,9 @@ Shadows are reserved for the few things that truly float above the page: a dialo
 
 Soft and round, with no sharp corners anywhere. Every control is a full pill (9999px): buttons, chips, icon buttons, the header's navigation. Cards, panels and dialogs take a large 2rem corner; media tiles take 1rem; tooltips 0.5rem.
 
-Borders are a single 1px hairline at 10% of the text colour. There are no thick or coloured side borders. Form fields are the exception to the pill: they have no box at all, only a hairline along the bottom.
+Borders are a single 1px hairline at 10% of the text colour. There are no thick or coloured side borders. Form fields are the exception to the pill: they have no box at all, only a 1px line along the bottom, at 50% of the text colour.
 
-The recurring geometry is the circle and its parts: crescents (the mark, the phase markers), full orbits (services, the scroll indicator, the light circling a button's rim) and long shallow arcs (the horizon that closes the hero, the curved edges of the paper sections, the moon that rises in the contact section).
+The recurring geometry is the circle and its parts: crescents (the mark, the phase markers), full orbits (services, the scroll indicator, the light circling a button's rim), a round window onto real work at the centre of the service orbits and long shallow arcs (the horizon that closes the hero, the curved edges of the paper sections, the moon that rises in the contact section).
 
 Wherever the moon itself is shown (the founders, how we work, the services, the menu) it is the same moon: still pictures drawn once by `src/assets/moons/draw.py`, one cratered ground under a light that moves. The contact section's is the same kind of surface seen up close, in Eclipse Pink.
 
@@ -274,12 +274,12 @@ Soft and tactile: fully rounded, quick to respond, and physical when pressed.
 - **Internal Padding:** 1.5rem on phones, 2.5rem from `sm`, up to 3.5rem on large case-study cards.
 
 ### Inputs / Fields
-- **Style:** no box. Transparent background, a hairline along the bottom, 0.75rem vertical padding, placeholder in Lunar Grey. Labels sit above in small muted text.
-- **Focus:** the bottom line turns Eclipse Pink (in the Orbit Check dialog it also thickens by 1px).
+- **Style:** no box. Transparent background, a 1px line along the bottom at 50% of the text colour (`border-paper/50`, because nothing else shows there is something to fill in), 0.75rem vertical padding, placeholder in Lunar Grey. Labels sit above in small muted text.
+- **Focus:** the bottom line turns Eclipse Pink and thickens by 1px.
 - **Error:** the line turns pink and a short message appears below in the accent colour, naming what to fix. Fields are 16px on touch screens so the page doesn't zoom.
 
 ### Navigation
-- **Style:** a fixed header with the mark at the left, a pill of five section links in the centre (wide screens), and a theme toggle, a "Let's talk" pill and the Menu button at the right. A small pink moon rides the pill's lower edge to the section being read, and a faint Moonlight pill follows the pointer. A 1px pink gradient line along the header's bottom edge shows how far the page has been scrolled.
+- **Style:** a fixed header with the mark at the left, a pill of five section links in the centre (wide screens), and at the right one capsule with two switches (pause motion and theme; on smaller screens the first is in the menu), a "Let's talk" pill and the Menu button. On wide screens "Let's talk" is the bright one; where the section links are hidden, the Menu button is. A small pink moon rides the pill's lower edge to the section being read, and a faint Moonlight pill follows the pointer. A 1px pink gradient line along the header's bottom edge shows how far the page has been scrolled.
 - **Menu:** a full-screen layer that slides down, night in both themes, listing the sections in display type. On wide screens the moon hangs beside the list and a dark disc moves off it from name to name, a crescent at Work and full at Contact; on phones each name carries its own small phase.
 
 ### Section marker
@@ -289,10 +289,10 @@ Each section opens with a small moon beside its name in the italic serif. The mo
 A circle holding an up-right arrow marks a whole card or row as a link. On hover it turns pink and rotates a quarter-turn.
 
 ### Hover extras
-With a mouse only, and always with a plain fallback for touch and keyboard: client logos name themselves in a small tooltip, the hero's numbers preview the client page they come from, a magnifying lens follows the pointer over a case study's screenshots, and in the Library and Recent work the piece under the pointer stays lit while the rest dim to half.
+With a mouse only, and always with a plain fallback for touch and keyboard: client logos name themselves in a small tooltip, the hero's numbers preview the client page they come from, a magnifying lens follows the pointer over the picture of the client's page in a case study, and in the Library and Recent work the piece under the pointer stays lit while the rest dim to half.
 
 ### Motion
-One easing curve for everything that moves under CSS: `cubic-bezier(0.16, 1, 0.3, 1)`, at 160ms for presses, 300ms for hovers and state changes, and 500 to 700ms for entrances. Sections fade in without sliding; only headlines rise, line by line. Things that follow the pointer use springs. With reduced motion, loops stop, entrances appear in place and pointer-following effects are off.
+One easing curve for everything that moves under CSS: `cubic-bezier(0.16, 1, 0.3, 1)`, at 160ms for presses, 300ms for hovers and state changes, and 500 to 700ms for entrances. Sections fade in without sliding; only headlines rise, line by line. Things that follow the pointer use springs. With reduced motion, or with the visitor's own Pause motion switch, loops stop, entrances appear in place and pointer-following effects are off.
 
 ## Do's and Don'ts
 
@@ -304,7 +304,7 @@ One easing curve for everything that moves under CSS: `cubic-bezier(0.16, 1, 0.3
 - **Do** set headlines in Outfit 700 on two hand-broken lines with tracking at -0.035em.
 - **Do** open a new section with the moon marker and its name in the italic serif.
 - **Do** take shapes from the subject (crescents, orbits, horizons, phases) and give each one a job.
-- **Do** keep the hero, the Library, contact, footer and 404 night in both themes.
+- **Do** keep the hero, the Library, the menu, the free audit, contact, footer and 404 night in both themes.
 - **Do** give every pointer-only effect a plain equivalent for touch and keyboard, and respect reduced motion.
 - **Do** keep touch targets at least 2.75rem tall and small labels at 11px or more on phones.
 

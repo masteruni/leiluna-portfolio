@@ -5,18 +5,20 @@
    --c1 is the client's bright colour, --c2 their dark one (`palette` in src/content/projects.ts). */
 .work-scene {
   position: relative;
-  container-type: inline-size;
+  container: scene / inline-size;
   overflow: hidden;
   border-radius: var(--r-card);
   color: var(--paper);
 }
 .work-scene-link { position: relative; display: grid; padding: 1.5rem 1.25rem 0; }
+.work-scene-link > * { min-width: 0; }
 .work-scene .title-inner { margin-top: 0.9rem; font-size: min(11cqw, 3rem); } /* (.title-inner, in shares of the scene) */
 .work-title-line { display: block; }
 .work-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.9375rem; }
-.work-summary { font-size: 1.0625rem; line-height: 1.55; text-wrap: balance; }
-.work-figures { display: flex; gap: 2.25rem; }
-.work-figure { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.work-summary { font-size: 1.0625rem; line-height: 1.55; text-wrap: balance; overflow-wrap: break-word; }
+/* (side by side, and under each other where a visitor's own letter spacing makes them too wide for that) */
+.work-figures { display: flex; flex-wrap: wrap; gap: 2.25rem; }
+.work-figure { display: flex; flex: 1 1 6rem; flex-direction: column-reverse; justify-content: flex-end; max-width: max-content; }
 .work-figure dt { margin-top: 0.4rem; font-size: 0.875rem; line-height: 1.3; text-wrap: balance; }
 .work-figure dd { font-family: var(--font-display); font-weight: 600; font-size: min(2.9rem, 14.5vw); line-height: 1; letter-spacing: -0.04em; }
 .work-cta {
@@ -30,6 +32,7 @@
   background: var(--paper);
   color: var(--ink);
   font-weight: 500;
+  white-space: nowrap;
   transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out);
 }
 .work-cta-arrow { background: var(--ink); color: var(--paper); }
@@ -40,7 +43,7 @@
 
 /* The keyboard's ring goes around the whole scene or room its link lies over, in the page's own accent, not the scene's. */
 #work, .work-page { --ring: var(--accent); }
-.work-next:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+.work-next:focus-visible, .case-film:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
 @supports selector(:has(a)) { /* (an older browser keeps the link's own ring) */
   .work-scene:has(.work-scene-link:focus-visible), .case-room:has(.case-room-film:focus-visible) { outline: 3px solid var(--ring); outline-offset: 3px; }
   .work-scene-link:focus-visible, .case-room-film:focus-visible { outline: none; }
@@ -53,8 +56,8 @@
 .work-wings-shade { position: absolute; inset: 0; background: linear-gradient(to top, var(--ink) 30%, transparent 75%); }
 .work-wings .work-summary { margin-top: 1rem; }
 .work-wings .work-count { margin-top: 3rem; }
-.work-lead { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
-.work-lead dd { margin-left: -0.05em; font-family: var(--font-display); font-weight: 700; font-size: 36cqw; line-height: 0.8; letter-spacing: -0.045em; }
+.work-lead { display: flex; flex-shrink: 0; flex-direction: column-reverse; justify-content: flex-end; }
+.work-lead dd { margin-left: -0.05em; font-family: var(--font-display); font-weight: 700; font-size: 36cqw; line-height: 0.8; letter-spacing: -0.045em; overflow-wrap: anywhere; }
 .work-lead dt { margin-top: 1rem; font-size: 1.125rem; }
 .work-wings .work-figures { margin-top: 1.75rem; }
 .work-wings .work-cta { margin-top: 2rem; }
@@ -63,7 +66,7 @@
 
 /* 2. drawn to scale on the client's bright colour */
 .work-scale { --ink: var(--c1); --paper: #04070d; background: var(--c1); }
-.work-scale .work-disc { margin-top: 2.25rem; width: min(75cqw, 100cqw - 6rem); } /* (its dot's words stand beside it) */
+.work-scale .work-disc { margin-top: 2.25rem; width: min(75cqw, 100cqw - 6rem, 80svh); } /* (its dot's words stand beside it) */
 .work-scale .work-side { margin-top: 2rem; }
 .work-scale .work-figures { margin-top: 1.75rem; }
 .work-scale .work-cta { margin-top: 2rem; }
@@ -85,6 +88,9 @@
   .work-scene:hover .work-cta { background: var(--brand); color: var(--on-brand); }
 }
 
+/* (a story without a picture of the client's page ends with its button) */
+@container (max-width: 699.98px) { .work-scene-link > :is(.work-count, .work-side):last-child { padding-bottom: 1.5rem; } }
+
 /* in between (a tablet held upright): the client's screen stays phone-sized, and under the disc it stands beside the words */
 @container (min-width: 560px) {
   .work-scene .work-screen { width: 24rem; }
@@ -95,13 +101,13 @@
 }
 @container (min-width: 700px) {
   .work-wings .work-scene-link { grid-template: "head screen" auto "count screen" 1fr / 1fr 29cqw; column-gap: 3cqw; }
-  .work-wings .work-head { grid-area: head; }
+  .work-wings .work-head { grid-area: head; position: relative; z-index: 1; } /* (over the plate Windows' high contrast puts behind the big number) */
   .work-scene .title-inner { font-size: 6.5cqw; }
   .work-wings .work-summary { max-width: max(37cqw, 21rem); margin-top: 1.6cqw; }
   .work-wings .work-count { grid-area: count; display: grid; align-content: end; margin-top: 3cqw; padding-bottom: 3.6cqw; }
   .work-lead dd { font-size: 21.5cqw; }
-  .work-tally { display: flex; align-items: flex-end; gap: 3.5cqw; }
-  .work-wings .work-figures { flex-direction: column; gap: 1.6cqw; margin-top: 0; }
+  .work-tally { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 3cqw; }
+  .work-wings .work-figures { flex: 1 1 0; flex-direction: column; gap: 1.6cqw; margin-top: 0; }
   .work-wings .work-scene-link > .work-screen { grid-area: screen; width: auto; align-self: end; margin: 2cqw 0 0; aspect-ratio: 941 / 1600; }
   .work-scene-link { padding: 3.4cqw 4cqw 0; }
   .work-figure dd { font-size: 4.6cqw; }
@@ -113,7 +119,7 @@
   .work-films .work-head { display: flex; flex-direction: column; padding-block: 3.6cqw; }
   .work-films .work-summary { max-width: 28cqw; margin-block: 1.8cqw 1.5rem; }
   .work-films .work-cta { margin-top: auto; }
-  .work-wall { --wall-first: 27.5cqw; --wall-other: 17.5cqw; --wall-gap: 1.2cqw; grid-template-columns: var(--wall-first) var(--wall-other) var(--wall-other); height: auto; margin-block: 3.6cqw; }
+  .work-wall { --wall-first: 25cqw; --wall-other: 15.5cqw; --wall-gap: 1.2cqw; grid-template-columns: var(--wall-first) var(--wall-other) var(--wall-other); height: auto; margin-block: 3.6cqw; }
   /* (centred on the giant one, and no taller than it as far as the layout knows) */
   .work-wall-column { height: 0; min-height: 100%; justify-content: center; }
   .work-wall-column + .work-wall-column { display: flex; }
@@ -121,7 +127,8 @@
   .work-open .work-wall { --wall-first: 42cqw; --wall-other: 27cqw; --wall-gap: 2cqw; height: 72cqw; margin-block: 0; }
   .work-open .work-wall-column { justify-content: flex-start; }
 }
-@container (min-width: 960px) {
+/* three columns, once a visitor's own text size leaves room for them too (the rem) */
+@container (min-width: 960px) and (min-width: 50rem) {
   .work-meta, .work-summary { font-size: max(1rem, 1.3cqw); }
   .work-figure dt { font-size: max(0.875rem, 1.1cqw); }
   .work-scale .work-scene-link { grid-template: "head head head" auto "disc side screen" 1fr / 43cqw 1fr 25cqw; column-gap: 3cqw; }
@@ -143,7 +150,8 @@
 .work-disc-dot {
   position: absolute;
   left: 89%;
-  top: 10%;
+  top: 14%; /* (the dot's middle: beside the disc, at any size of the words) */
+  transform: translateY(-50%);
   display: flex;
   align-items: center;
   gap: max(0.4rem, 1.6cqw);
@@ -153,18 +161,52 @@
 }
 .work-disc-dot > span { width: min-content; } /* the number, and under it what it counts */
 .work-disc-dot::before { content: ""; width: calc(var(--dot) * 100cqw); aspect-ratio: 1; border-radius: 50%; background: var(--c2); }
+/* (further up the disc where words stand beside it. The disc is a container too, so this asks the scene by name.) */
+@container scene (min-width: 960px) and (min-width: 50rem) { .work-disc-dot { left: 80%; top: 4.5%; } }
+
+/* ── The light round "Get your free audit" ────────────────────
+   A box over the button's hairline that lets only its own 1px edge through, and in it a disc, bright on one side, that turns.
+   Nothing but the turn moves, so the browser never has to draw the page again for it. */
+.work-rim {
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.work-rim-light { position: absolute; inset: 50% auto auto 50%; width: 110%; aspect-ratio: 1; margin: -55% 0 0 -55%; scale: 1 0.55; }
+.work-rim-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 15deg, transparent 76%, var(--brand) 91%, var(--brand-2) 96%, transparent);
+  animation: work-rim 7s infinite;
+}
+:is([data-zoomed], [data-overlay]) .work-rim-light::before { animation-play-state: paused; }
+/* (The flattened disc and a pace of its own for each quarter keep the light equally long and equally fast all the way round:
+   a plain turn would crawl along the button's sides and dash round its ends.) */
+@keyframes work-rim {
+  from { rotate: 0turn; animation-timing-function: cubic-bezier(0.6, 0.8, 0.5, 0.3); }
+  25% { rotate: 0.25turn; animation-timing-function: cubic-bezier(0.5, 0.7, 0.4, 0.2); }
+  50% { rotate: 0.5turn; animation-timing-function: cubic-bezier(0.6, 0.8, 0.5, 0.3); }
+  75% { rotate: 0.75turn; animation-timing-function: cubic-bezier(0.5, 0.7, 0.4, 0.2); }
+  to { rotate: 1turn; }
+}
 
 /* ── Recent work (RecentWork.tsx) ─────────────────────────────
    A row of films standing on one line, tall and a little less tall by turns, with their captions level beneath.
    --tall, the height of a tall one, is what the screen has left once the header, the section's head and the captions have
-   their room, so a whole film, its title and its client are on screen together. */
+   their room, so a whole film, its title and its client are on screen together. On a phone it has a floor that follows the
+   screen's width: the second film always runs off the edge, which says there are more. */
 .work-recent { --edge: 1.25rem; --captions: 6.75rem; }
 .work-recent-head, .work-recent-foot { padding-inline: var(--edge); }
 .work-recent-head > .title-section, .work-recent-head > .section-intro { margin-top: 0.75rem; }
 .work-recent-head > .section-intro { font-size: 1.0625rem; }
 .work-recent-row { position: relative; margin-top: 1.25rem; }
 .work-rail {
-  --tall: clamp(21rem, 100svh - 25.25rem, 34rem);
+  --tall: clamp(max(25rem, min(96vw, 60svh, 30rem)), 100svh - 25.25rem, 34rem);
   display: flex;
   align-items: flex-end;
   gap: 1rem;
@@ -188,7 +230,7 @@
 @media (min-width: 40rem) {
   .work-recent { --edge: 2.5rem; }
   .work-recent-row { margin-top: 1.75rem; }
-  .work-rail { --tall: clamp(24rem, 100svh - 29rem, 42rem); gap: 1.5rem; }
+  .work-rail { --tall: clamp(24rem, 100svh - 29rem, 40rem); gap: 1.5rem; }
 }
 /* From here the head stands beside the row instead of above it, and the films get the screen's whole height. */
 @media (min-width: 64rem) {
@@ -213,10 +255,12 @@
 .work-open-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-top: 6.5rem; }
 .work-open-words { display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; }
 .work-open h1 { font-size: clamp(2.75rem, 13.4vw, 6rem); }
-.work-open .work-screen { aspect-ratio: 941 / 800; } /* (just its top: the whole of it follows below the numbers) */
+/* (just its top, as the whole of it follows below the numbers, and never taller than a phone held sideways) */
+.work-open .work-screen { width: min(100%, 94svh); aspect-ratio: 941 / 800; }
 .work-open .work-screen-face { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 @media (min-width: 64rem) {
-  .work-open-grid { grid-template-columns: 1fr min(27rem, 30vw); column-gap: 4rem; min-height: calc(min(100svh, 62rem) - 7rem); padding-top: 7rem; }
+  /* (the client's screen is no taller than the window leaves room for, so the words beside it end above the fold) */
+  .work-open-grid { grid-template-columns: 1fr min(27rem, 30vw, max(16rem, (100svh - 9.5rem) * 0.6)); column-gap: 4rem; min-height: calc(min(100svh, 62rem) - 7rem); padding-top: 7rem; }
   .work-open-words { padding-bottom: 3.5rem; }
   .work-open h1 { font-size: clamp(4.75rem, 7.6vw, 7.25rem); }
   .work-open .work-screen { align-self: end; aspect-ratio: 941 / 1560; }
@@ -234,26 +278,28 @@
 .work-big { --figure: clamp(7rem, 37vw, 15rem); display: grid; gap: 2.5rem; }
 .work-big .work-lead dd { font-size: var(--figure); color: var(--c1); }
 [data-theme="light"] .work-big .work-lead dd { color: var(--c2); } /* the client's bright blue is too pale on the light page */
-.work-big .work-disc { width: min(100vw - 8.5rem, 30rem); color: var(--paper); }
+.work-big .work-disc { width: min(100vw - 8.5rem, 30rem, 80svh); color: var(--paper); }
 .work-big .work-disc-body, .work-big .work-disc-dot::before { background: var(--c1); }
 .work-big .work-disc-words { color: #04070d; }
 .work-big .work-figures { gap: 2.5rem; }
 .work-big .work-figure dd { font-size: clamp(3.4rem, 15vw, 5rem); }
 .work-big .work-figure dt { font-size: 1rem; }
 @media (min-width: 64rem) {
-  .work-big { grid-template-columns: auto 1fr; align-items: end; column-gap: 6vw; --figure: min(32vw, 27rem); }
+  .work-big { display: flex; flex-wrap: wrap; align-items: end; column-gap: 6vw; --figure: min(31vw, 26rem); }
   .work-big .work-disc { width: min(50vw, 40rem); }
   .work-big .work-figures { flex-direction: column; gap: 3rem; }
   .work-big .work-figure dd { font-size: min(9vw, 8rem); }
   .work-big .work-figure dt { font-size: 1.125rem; }
 }
 
-/* the client's own page, whole, and beside it the artwork made for it, at the same height (their captions share a row) */
+/* The client's page, whole, and beside it something made for it, at the same height (their captions share a row): artwork
+   fills its place (a square, where they stand one above the other), a film stands whole in the middle of it. */
 .case-screens { display: grid; gap: 2.5rem; padding-block: 3rem 5rem; }
-.case-screen { position: relative; overflow: hidden; border-radius: var(--r-media); background: var(--c2); aspect-ratio: 941 / 1672; }
+.case-screen { position: relative; display: grid; overflow: hidden; border-radius: var(--r-media); background: var(--c2); aspect-ratio: 941 / 1672; }
+.case-art { aspect-ratio: 1; }
+.case-film > .work-tile-art { position: absolute; inset: 0; height: 100%; margin-inline: auto; }
 .case-screens figcaption { margin-top: 1rem; max-width: 34rem; font-size: 1rem; line-height: 1.5; text-wrap: balance; color: color-mix(in srgb, var(--paper) 75%, transparent); }
-@media (max-width: 47.99875rem) { .case-screens > :nth-child(2) .case-screen { aspect-ratio: 1; } }
-@media (min-width: 48rem) {
+@media (min-width: 48rem), (min-width: 40rem) and (max-height: 30rem) {
   .case-screens { grid-template: auto auto / 5fr 7fr; gap: 0 1.5rem; padding-block: 4rem 7rem; }
   .case-screens > *, .case-screens figure { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
   .case-screens > :nth-child(2) .case-screen { aspect-ratio: auto; }
@@ -280,6 +326,9 @@
 @container (min-width: 560px) { .case-moons li { --moon: calc(30cqw * var(--d)); } }
 @container (min-width: 900px) { .case-moons li { --moon: calc(21cqw * var(--d)); } }
 
+/* (Windows' high contrast takes the fills away and shows these outlines instead) */
+.case-moons li, .work-disc-body, .work-disc-dot::before { outline: 2px solid transparent; outline-offset: -2px; }
+
 /* the words of a story: a small label, and the statement under it */
 .case-label { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
 .case-statement { margin-top: 1.5rem; font-family: var(--font-serif), Georgia, serif; font-style: italic; font-size: clamp(2rem, 5.2vw, 3.75rem); line-height: 1.12; text-wrap: balance; }
@@ -289,6 +338,7 @@
 .case-list h3 { font-family: var(--font-display); font-size: clamp(1.875rem, 3.2vw, 2.75rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; }
 .case-list p { margin-top: 0.75rem; max-width: 42rem; text-wrap: balance; font-size: clamp(1.125rem, 1.4vw, 1.25rem); line-height: 1.6; color: color-mix(in srgb, var(--paper) 75%, transparent); }
 .case-ask { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 3rem; }
+.case-ask > *, .case-tools > * { white-space: normal; text-align: center; } /* (a label too wide for a small phone takes two lines) */
 .case-note { margin-top: 2.5rem; max-width: 48rem; line-height: 1.65; text-wrap: pretty; color: color-mix(in srgb, var(--paper) 75%, transparent); }
 .case-note .work-ask { display: inline; } /* (its room to be tapped doesn't push the lines apart) */
 
@@ -306,10 +356,12 @@
 .case-room-use { grid-area: use; padding: 1.75rem 1.25rem 1.5rem; font-family: var(--font-display); font-weight: 700; font-size: min(11.4cqw, 4rem); line-height: 0.94; letter-spacing: -0.035em; }
 .case-room-film { grid-area: film; display: grid; }
 .case-room-film::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-.case-room-film > .work-tile-art, .case-room-play { grid-area: 1 / 1; }
-.case-room .work-tile-art { border-radius: 0; }
-.case-room .work-tile-art::after { display: none; }
-.case-room-play {
+.case-room-film > * { grid-area: 1 / 1; }
+/* (a film goes on into its room: no corners, no hairline, and while it loads the room's colour, not the tile's own tint) */
+.case-room .work-tile-art, .case-film > .work-tile-art { border-radius: 0; background: none !important; }
+.case-room .work-tile-art::after, .case-film > .work-tile-art::after { display: none; }
+/* the mark at the foot of a piece that plays (PlayMark.tsx) */
+.case-play {
   position: relative;
   align-self: end;
   justify-self: start;
@@ -325,18 +377,24 @@
   font-weight: 500;
   transition: background-color 0.2s ease;
 }
-.case-room.day .case-room-play { background: #141217; color: #f6f2ef; } /* (a white button would be lost on a pale film) */
-.case-room-look { width: 3.25rem; padding: 0; justify-content: center; }
+.case-room.day .case-play { background: #141217; color: #f6f2ef; } /* (a white button would be lost on a pale film) */
+.case-play-look { width: 3.25rem; padding: 0; justify-content: center; }
 .case-room-words { grid-area: words; padding: 1.25rem 1.25rem 1.75rem; font-size: 1.0625rem; line-height: 1.5; }
-@media (hover: hover) and (pointer: fine) { .case-room:hover .case-room-play { background: var(--brand); color: var(--on-brand); } }
-@media (min-width: 56.25rem) {
-  .case-rooms { gap: 1.5rem; }
+@media (hover: hover) and (pointer: fine) { :is(.case-room, .case-film):hover .case-play { background: var(--brand); color: var(--on-brand); } }
+/* From here the words stand beside the film. It's as tall as leaves the whole room on the screen (Pieces.tsx has the same
+   sums), and never so wide that they run out of space. */
+@media (min-width: 40rem) {
   .case-room { grid-template: "use film" 1fr "words film" auto / minmax(0, 1fr) auto; }
   .case-room:nth-child(even) { grid-template: "film use" 1fr "film words" auto / auto minmax(0, 1fr); }
-  .case-room .work-tile-art { height: clamp(34rem, 90svh, 56rem); }
+  .case-room .work-tile-art { height: min(clamp(20rem, 90svh, 56rem), 80cqw); }
   .case-room-use { padding: 4cqw 4cqw 0; font-size: 7.6cqw; }
-  .case-room-words { padding: 0 4cqw 3.6cqw; font-size: 1.25rem; }
-  .case-room-play { margin: 1.75rem; }
+  .case-room-words { padding: 0 4cqw 3.6cqw; }
+}
+@media (min-width: 40rem) and (max-height: 30rem) { .case-play { margin: 0.75rem; padding-inline: 1rem; } } /* (a phone on its side: narrow films) */
+@media (min-width: 56.25rem) and (min-height: 30rem) {
+  .case-rooms { gap: 1.5rem; }
+  .case-room-words { font-size: 1.25rem; }
+  .case-play { margin: 1.75rem; }
 }
 
 /* the next story, on its own colours: its title, and a piece of its own picture beside it, running off the card */
@@ -355,7 +413,7 @@
   .work-next-arrow { right: 3cqw; bottom: 3cqw; }
   .work-next .work-wings-art { left: 40cqw; top: -26cqw; width: 58cqw; height: auto; }
   .work-next .work-wings-shade { background: linear-gradient(90deg in srgb, var(--ink) 40%, transparent 64%, var(--ink) 98%); }
-  .work-next .work-wall { --wall-first: 24cqw; --wall-other: 15cqw; position: absolute; left: 50cqw; top: 3cqw; height: auto; margin: 0; }
+  .work-next .work-wall { --wall-first: 22cqw; --wall-other: 12.8cqw; position: absolute; left: 47cqw; top: 3cqw; height: auto; margin: 0; }
   .work-next .work-disc { left: 62cqw; top: 2.2cqw; width: 22.6cqw; }
 }
 
@@ -365,10 +423,11 @@
 .case-colophon { display: none; }
 @media print {
   @page { margin: 16mm; }
-  html:has(.work-page), body:has(.work-page) { background: #fff !important; }
-  body:has(.work-page)::after,
-  body:has(.work-page) *:not(:has(.work-page), .work-page, .work-page *),
-  .work-page :is(.case-tools, .case-ask, .case-more, .case-room-play, .work-wings-art, .work-wings-shade, .work-screen, .work-wall, .work-ask, video, #ask, section:not(:has(.case-statement)):has(#ask)) { display: none !important; }
+  /* (the page someone came from stays in the document, hidden, so these are for the one that's showing) */
+  :is(html, body):has(main:not([style*="display: none"]) .work-page) { color-scheme: light !important; background: #fff !important; }
+  body:has(main:not([style*="display: none"]) .work-page)::after,
+  body:has(main:not([style*="display: none"]) .work-page) *:not(:has(.work-page), .work-page, .work-page *),
+  .work-page :is(.case-tools, .case-ask, .case-more, .case-play, .work-wings-art, .work-wings-shade, .work-screen, .work-wall, [aria-labelledby="reels"] a, video, #ask, section:not(:has(.case-statement)):has(#ask)) { display: none !important; }
 
   .work-page, .work-page * {
     --ink: #fff !important;

@@ -34,11 +34,12 @@ export function MonthPlan() {
   const goToBrief = useGoToBrief();
   const day = month.days[sel - 1];
 
+  // (`said` is for screen readers. With the arrow keys they read out the day they land on, so there's nothing to add.)
   const pick = (n: number, key = false) => {
     setSel(n);
     setByKey(key);
     const { steps, done } = progressOf(month.days[n - 1]);
-    setSaid(`Day ${n}, ${weekday(n)}: ${titleOf(month.days[n - 1])}. ${done} of ${steps.length} steps done.`);
+    setSaid(key ? "" : `Day ${n}, ${weekday(n)}: ${titleOf(month.days[n - 1])}. ${done} of ${steps.length} steps done.`);
   };
   // On a phone the production sheet sits below the calendar: a tap brings it into view, just far enough that the calendar
   // stays in reach.
@@ -73,7 +74,7 @@ export function MonthPlan() {
           <div className="month-sheet month-calendar">
             <p className="month-name">
               <span className="font-display font-semibold tracking-[-0.02em]">A sample month for {month.name.toLowerCase()}</span>
-              <span className="text-[15px] text-muted">Sample plan with our own pieces</span>
+              <span className="text-[0.9375rem] text-muted">Sample plan with our own pieces</span>
             </p>
             <Calendar month={month} was={was} turn={turn} sel={sel} glide={!still && !byKey} onPick={tap} />
           </div>
@@ -89,7 +90,7 @@ export function MonthPlan() {
         <dl className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 border-t-2 border-paper px-2 pt-8 sm:px-0 lg:grid-cols-[1fr_1fr_1.35fr_1fr]">
           {totals.map((t) => (
             <div key={t.label} className="flex flex-col-reverse justify-end">
-              <dt className="mt-2 max-w-[24ch] text-base leading-snug text-paper/75">{t.label}</dt>
+              <dt className="mt-2 max-w-[24ch] text-balance text-base leading-snug text-paper/75 sm:max-w-none">{t.label}</dt>
               <dd className="font-display text-[clamp(3.25rem,6.4vw,5.75rem)] font-bold leading-none tracking-[-0.045em]">{t.value}</dd>
             </div>
           ))}

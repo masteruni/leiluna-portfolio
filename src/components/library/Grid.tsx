@@ -1,12 +1,13 @@
 "use client";
 
-import { memo, type CSSProperties } from "react";
+import { memo, useEffect, useEffectEvent, useRef, type CSSProperties } from "react";
 import type { Piece } from "@/content/library";
 import { PieceArt } from "../PieceArt";
 import { captionOf } from "../pieceLook";
 import { ArrowCircle } from "../ui";
 import { PieceLink } from "../viewer/PieceLink";
 import { SaveButton } from "../viewer/SaveButton";
+import { useSavedNote } from "../viewer/SavedNote";
 import { ASK, screens, type Arrangement, type Screen } from "./layout";
 
 export type Wall = Record<Screen, Arrangement>;
@@ -37,6 +38,42 @@ function placeOf(id: string, on: Wall) {
   };
 }
 
+// Save, on the corner of a picture. What a press came to is said beside the moon for a moment: a finger has no other way to
+// find out what the moon is for. (A piece that's taken out again needs no words: its moon empties.) In parts: on a small tile
+// each one is a line of its own.
+const said = { first: ["Saved for", "your brief."], again: ["Saved."], full: ["Saved.", "The oldest", "made room."] };
+function Save({ p }: { p: Piece }) {
+  const { note, onSave, clear } = useSavedNote();
+  const words = useRef<HTMLSpanElement>(null);
+  const done = useEffectEvent(clear);
+  useEffect(() => {
+    if (!note) return;
+    const fade = window.setTimeout(() => words.current?.setAttribute("data-out", ""), 3000);
+    const end = window.setTimeout(done, 3300);
+    return () => {
+      window.clearTimeout(fade);
+      window.clearTimeout(end);
+    };
+  }, [note]);
+  return (
+    <>
+      <span role="status" className="library-said" data-note={note ?? undefined}>
+        {note && (
+          <span ref={words}>
+            {said[note].map((part) => (
+              <span key={part}>{part} </span>
+            ))}
+          </span>
+        )}
+      </span>
+      <SaveButton p={p} compact className="library-save" onSave={onSave} />
+    </>
+  );
+}
+
+// A title's lines never break inside "kick-ass" or "24–25". (U+2060 holds what's on both sides of it together.)
+const whole = (title: string) => title.replace(/([-–])(?=\w)/g, "$1\u2060");
+
 function Tile({ p, list, on, wait }: { p: Piece; list: Piece[]; on: Wall; wait?: number }) {
   const { style, className, sizes } = placeOf(p.id, on);
   const caption = captionOf(p); // "Talking head + story scenes, 0:16"
@@ -51,7 +88,7 @@ function Tile({ p, list, on, wait }: { p: Piece; list: Piece[]; on: Wall; wait?:
           <span aria-hidden className="library-open" data-kind={p.kind} />
         </span>
         <span className="library-caption">
-          <span className="line-clamp-2 font-medium leading-[1.25] transition-colors duration-300 group-hover:text-accent">{p.title}</span>
+          <span className="library-title line-clamp-3 font-medium leading-[1.25] text-balance transition-colors duration-300 group-hover:text-accent">{whole(p.title)}</span>
           <span className="sr-only">, </span>
           {/* (a small tile leaves out the part after the plus; where that isn't enough the words give way, never the length) */}
           <span className="mt-0.5 flex text-[0.875em] tabular-nums tracking-[-0.02em] text-paper/65">
@@ -64,7 +101,7 @@ function Tile({ p, list, on, wait }: { p: Piece; list: Piece[]; on: Wall; wait?:
           </span>
         </span>
       </PieceLink>
-      <SaveButton p={p} compact className="library-save" />
+      <Save p={p} />
     </li>
   );
 }

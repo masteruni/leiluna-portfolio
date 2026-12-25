@@ -55,7 +55,7 @@ export function Liked({ step }: { step: number }) {
         </span>
       </p>
       {picks.length > 0 && (
-        <ul className="brief-covers" aria-label="Pieces you liked, sent with your brief" {...roving.row}>
+        <ul className="brief-covers" aria-label="Pieces you liked, sent along" {...roving.row}>
           <AnimatePresence initial={false} mode="popLayout">
             {picks.map((p, i) => (
               <motion.li key={p.id} layout="position" exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}>

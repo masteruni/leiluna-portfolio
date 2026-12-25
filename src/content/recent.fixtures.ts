@@ -1,6 +1,5 @@
-// Dev-only test data for Recent work (see the "Demo / Worst case / …" switch at the bottom of the page in
-// `next dev`, or add ?data=worst to the URL). Never imported in production. Every value here is something a real
-// client entry could plausibly be, not random filler: it's the regression test for src/content/recent.ts.
+// Test data for Recent work, for `next dev` only (the switch at the bottom of the homepage: RecentWorkDemo.tsx). Every value
+// here is something a real client entry could plausibly be, not random filler: it's the regression test for recent.ts.
 import { brands as demoBrands, recent as demoRecent, type Brand, type RecentPiece } from "./recent";
 
 export type RecentData = { brands: Brand[]; recent: RecentPiece[] };
@@ -48,7 +47,7 @@ const worstRecent: RecentPiece[] = [
     kind: "video",
     format: "reel",
     title: "#PerfectBarSoapNewLookLaunchDay2026CountdownTeaser",
-    src: "/recent/md-raymundo-logo-reveal.mp4",
+    src: "/recent/md-raymundo-logo-reveal-v2.mp4",
     preview: "/recent/md-raymundo-logo-reveal-preview.mp4",
     poster: "/recent/md-raymundo-logo-reveal-poster.webp",
     duration: "1:02:06",

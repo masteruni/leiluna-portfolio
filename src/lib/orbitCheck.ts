@@ -29,8 +29,10 @@ function write(change: Partial<State>) {
 
 export const openOrbitCheck = () => write({ open: true });
 export const closeOrbitCheck = () => write({ open: false });
-// (whatever was said about the last try was about the request as it was then)
-export const editOrbitCheck = (change: Partial<Pick<State, "handle" | "email">>) => write({ ...change, stage: "idle" });
+// Whatever was said about the last try was about the request as it was then. One that's on its way can't be changed.
+export const editOrbitCheck = (change: Partial<Pick<State, "handle" | "email">>) => {
+  if (read().stage !== "sending") write({ ...change, stage: "idle" });
+};
 export const orbitCheckStage = (stage: State["stage"]) => write({ stage });
 
 let last = { text: "", key: "" }; // names this exact request, so a second try can never deliver it twice

@@ -8,14 +8,16 @@ import { Globe } from "../Globe";
 // The five names along the foot of the pinned screen, each with its planet: where you are among them, and a way to go
 // straight to one. The lines above them fill one after another as you scroll, like the bars of a story.
 export function ServiceNames({ active, progress, onPick }: { active: number; progress: MotionValue<number>; onPick: (i: number) => void }) {
-  // One stop for the Tab key; the left and right arrows move between the names, Enter goes to one.
+  // One stop for the Tab key; the left and right arrows move between the names, Home and End go to the first and the last,
+  // Enter picks one.
   const arrows = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!step) return;
-    e.preventDefault();
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return; // (Alt and the left arrow is the browser's Back)
     const names = [...e.currentTarget.querySelectorAll("button")];
     const at = names.findIndex((el) => el === document.activeElement);
-    names[(at + step + names.length) % names.length].focus();
+    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: names.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    names[(to + names.length) % names.length].focus();
   };
   return (
     <div role="toolbar" aria-label="The five services" onKeyDown={arrows} className="orbit-names">

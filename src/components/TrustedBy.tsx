@@ -7,11 +7,11 @@ import { clientPieces } from "@/content/recent";
 import { clients } from "@/content/site";
 import { useAnchor } from "@/lib/anchor";
 
-// "Trusted by": the brands and people we've worked with. Their logos are shown as one-colour marks (white on transparent
-// PNGs in /public/clients/marks, used as a mask so CSS sets the colour); someone without a logo signs with their name.
-// Each leads to what we made for them. Driven by `clients` in src/content/site.ts. (Worded as "Trusted by", never "now working with":
-// the site doesn't say which clients are current.) The names are given once, plainly, for screen readers; the drifting
-// copies are hidden from them.
+// "Trusted by": the brands and people we've worked with. Their logos are shown as one-colour marks (small white pictures
+// with nothing behind them, in /public/clients/marks, used as a mask so CSS sets the colour); someone without a mark signs
+// with their name. Each leads to what we made for them. Driven by `clients` in src/content/site.ts. (Worded as "Trusted by",
+// never "now working with": the site doesn't say which clients are current.) The names are given once, plainly, for screen
+// readers; the drifting copies are hidden from them.
 type Client = (typeof clients)[number];
 
 // Their story if there is one, else a piece made for them.
@@ -23,9 +23,8 @@ const proofOf = (c: Client) => {
 
 // The client's logo as a one-colour mark, in the current text colour.
 function Mark({ c }: { c: Client }) {
-  const logo = c.mark ?? c.logo;
-  if (!logo) return null;
-  const mask = `url(${logo}) center / contain no-repeat`;
+  if (!c.mark) return null;
+  const mask = `url(${c.mark}) center / contain no-repeat`;
   return <span className="trusted-mark block shrink-0 bg-current" style={{ mask, WebkitMask: mask }} />;
 }
 
@@ -46,7 +45,7 @@ function Row({ list, back = false }: { list: Client[]; back?: boolean }) {
             className={`trusted-brand flex shrink-0 items-center text-paper transition-colors duration-300 hover:text-accent ${copy ? "motion-reduce:hidden" : ""}`}
           >
             <Mark c={c} />
-            <span className={`whitespace-nowrap ${c.mark || c.logo ? "font-display font-semibold" : "trusted-signature serif"}`}>{c.short ?? c.name}</span>
+            <span className={`whitespace-nowrap ${c.mark ? "font-display font-semibold" : "trusted-signature serif"}`}>{c.short ?? c.name}</span>
           </Link>
         )),
       )}
@@ -60,7 +59,7 @@ export function TrustedBy() {
   useEffect(() => {
     const el = rows.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => el.toggleAttribute("data-away", !e.isIntersecting), { rootMargin: "10% 0px" });
+    const io = new IntersectionObserver((seen) => el.toggleAttribute("data-away", !seen.at(-1)!.isIntersecting), { rootMargin: "10% 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);

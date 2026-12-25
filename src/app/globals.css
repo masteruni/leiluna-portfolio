@@ -273,6 +273,8 @@ canvas {
   user-select: none;
   -webkit-touch-callout: none;
 }
+/* A picture that is a link leaves the press to the link, so that can be copied or opened in a new tab (Protect.tsx). */
+a[href] :is(img, video, canvas) { pointer-events: none; }
 
 /* Fullscreen videos always show the whole frame (never cropped), on a black background */
 video:fullscreen,
@@ -312,8 +314,6 @@ html.lenis body { height: auto; }
 :is(.day, .over-day) .mark-day { display: revert-layer; }
 :is(.day, .over-day) .mark-night { display: none; }
 
-/* A case-study cover morphing between the homepage card and its page (see SelectedWork + work/[slug]):
-   unhurried enough to follow, with a soft blur mid-flight to hide the scaling. */
 /* Switching theme: the old and new page crossfade over a quarter second (ThemeToggle sets data-vt for the length
    of the transition, so page navigations keep their own timing). */
 html[data-vt="theme"]::view-transition-old(root),
@@ -322,11 +322,15 @@ html[data-vt="theme"]::view-transition-new(root) {
   animation-timing-function: ease;
 }
 
+/* A case-study cover morphing between the homepage card and its page (see SelectedWork + work/[slug]):
+   unhurried enough to follow, with a soft blur mid-flight to hide the scaling (not on touch screens: no blur there). */
 ::view-transition-group(.cover-morph) {
   animation-duration: 650ms;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
-::view-transition-image-pair(.cover-morph) { animation-name: cover-blur; }
+@media (pointer: fine) {
+  ::view-transition-image-pair(.cover-morph) { animation-name: cover-blur; }
+}
 @keyframes cover-blur { 35% { filter: blur(3px); } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
@@ -363,11 +367,6 @@ html[data-vt="theme"]::view-transition-new(root) {
   pointer-events: none;
   opacity: 0.07;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-@keyframes scrub {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
 }
 
 /* The seam under the hero (HorizonLoop.tsx): the page below rises into the night like the edge of a moon. */

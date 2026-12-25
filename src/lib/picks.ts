@@ -11,24 +11,30 @@ const KEY = "leiluna:picks";
 export const MOST = LIMITS.pieces;
 const none: Piece[] = [];
 
-let picks: Piece[] | null = null; // null until read from the device
+let picks = none;
+let kept: string | null = null; // that list as it stands on the device, where every open tab of the site keeps it
 const listeners = new Set<() => void>();
 
+// Looks at the device every time: another tab may have saved something. (If the browser won't keep anything for us, the
+// list lasts as long as the page is open.)
 function read() {
-  if (picks) return picks;
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    picks = Array.isArray(saved) ? piecesFrom(saved.filter((v) => typeof v === "string")).slice(0, MOST) : none;
-  } catch {
-    picks = none;
-  }
+    const now = localStorage.getItem(KEY);
+    if (now !== kept) {
+      kept = now;
+      const saved: unknown = JSON.parse(now ?? "[]");
+      picks = Array.isArray(saved) ? piecesFrom(saved.filter((v) => typeof v === "string")).slice(0, MOST) : none;
+    }
+  } catch {}
   return picks;
 }
 function write(next: Piece[]) {
   picks = next;
   try {
-    if (next.length) localStorage.setItem(KEY, JSON.stringify(next.map((p) => p.id)));
+    const now = next.length ? JSON.stringify(next.map((p) => p.id)) : null;
+    if (now) localStorage.setItem(KEY, now);
     else localStorage.removeItem(KEY);
+    kept = now;
   } catch {}
   listeners.forEach((l) => l());
 }
@@ -50,7 +56,11 @@ export const usePicks = () =>
   useSyncExternalStore(
     (cb) => {
       listeners.add(cb);
-      return () => listeners.delete(cb);
+      window.addEventListener("storage", cb); // (saved in another tab)
+      return () => {
+        listeners.delete(cb);
+        window.removeEventListener("storage", cb);
+      };
     },
     read,
     () => none,

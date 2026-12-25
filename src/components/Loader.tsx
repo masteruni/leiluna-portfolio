@@ -64,7 +64,10 @@ export function Loader() {
       });
       return () => cancelAnimationFrame(id);
     }
-    window.clearTimeout((window as { introLimit?: number }).introLimit); // from here on, the times below keep the limit
+    // From here on the times below keep the limit, and the listeners below answer a tap (see lib/theme-script.ts).
+    const head = window as { introLimit?: number };
+    window.clearTimeout(head.introLimit);
+    head.introLimit = 0;
 
     const now = performance.now();
     const t0 = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? now;

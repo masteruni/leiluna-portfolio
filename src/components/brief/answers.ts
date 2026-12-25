@@ -17,10 +17,11 @@ export const stepsOf = (role: boolean, question = false) => [
 
 const list = (...parts: (string | false)[]) => parts.filter(Boolean).join(", ");
 
-// What each step came to, in a few words: beside the steps while it's being filled in, and read back at the end.
+// What each step came to, in a few words: beside the steps while it's being filled in, and read back at the end. Both have
+// room for two lines, so the link comes last: it can be cut short without hiding what was picked.
 export const answersOf = (b: Draft | BriefData) => [
   list(b.name.trim(), b.brand.trim()),
-  list(b.role && brief.role, b.role && b.roleLink.trim().replace(/^https?:\/\/(www\.)?/, ""), ...services.map((s) => b.needs.includes(s.title) && s.short)),
+  list(b.role && brief.role, ...services.map((s) => b.needs.includes(s.title) && s.short), b.role && b.roleLink.trim().replace(/^https?:\/\/(www\.)?/, "")),
   list(b.timeline, b.budget),
   b.message.trim(),
 ];

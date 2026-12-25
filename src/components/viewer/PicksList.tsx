@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { pieces, works, worksOf, type Piece } from "@/content/library";
-import { site } from "@/content/site";
+import { brief, site } from "@/content/site";
 import { picksPath, removePick, setPicks, usePicks } from "@/lib/picks";
 import { useStartWith } from "@/lib/want";
+import { JobPostLink } from "../hire/JobPostLink";
 import { countOf, shapeOf, videoOf } from "../pieceLook";
 import { ShareButton } from "../ShareButton";
 import { buttonClass } from "../ui";
@@ -50,6 +51,9 @@ function Shortlist({ list, shared = false, onRemove }: { list: Piece[]; shared?:
         <div className="picks-do">
           {start}
           <ShareButton title={`A shortlist from ${site.name}`} url={picksPath(list)} what="shortlist" label="Share this list" className="picks-share text-base!" />
+          <p className="picks-role">
+            {brief.role}? <JobPostLink>Send us the job post</JobPostLink>
+          </p>
         </div>
         {shared && <FromStudio className="picks-from" />}
       </div>
@@ -104,7 +108,7 @@ function OwnPicks({ list }: { list: Piece[] }) {
       <p role="status" className="picks-undo">
         {undo && (
           <>
-            <span>Removed {undo.p.title}.</span>
+            <span>Removed “{undo.p.title}”</span>
             <button
               type="button"
               data-undo

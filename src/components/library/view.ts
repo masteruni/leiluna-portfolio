@@ -2,7 +2,7 @@ import { goodFor, industries, industriesOf, pieces, piecesFrom, works, worksOf, 
 import { paired, varied } from "./layout";
 
 // What the Library shows, as three answers: which tab, which kind of work, which industry. Everything on screen follows
-// from them, and so does the address, so a view can be sent to someone: /?kind=talking-heads&industry=education#library
+// from them, and so does the address, so a view can be sent to someone: /?kind=talking-heads&industry=beauty-wellness#library
 
 // The tabs, by the word each one has in the address. Sample edits (pieces with `sample` in library.ts) were made on our
 // own, so they have a tab and a shelf of their own whatever their format, and never sit among the client work there.
@@ -28,21 +28,20 @@ export const isEverything = (v: View) => v.tab === "all" && !isFiltered(v);
 // a product launch, property in 3D, a product film, beauty, a graphic).
 const wall = ["ramen-ad", "relationship-story-reel", "lip-veil-launch", "lot-to-home", "lipstick-ad", "muse-beauty-edit", "podcast-cover-unfiltered"];
 // What comes next, per format: neighbours that differ. After that the pieces made for clients, then the rest in the order of
-// library.ts, except for the two at the very end, which have a small mistake in them.
+// library.ts.
 const next = [
   ...["promotion-reel", "sephora-haul", "lumiere-skincare-ad", "realestate-reel", "trading-reel", "outfit-details"],
   ...["brew-and-bean-identity", "whisk-crumb-opening", "thumbnail-1-vs-10000", "street-food-menu", "wellness-infographic", "re-edit-living-room", "zest-identity", "re-edit-bungalow"],
   ...["editor-tips-reel", "supreme-vanson-puffer-film", "spotify-waveform-logo", "dbtk-jersey-film", "capcut-ad", "supreme-hoodie-film"],
 ];
-const last = ["learning-carousel", "mango-shake"];
 const front = piecesFrom([...wall, ...next]);
-const rest = pieces.filter((p) => !front.includes(p) && !last.includes(p.id));
-const inOrder = [...front, ...rest.filter((p) => p.client), ...varied(rest.filter((p) => !p.client)), ...piecesFrom(last)];
+const rest = pieces.filter((p) => !front.includes(p));
+const inOrder = [...front, ...rest.filter((p) => p.client), ...varied(rest.filter((p) => !p.client))];
 export const opening = inOrder.slice(0, wall.length);
 
 // Once a visitor picks a kind of work or an industry: pieces made for clients come first, then the ones made for that
 // industry alone, then the ones it shares with others, then sample edits and our own logo.
-const rank = (p: Piece, v: View) => (p.client ? 0 : p.own && p.kind === "graphic" ? 4 : p.sample ? 3 : v.industry && industriesOf(p).length > 1 ? 2 : 1) + (last.includes(p.id) ? 9 : 0);
+const rank = (p: Piece, v: View) => (p.client ? 0 : p.own && p.kind === "graphic" ? 4 : p.sample ? 3 : v.industry && industriesOf(p).length > 1 ? 2 : 1);
 
 export function piecesIn(v: View): Piece[] {
   const list = inOrder
@@ -65,12 +64,13 @@ export const industriesFor = (v: View) =>
 
 const tabNamed = (id: Tab) => tabs.find((t) => t.id === id)!;
 export const titleOf = (v: View) => (v.kind && v.industry ? `${v.kind} for ${v.industry}` : (v.kind ?? v.industry ?? tabNamed(v.tab).label));
-// "7 pieces", "1 reel"
-export const countOf = (v: View, n: number) => `${n} ${n === 1 ? tabNamed(v.tab).one : tabNamed(v.tab).many}`;
-// What a set is made of: "16 pieces: 11 reels, 3 videos and 2 graphics", or only "12 graphics" where they're all alike.
-export function madeOf(v: View, list: Piece[]) {
+// "7 pieces", "1 reel" (the number never ends a line without its word)
+export const countOf = (v: View, n: number) => `${n}\u00a0${n === 1 ? tabNamed(v.tab).one : tabNamed(v.tab).many}`;
+// What a set is made of: "16 pieces: 11 reels, 3 videos and 2 graphics", or only "12 graphics" where they're all alike. `by`
+// goes after the first of these.
+export function madeOf(v: View, list: Piece[], by = "") {
   const parts = tabs.map((t) => [t.id, list.filter((p) => tabOf(p) === t.id).length] as const).filter(([, n]) => n).map(([tab, n]) => countOf({ ...v, tab }, n));
-  return parts.length > 1 ? `${countOf(v, list.length)}: ${new Intl.ListFormat("en-GB").format(parts)}` : parts[0]; // (British: no comma before "and")
+  return parts.length > 1 ? `${countOf(v, list.length)}${by}: ${new Intl.ListFormat("en-GB").format(parts)}` : parts[0] + by; // (British: no comma before "and")
 }
 // "Good for coaches, educators and founders."
 export const suits = (kind: Work) => `Good for ${goodFor[kind].charAt(0).toLowerCase()}${goodFor[kind].slice(1)}.`;

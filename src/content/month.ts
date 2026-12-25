@@ -43,8 +43,8 @@ type Plan = {
   work?: Work;
 };
 
-// The months a visitor can ask for ("Show a month for"). One is only offered while the Library can fill it (see `months`),
-// so a few more reels for restaurants are all it takes for "Food and drink" to appear.
+// The months a visitor can ask for ("Show a month for"). One is only offered while the Library can fill it (see `months`):
+// "Food and drink" and "Property and home" appear by themselves once there are enough reels for them, about ten more each.
 const plans: Plan[] = [
   {
     id: "all",
@@ -62,9 +62,9 @@ const plans: Plan[] = [
   {
     id: "coaches",
     name: "Coaches and educators",
-    reel: ["trading-reel", "ai-edge-meeting-notes", "relationship-story-reel", "realestate-reel", "overtrading-reel", "promotion-reel", "kinetic-typography", "", "ai-edge-meeting-notes", "", "realestate-reel", "overtrading-reel"],
-    post: ["quote-cards", "learning-carousel", "quote-cards/2", "wellness-infographic", "quote-cards/3", "learning-carousel/3", "quote-cards/4"],
-    industry: ["Education", "Finance & Trading", "Consulting", "Fitness"],
+    reel: ["trading-reel", "ai-edge-meeting-notes", "relationship-story-reel", "realestate-reel", "overtrading-reel", "promotion-reel", "kinetic-typography", "trading-reel", "ai-edge-meeting-notes", "", "realestate-reel", "overtrading-reel"],
+    post: ["quote-cards", "wellness-infographic", "quote-cards/2", "", "quote-cards/3", "wellness-infographic", "quote-cards/4"],
+    industry: ["Coaching & Education", "Finance & Trading", "Consulting", "Fitness"],
     work: "Talking heads", // (who that suits, in library.ts: "Coaches, educators and founders")
   },
   { id: "food", name: "Food and drink", industry: ["Food & Beverage", "Hospitality"] },

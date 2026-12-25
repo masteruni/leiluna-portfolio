@@ -4,10 +4,9 @@ import { useLenis } from "lenis/react";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { site } from "@/content/site";
-import { useGoToBrief } from "@/lib/anchor";
-import { setBriefOpen, useBriefStage, type Stage } from "@/lib/brief";
+import { setBriefOpen, useAsksForJob, useBriefStage, type Stage } from "@/lib/brief";
+import { ignoreSecondTap } from "@/lib/secondTap";
 import { wantsLessMotion } from "@/lib/still";
-import { track } from "@/lib/track";
 import { Brief } from "./brief/Brief";
 import { BriefSent } from "./brief/BriefSent";
 import { StartBrief } from "./brief/StartBrief";
@@ -17,19 +16,21 @@ import { LineReveal } from "./LineReveal";
 import { MoonRise } from "./MoonRise";
 import { TrustLine } from "./TrustLine";
 
-const intro: Record<Stage, string> = {
-  new: `Four short steps, and only your name and email are needed. We reply within ${site.replyTime} with ideas, not a sales script.`,
-  open: `Four short steps, and only your name and email are needed. We reply within ${site.replyTime} with ideas, not a sales script.`,
-  begun: `Your answers are still here. Only your name and email are needed, and we reply within ${site.replyTime} with ideas, not a sales script.`,
-  sent: `Your brief is with us. We reply within ${site.replyTime} with ideas, not a sales script.`,
-};
+// What stands under the headline. (Someone with a job to fill isn't after ideas.) With the form open it says what the page
+// asks for, whatever they answer: a line more or less up here would move the very button they're pressing.
+function Intro({ stage }: { stage: Stage }) {
+  const jobPost = useAsksForJob(stage === "open" ? "new" : stage);
+  const reply = `reply within ${site.replyTime}${jobPost ? "" : " with ideas, not a sales script"}.`;
+  if (stage === "sent") return `Your ${jobPost ? "job post" : "brief"} is with us. We ${reply}`;
+  if (stage === "begun") return `Your answers are still here. Only your name and email are needed, and we ${reply}`;
+  return `Four short steps, and only your name and email are needed. We ${reply}`;
+}
 
 // The finale: the moon that has been waxing down the page rises, full width, and the one thing to do stands on it. The
 // brief (components/brief/) opens in its place; after sending, the people who have it stand there instead.
 export function Contact() {
   const ref = useRef<HTMLElement>(null);
   const stage = useBriefStage();
-  const goToBrief = useGoToBrief();
   const lenis = useLenis();
   const start = useRef<HTMLButtonElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start start"] });
@@ -41,6 +42,7 @@ export function Contact() {
   // the foot of a long step it is far above the screen.
   const closeBrief = () => {
     setBriefOpen(false);
+    ignoreSecondTap();
     requestAnimationFrame(() => {
       const button = start.current;
       if (!button) return;
@@ -59,7 +61,9 @@ export function Contact() {
         <h2 className="close-headline font-display font-bold">
           <LineReveal inView lines={["Let’s build", "your brand."]} />
         </h2>
-        <p className="section-intro close-intro">{intro[stage]}</p>
+        <p className="section-intro close-intro">
+          <Intro stage={stage} />
+        </p>
       </div>
 
       {/* the top of the moon is the top edge of this box, so it always clears the words above it */}
@@ -71,28 +75,22 @@ export function Contact() {
         <div className="relative z-10 mx-auto w-full max-w-7xl">
           {/* The button makes way for the brief it opens: over the card it was the loudest thing in the form, and the way out. */}
           <div className="close-start">
-            {(stage === "new" || stage === "begun") && (
-              <StartBrief
-                ref={start}
-                begun={stage === "begun"}
-                onOpen={() => {
-                  track("Start project", { from: "contact" });
-                  setBriefOpen(true);
-                  goToBrief();
-                }}
-              />
+            {(stage === "new" || stage === "begun") && <StartBrief ref={start} stage={stage} />}
+          </div>
+
+          {/* (The box is what every button that opens the brief leads to. It's only there with a card in it: after a reload the
+              browser would put the page back by an empty one, and that sits lower than where the visitor was.) */}
+          <AnimatePresence mode="wait" initial={false}>
+            {(stage === "open" || stage === "sent") && (
+              <div key={stage} id="project-brief">
+                {stage === "open" ? <Brief onClose={closeBrief} /> : <BriefSent />}
+              </div>
             )}
-          </div>
+          </AnimatePresence>
 
-          <div id="project-brief">
-            <AnimatePresence mode="wait" initial={false}>
-              {stage === "open" ? <Brief key="brief" onClose={closeBrief} /> : stage === "sent" ? <BriefSent key="sent" /> : null}
-            </AnimatePresence>
-          </div>
-
-          <Ways sent={stage === "sent"} />
+          <Ways stage={stage} />
           <p className="close-trust">
-            <TrustLine className="text-[15px]" />
+            <TrustLine className="text-[0.9375rem]" />
           </p>
         </div>
       </div>

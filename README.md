@@ -8,39 +8,52 @@ Built with Next.js, Tailwind CSS, Motion and Lenis, and deployed on Vercel at [l
 
 | What | Where |
 | --- | --- |
-| Email, socials, headline, manifesto, services, stats, process (and what each phase delivers), founders, FAQs, testimonials, reply time, `updated` date | `src/content/site.ts` |
-| Section order and numbering ("(03) Selected work") | `src/lib/sections.ts` |
-| Portfolio projects and case studies (per brand) | `src/content/projects.ts` |
-| The Library: single reels, videos and graphics by style and industry | `src/content/library.ts` (files go in `public/library/`) |
-| Client logos in the "Trusted by" line (hero and contact) | `clients` in `src/content/site.ts` (logos go in `public/clients/`) |
+| Email, headline, services, stats, the price plans start from, process, founders, questions, testimonials, reply time, `updated` date | `src/content/site.ts` |
+| Case studies (one per client: a scene on the homepage and a page of its own) | `src/content/projects.ts` (pictures go in `public/work/<slug>/`) |
+| Recent work: the newest pieces made for clients | `src/content/recent.ts` (files go in `public/recent/`) |
+| The Library: single reels, videos and graphics by format, kind of work and industry | `src/content/library.ts` (files go in `public/library/`) |
+| The pages for employers (`/hire` and one per role): who leads the role, what they take on, which work is shown | `src/content/hire.ts` (how to add a role is at the top of the file) |
+| The sample month: which days get a reel or a post, and which Library pieces fill each kind of brand's month | `src/content/month.ts` |
+| Which piece shows in the round window of each service | `src/components/orbits/examples.ts` |
+| Clients in "Trusted by" and in the lines that show their logos | `clients` in `src/content/site.ts` (one-colour marks go in `public/clients/marks/`, profile pictures in `public/clients/`) |
+| Founder photos | `photo` on each founder in `site.ts` (files go in `public/team/`) |
+| Section names and their moons | `src/lib/sections.ts` |
 | Brand colors | the `:root` block at the top of `src/app/globals.css` |
-| Founder photos | add e.g. `public/team/juri.jpg`, then set `photo: "/team/juri.jpg"` in `site.ts` |
-| Project images / videos | add files to `public/work/` and set `cover` / `video` on the project |
 | Logo files | `public/brand/` (mark, wordmark, full logo) |
 
-Anything marked `[PLACEHOLDER]` is sample content.
+Each file starts with a short guide to adding something to it. A piece with a mistake in it can be kept off the site without deleting it: give it `hold: "why"` in `library.ts`.
+
+## Links worth sending
+
+- **With an application:** `/hire` (both of you), or the page for the role: `/hire/social-media-manager`, `/hire/video-editor`, `/hire/graphic-designer`. Each one also saves as a clean PDF.
+- **A shortlist:** open pieces in the Library, press the moon to save them, then "Your picks" and "Share this list". The link (`/picks?p=...`) opens a page with only those pieces: handy when answering a job post.
+- **A part of the Library:** choose a kind of work or an industry and copy the address, e.g. `leilunastudio.com/?kind=talking-heads&industry=coaching-education#library`.
+- **One piece:** every piece has its own page, `/library/<id>`.
+- **A client story:** `/work/<slug>`. It also prints as one or two clean pages.
+
+Every one of these shows its own picture when it's pasted into a chat or a post.
 
 ## The experience, section by section
 
-1. **Intro:** an eclipse. The dark disc slides over the moon while the page loads, holds for a moment as a ring of light, and the ring opens onto the page (first visit per session; any key or tap skips it).
+1. **Intro:** an eclipse. The dark disc slides over the moon while the page loads, holds for a moment as a ring of light, and the ring opens onto the page (once a fortnight, on the homepage only; any key, tap or scroll skips it, and `/?intro` plays it again).
 2. **Hero:** a wall of our own reel covers riding slow arcs over a pink horizon, behind the headline (`src/components/HeroWall.tsx`). It holds still on touch screens.
-3. **Trusted by:** the brands we've worked with, over two rows drifting in opposite directions. They pause off screen.
-4. **Selected work:** each case study as a full-width scene in the client's own colours (`src/components/caseLook.ts` picks the staging from the project's content).
-5. **Founders:** Mj and Sven side by side, each in front of the moon, with tabs.
-6. **A month with us:** a sample content calendar on paper. Pick a day to see its production sheet.
-7. **Services ("five orbits"):** a pinned orbital system; each service brings its own small world to the front. On phones, a list that opens.
-8. **Recent work:** the newest client pieces, as a row to swipe.
-9. **The Library:** individual reels, videos and graphics on labelled shelves, filterable by format and industry. Videos autoplay silently when visible, and clicking opens a full-screen viewer with sound.
-10. **How we work:** the five phases as five real phases of the moon.
+3. **Trusted by:** the brands we've worked with, over two rows drifting in opposite directions. Each name leads to what we made for them.
+4. **Recent work:** the newest client films, as a row to swipe. A whole film with its title and client fits on the first screen.
+5. **Selected work:** each case study as a full-width scene in the client's own colours (`src/components/caseLook.ts` picks the staging from what the project has: the client's artwork under a giant number, two numbers drawn to scale, or a wall of their films).
+6. **Founders:** Mj and Sven side by side, each in front of the moon, with tabs.
+7. **A month with us:** a sample content calendar on paper, for all kinds of brands or for one kind. Pick a day to see its production sheet.
+8. **Services ("five orbits"):** a pinned orbital system around a round window onto a real piece of the service in view, each service ending in "Ask about this". On phones, rows that open.
+9. **The Library:** a wall of our best, then reels, videos and graphics on labelled shelves, filterable by format, kind of work and industry. Videos play silently when visible, and pressing one opens a full-screen viewer with sound. Pieces can be saved and sent along with the brief.
+10. **How we work:** the five phases as five real phases of the moon, ending in "Start a project" and the call link.
 11. **Testimonials:** large serif quotes; appears automatically once `testimonials` in `site.ts` has an entry.
 12. **Questions:** on paper, the headline staying beside the list on wide screens.
 13. **Contact:** the paper ends in a curve (`src/components/Dusk.tsx`) and a pink moon rises behind the call to action (`src/components/MoonRise.tsx`).
 
 The still moons and the five service worlds are drawn by a script, `src/assets/moons/draw.py` (Python with NumPy and Pillow; it takes a few minutes). Run it again only to change how they look.
 
-Motion respects the "reduce motion" accessibility setting, and effects that follow the pointer appear only on devices with a mouse.
+Motion respects the "reduce motion" accessibility setting and the site's own "Pause motion" switch (in the header, on phones in the menu), and effects that follow the pointer appear only on devices with a mouse.
 
-Also built in: a scroll-progress line and a small moon marking the current section in the header, smooth in-page anchor scrolling, focus-trapped dialogs (menu, library viewer, showreel), a project brief that keeps its draft for the session, Share buttons and previous/next links on case studies, an on-brand error page, a web-app manifest, and long-lived CDN caching for videos and images.
+Also built in: a scroll-progress line and a small moon marking the current section in the header, smooth in-page anchor scrolling, dialogs that keep the keyboard inside and close with Back (menu, viewer, free audit), a project brief that keeps its draft, Share buttons and previous/next links on case studies, case studies that print as one or two clean pages, on-brand 404 and error pages, a web-app manifest, and long-lived CDN caching for videos and images.
 
 ## Components from shadcn and Aceternity UI
 
@@ -52,9 +65,8 @@ npx shadcn@latest add @aceternity/<component>
 
 They land in `src/components/ui/` (lower-case file names, next to the site's own pieces) and are then restyled with the brand colours in `globals.css`. Don't run `shadcn init`: it would overwrite the palette. In use so far:
 
-- `lens.tsx`: a magnifying glass over the screenshots in a case study's gallery, so their small numbers can be read.
+- `lens.tsx`: a magnifying glass over the picture of the client's page in a case study's gallery, so its small numbers can be read.
 - `animated-tooltip.tsx`: each logo in the "Trusted by" line names its brand on hover.
-- `moving-border.tsx`: the light orbiting the rim of the "Orbit Check" buttons.
 - `link-preview.tsx`: the hero's numbers link to the case study they come from and preview the client's page on hover. Set which case studies with `proof` on each entry of `stats` in `src/content/site.ts`.
 - Focus cards, as a few lines of CSS in `globals.css`: in the Library and Recent work, the piece under the mouse stays lit and the others dim. Add `data-focus-group` to a list and `data-focus` to its cards to use it elsewhere.
 
@@ -89,4 +101,4 @@ If messages stop arriving, the reason is in Vercel → Logs, on lines starting `
 
 Pushing to GitHub triggers a Vercel deploy automatically:
 - pushes to `main` update the live site
-- pushes to any other branch get their own preview URL
+- pushes to any other branch get their own preview URL, except branches starting with `claude/`: turn one on by adding `"<branch name>": true` under `git.deploymentEnabled` in `vercel.json`

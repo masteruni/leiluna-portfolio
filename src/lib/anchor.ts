@@ -5,6 +5,7 @@ import { useLenis } from "lenis/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, type MouseEvent } from "react";
 import { setBriefOpen } from "./brief";
+import { leaveStep } from "./steps";
 import { wantsLessMotion } from "./still";
 
 // The element of the page the visitor is on. Next keeps the page they came from in the document, hidden, so the same id
@@ -25,21 +26,37 @@ function glide(lenis: Lenis | undefined, target: HTMLElement, duration: number) 
   lenis.scrollTo(target, { duration, immediate: calm, force: true });
 }
 
-// Held with a click to open a link in a new tab or window: such a click is left to the browser.
-const newTab = (e: MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+// Puts the section in the address (or takes it out: the top of the page) as a step of its own, so Back returns to where
+// the link was pressed. Pressing the same link again adds nothing.
+function addStep(hash: string, pressed: Element | null) {
+  if (window.location.hash === hash) return;
+  leaveStep(pressed);
+  window.history.pushState(null, "", window.location.pathname + window.location.search + hash);
+}
 
-// Links like "/#work" normally jump. On the homepage this glides to the section with Lenis instead and still updates the
-// URL hash; the keyboard goes along, to the section's headline. On any other page the link navigates as usual, except to
-// the contact section, which the case studies have as well.
+// Held with a click to open a link in a new tab or window: such a click is left to the browser.
+export const newTab = (e: MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+
+// Links like "/#work" normally jump. On the homepage this glides to the section with Lenis instead, and the address and
+// Back work as they do for any link; the keyboard goes along, to the section's headline. On any other page the link
+// navigates as usual, except to the contact section, which nearly every page ends with. A link to the page the visitor is
+// already on (the logo on the homepage) goes to the top of it.
 export function useAnchor() {
   const lenis = useLenis();
   const pathname = usePathname();
+  const toTop = useToTop();
 
   return useCallback(
     (e: MouseEvent<HTMLAnchorElement>) => {
+      if (newTab(e)) return;
       const href = e.currentTarget.getAttribute("href") ?? "";
+      if (href === pathname) {
+        e.preventDefault();
+        requestAnimationFrame(toTop);
+        return addStep("", e.currentTarget);
+      }
       const hash = href.startsWith("/#") ? href.slice(1) : href.startsWith("#") ? href : null;
-      if (!hash || newTab(e) || (pathname !== "/" && hash !== "#contact")) return;
+      if (!hash || (pathname !== "/" && hash !== "#contact")) return;
       const section = onPage(hash);
       if (!section) return;
       e.preventDefault();
@@ -50,9 +67,9 @@ export function useAnchor() {
         heading.tabIndex = -1;
         heading.focus({ preventScroll: true });
       });
-      history.replaceState(null, "", hash);
+      addStep(hash, e.currentTarget);
     },
-    [lenis, pathname],
+    [lenis, pathname, toTop],
   );
 }
 
@@ -72,29 +89,34 @@ export function useToTop() {
 
 // Glides to the project brief once it has opened, until its card sits just under the header: every button that opens it
 // ends here, and so does each of its steps. The keyboard goes along: into the first field where there is a keyboard and
-// mouse, to the step's title on a touch screen (a field would throw up the on-screen keyboard).
+// mouse, to the step's title on a touch screen (a field would throw up the on-screen keyboard) and in a window so low, or
+// zoomed in so far, that the field would be below it.
 // `stay` leaves the page where it is if the card is already in place; `focus: false` leaves the keyboard alone.
 export function useGoToBrief() {
   const lenis = useLenis();
   return useCallback(
-    ({ stay = false, focus = true }: { stay?: boolean; focus?: boolean } = {}) =>
+    ({ stay = false, focus = true }: { stay?: boolean; focus?: boolean } = {}) => {
+      const pressed = document.activeElement; // (a frame later the keyboard is in the brief)
       requestAnimationFrame(() => {
         const target = onPage("#project-brief") ?? onPage("#contact");
         if (!target) return;
+        const top = target.getBoundingClientRect().top;
+        // (from far away it's a jump like any link to a section, and Back returns from it)
+        if (!stay && Math.abs(top) > window.innerHeight) addStep("#contact", pressed);
         if (focus) {
-          const field = target.querySelector<HTMLElement>(window.matchMedia("(pointer: fine)").matches ? "form input" : "form h3");
+          const field = target.querySelector<HTMLElement>(window.matchMedia("(pointer: fine) and (min-height: 26rem)").matches ? "form input" : "form h3");
           field?.focus({ preventScroll: true });
         }
-        const top = target.getBoundingClientRect().top;
         if (stay && top > 80 && top < window.innerHeight / 4) return;
         glide(lenis, target, stay ? 0.8 : 1.6);
-      }),
+      });
+    },
     [lenis],
   );
 }
 
-// Every "Start a project" and "Let's talk": opens the project brief and goes to it. The homepage and the case studies end
-// with one; from any other page (a piece, the shortlist, a 404) this leads to the homepage's, which is open on arrival.
+// Every "Start a project" and "Let's talk": opens the project brief and goes to it. Nearly every page ends with one; from a
+// page without it (a 404) this leads to the homepage's, which is open on arrival.
 // For a link's or a button's onClick. `replace`: the new page takes the place of the open menu in the browser's history.
 export function useStartProject({ replace = false } = {}) {
   const goToBrief = useGoToBrief();

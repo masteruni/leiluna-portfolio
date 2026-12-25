@@ -12,7 +12,7 @@ export function PieceHead({ p, as: Title = "h2", titleId }: { p: Piece; as?: "h1
       <Title id={titleId} className="piece-title" data-long={p.title.length > 34 || undefined}>
         {p.title}
       </Title>
-      <p className="mt-3 text-[15px] tabular-nums text-paper/70">{lineOf(p)}</p>
+      <p className="mt-3 text-[0.9375rem] tabular-nums text-paper/70">{lineOf(p)}</p>
     </>
   );
 }
@@ -49,7 +49,7 @@ export function PieceAbout({ p, aboutId }: { p: Piece; aboutId?: string }) {
         )}
       </dl>
       {story && <StoryLink slug={story.slug} client={story.client} />}
-      {p.sample && <p className="mt-4 text-[15px] text-paper/70">A sample edit to show the style. {p.sampleNote ?? `Not made for or with ${p.sample}.`}</p>}
+      {p.sample && <p className="mt-4 text-[0.9375rem] text-paper/70">A sample edit to show the style. {p.sampleNote ?? `Not made for or with ${p.sample}.`}</p>}
     </>
   );
 }

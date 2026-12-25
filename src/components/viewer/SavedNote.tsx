@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { leaveOverlay } from "@/lib/overlay";
 import { MOST, usePicks } from "@/lib/picks";
+import { closeViewer } from "@/lib/viewer";
 
 const said = {
-  first: "Saved. Your picks go along with your brief.",
+  first: "Saved. It goes along with your brief.",
   again: "Saved.",
   full: `Saved. Your list holds ${MOST}, so the oldest made room.`,
 };
@@ -29,9 +32,30 @@ export function SavedNote({ note, className = "" }: { note: keyof typeof said | 
     <p role="status" className={`viewer-note ${className}`}>
       {note && (
         <>
-          <span>{said[note]}</span> <Link href="/picks">See your picks ({picks.length})</Link>
+          <span>{said[note]}</span> <PicksLink>See your picks ({picks.length})</PicksLink>
         </>
       )}
     </p>
+  );
+}
+
+// A link to another page closes the viewer by itself. Opened over a shortlist, the viewer hears nothing: the page stays
+// the same one and only shows another list (the visitor's own instead of a shared one), or the very same.
+function PicksLink({ children }: { children: ReactNode }) {
+  const here = usePathname() === "/picks";
+  const shared = useSearchParams().has("p");
+  return (
+    <Link
+      href="/picks"
+      replace={here}
+      onNavigate={(e) => {
+        if (!here) return;
+        if (shared) leaveOverlay();
+        else e.preventDefault();
+        closeViewer();
+      }}
+    >
+      {children}
+    </Link>
   );
 }

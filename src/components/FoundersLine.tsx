@@ -6,8 +6,8 @@ import { useAnchor } from "@/lib/anchor";
 import { AnimatedTooltip } from "./ui/animated-tooltip";
 
 // Half of what the studio offers is who does the work: two founders, hands-on. This line says so in one glance,
-// with their faces, right where a visitor decides (under the hero's buttons, and again at the contact section),
-// and links to the founders section. A companion to TrustLine, which names the clients.
+// with their faces, in the menu under the ways to get in touch, and links to the founders section. A companion to
+// TrustLine, which names the clients.
 // Driven by `founders` in src/content/site.ts; it only shows once every founder has a photo.
 export function FoundersLine({ align = "start", className = "" }: { align?: "start" | "center"; className?: string }) {
   const anchor = useAnchor();

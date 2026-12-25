@@ -30,16 +30,16 @@ export function ServiceRows() {
         return (
           <li key={s.id} className="orbit-row" data-open={isOpen || undefined}>
             <h3>
-              <button type="button" aria-expanded={isOpen} aria-controls={`service-${s.id}`} onClick={() => toggle(s.id)} className="flex w-full items-center gap-[clamp(1rem,5vw,1.25rem)] px-4 py-5 text-left sm:gap-7 sm:px-6">
+              <button type="button" aria-expanded={isOpen} aria-controls={`service-${s.id}`} onClick={() => toggle(s.id)} className="flex w-full items-center gap-[min(1.25rem,5vw)] px-[min(1rem,5vw)] py-5 text-left sm:gap-7 sm:px-6">
                 <span aria-hidden className="orbit-row-globe">
                   {/* (the ringed one a little smaller, so its ring stays clear of the name) */}
                   <span className={`absolute inset-0 ${i === 2 ? "scale-[0.74]" : ""}`}>
                     <Globe i={i} sizes="5rem" shade={<span className="orbit-shade rotate-[-35deg]" />} />
                   </span>
                 </span>
-                <span className="flex-1 font-display text-[clamp(1.45rem,7vw,1.7rem)] font-semibold leading-none tracking-[-0.035em] sm:text-4xl sm:leading-none">{s.title}</span>
+                <span className="flex-1 font-display text-[min(1.7rem,7.25vw)] font-semibold leading-none tracking-[-0.035em] sm:text-4xl sm:leading-none">{s.title}</span>
                 {/* a plus that loses its upright when open */}
-                <svg viewBox="0 0 20 20" aria-hidden className={`size-5 shrink-0 transition-[rotate,color] duration-300 ease-[var(--ease-out)] ${isOpen ? "rotate-180 text-accent" : "text-paper/70"}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                <svg viewBox="0 0 20 20" aria-hidden className={`size-[min(1.25rem,6.25vw)] shrink-0 transition-[rotate,color] duration-300 ease-[var(--ease-out)] ${isOpen ? "rotate-180 text-accent" : "text-paper/70"}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
                   <path d="M3 10h14" />
                   <path d="M10 3v14" className={`transition-opacity duration-200 ${isOpen ? "opacity-0" : ""}`} />
                 </svg>

@@ -1,9 +1,10 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { Piece } from "@/content/library";
 import { progressOf, today, weekday, type Day, type DayKind, type TaskState } from "@/content/month";
+import { wantsLessMotion } from "@/lib/still";
 import { PieceArt } from "../PieceArt";
 import { factOf } from "../pieceLook";
 import { IconButton } from "../ui";
@@ -46,13 +47,21 @@ const stamps: Record<string, string> = { "In production": "border-(--pen) text-(
 export function DaySheet({ day, last, list, fade, onStep }: { day: Day; last: number; list: Piece[]; fade: boolean; onStep: (by: 1 | -1) => void }) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  const checklist = useRef<HTMLOListElement>(null);
   const { steps, done, status } = progressOf(day);
   const p = day.piece;
   const { fact, text } = about[day.kind];
 
+  // The steps open under the button, which on a phone is mostly at the foot of the screen: the page follows, just far
+  // enough to show the last one.
+  const toggle = () => {
+    setOpen(!open);
+    if (!open) requestAnimationFrame(() => checklist.current?.scrollIntoView({ behavior: wantsLessMotion() ? "auto" : "smooth", block: "nearest" }));
+  };
+
   return (
     <div className="month-sheet month-detail">
-      <div className="flex items-center justify-between gap-4 border-b-2 border-paper py-1.5 pl-4 pr-2 sm:pl-5 sm:pr-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 border-b-2 border-paper py-1.5 pl-4 pr-2 sm:pl-5 sm:pr-3">
         <span className="font-display text-lg font-semibold tracking-[-0.02em]">Production sheet</span>
         <span className="flex gap-1.5">
           <IconButton onClick={() => onStep(-1)} disabled={day.n === 1} label="Previous day">←</IconButton>
@@ -66,7 +75,7 @@ export function DaySheet({ day, last, list, fade, onStep }: { day: Day; last: nu
             <PieceArt p={p} sizes="(min-width: 1024px) 180px, (min-width: 640px) 240px, 40vw" />
             {p.kind === "video" && (
               <span aria-hidden className="month-play group-hover:bg-brand group-hover:text-on-brand">
-                <span className="ml-0.5 border-y-[6px] border-l-[9px] border-y-transparent border-l-current" />
+                <svg viewBox="0 0 9 12" className="ml-0.5 h-3 w-[9px] fill-current"><path d="M0 0v12l9-6z" /></svg>
               </span>
             )}
             <span className="sr-only">{p.title}</span>
@@ -76,14 +85,14 @@ export function DaySheet({ day, last, list, fade, onStep }: { day: Day; last: nu
           <p className="month-date">
             <span className="sr-only">Day </span>
             <span className="month-big">{day.n}</span>
-            <span className="block text-[15px] leading-snug text-muted">
+            <span className="block text-[0.9375rem] leading-snug text-muted">
               <span className="block text-paper">{weekday(day.n)}</span>
               {p ? factOf(p) : fact}
             </span>
           </p>
-          <h3 className="mt-4 font-display text-[1.375rem] font-semibold leading-[1.12] tracking-[-0.025em]">{titleOf(day)}</h3>
+          <h3 className="mt-4 font-display text-[min(1.375rem,6.9vw)] font-semibold leading-[1.12] tracking-[-0.025em]">{titleOf(day)}</h3>
           {p ? (
-            <p className="mt-1.5 line-clamp-3 text-[15px] leading-snug text-paper/75">{p.title}</p>
+            <p className="mt-1.5 line-clamp-3 text-[0.9375rem] leading-snug text-paper/75">{p.title}</p>
           ) : (
             <p className="mt-2 text-base leading-relaxed text-paper/75">{text}</p>
           )}
@@ -91,17 +100,17 @@ export function DaySheet({ day, last, list, fade, onStep }: { day: Day; last: nu
       </div>
 
       <div className="month-progress">
-        <p className="flex items-center justify-between gap-4 text-[15px] text-paper/75">
+        <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[0.9375rem] text-paper/75">
           <span className={`month-stamp ${stamps[status] ?? "border-paper bg-paper text-ink"}`}>{status}</span>
           {done} of {steps.length} steps done
         </p>
         <Steps done={done} total={steps.length} className="mt-3.5" />
       </div>
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="month-more">
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={toggle} className="month-more">
         See the steps
         <ChevronDown aria-hidden className={`size-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
-      <ol id={id} data-open={open || undefined} className="month-steps" aria-label={`Checklist for day ${day.n}`}>
+      <ol ref={checklist} id={id} data-open={open || undefined} className="month-steps" aria-label={`Checklist for day ${day.n}`}>
         {steps.map((s) => (
           <li key={s.label} className="flex items-center gap-3 border-b border-line text-base leading-snug last:border-b-0">
             <StepBox state={s.state} />
@@ -109,7 +118,7 @@ export function DaySheet({ day, last, list, fade, onStep }: { day: Day; last: nu
               {s.label}
               <span className="sr-only">, {stateText[s.state]}</span>
             </span>
-            <span className={`shrink-0 text-[15px] tabular-nums ${s.state === "now" ? "font-medium text-(--pen)" : "text-muted"}`}>{dueLabel(s.due)}</span>
+            <span className={`shrink-0 text-[0.9375rem] tabular-nums ${s.state === "now" ? "font-medium text-(--pen)" : "text-muted"}`}>{dueLabel(s.due)}</span>
           </li>
         ))}
       </ol>

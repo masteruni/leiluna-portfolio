@@ -9,7 +9,7 @@ import { MoonPhase } from "../Eyebrow";
 export function Steps({ step, names, answers, onGo }: { step: number; names: string[]; answers: string[]; onGo: (n: number) => void }) {
   const roving = useRoving(names.length, step);
   return (
-    <ol className="brief-steps" aria-label="Brief steps" {...roving.row}>
+    <ol className="brief-steps" aria-label="Steps" {...roving.row}>
       {names.map((name, n) => (
         <li key={n}>
           <button type="button" {...roving.stop(n)} onClick={() => n !== step && onGo(n)} aria-current={n === step ? "step" : undefined} className="brief-step group">

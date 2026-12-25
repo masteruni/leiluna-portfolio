@@ -24,8 +24,8 @@ export function ScaleDisc({ value, ratio, label }: { value: string; ratio: numbe
     grow.pause();
     show.pause();
     const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
+      (seen) => {
+        if (!seen.some((e) => e.isIntersecting)) return;
         grow.play();
         show.play();
         io.disconnect();

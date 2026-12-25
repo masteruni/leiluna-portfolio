@@ -2,13 +2,14 @@
 
 import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
+import Link from "next/link";
 import { useId, useState } from "react";
 import { brief, faqs, site } from "@/content/site";
-import { useGoToBrief } from "@/lib/anchor";
+import { useAnchor, useGoToBrief } from "@/lib/anchor";
 import { openBriefWith, type BriefPrefill } from "@/lib/brief";
 import { useStill } from "@/lib/still";
 import { track } from "@/lib/track";
-import { CallLink } from "./CallLink";
+import { CallLink, textLink } from "./CallLink";
 import { Seam } from "./Seam";
 import { SectionHead } from "./SectionHead";
 import { buttonClass } from "./ui";
@@ -40,34 +41,38 @@ export function Faq() {
   const id = useId();
   const still = useStill();
   const goToBrief = useGoToBrief();
+  const anchor = useAnchor();
   const ask = (opens: BriefPrefill) => {
     track("Start project", { from: "faq" });
     openBriefWith(opens);
     goToBrief();
   };
+  const askUs = (
+    <div className="close-faq-ask">
+      <p className="section-intro">Still wondering about something? We answer within {site.replyTime}.</p>
+      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button type="button" onClick={() => ask({ question: true })} className={buttonClass("solid", "lg", "min-h-13 text-base!")}>
+          Ask it in your brief
+          <ArrowRight aria-hidden className="size-4" />
+        </button>
+        <CallLink from="faq" className="text-base">
+          Book a free 30-min call
+        </CallLink>
+      </div>
+    </div>
+  );
   return (
     <section id="faq" className="close-faq day section relative" aria-labelledby={`${id}-title`}>
       <Seam edge="top" />
       <div className="close-faq-page mx-auto max-w-7xl">
-        {/* (on small screens the way to ask comes after the questions instead) */}
         <div className="close-faq-side">
           <SectionHead id="faq" titleId={`${id}-title`} lines={["Before", "you ask."]} />
-          <div className="close-faq-ask">
-            <p className="section-intro">Still wondering about something? We answer within {site.replyTime}.</p>
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <button type="button" onClick={() => ask({ question: true })} className={buttonClass("solid", "lg", "min-h-13 text-base!")}>
-                Ask it in your brief
-                <ArrowRight aria-hidden className="size-4" />
-              </button>
-              <CallLink from="faq" className="text-base">
-                Book a free 30-min call
-              </CallLink>
-            </div>
-          </div>
+          {askUs}
         </div>
 
         <ul className="close-faq-list">
           {faqs.map((f, i) => {
+            const { link } = f;
             const isOpen = open.includes(i);
             const offer = offers.find((o) => f.a.includes(o.names));
             return (
@@ -92,12 +97,25 @@ export function Faq() {
                 <div id={`${id}-a${i}`} role="region" aria-labelledby={`${id}-q${i}`} className="close-a">
                   <p>
                     {whole(f.a)}
-                    {f.link && (
+                    {link && (
                       <>
                         {" "}
-                        <CallLink from="faq" className="close-a-link">
-                          {f.link.label}
-                        </CallLink>
+                        {link.href === site.callUrl ? (
+                          <CallLink from="faq" className="close-a-link">
+                            {link.label}
+                          </CallLink>
+                        ) : (
+                          <Link
+                            href={link.href}
+                            onClick={(e) => {
+                              if (link.href === "/hire") track("Hiring", { from: "faq" });
+                              anchor(e);
+                            }}
+                            className={`${textLink} close-a-link`}
+                          >
+                            {link.label}
+                          </Link>
+                        )}
                       </>
                     )}
                   </p>
@@ -112,6 +130,9 @@ export function Faq() {
             );
           })}
         </ul>
+        {/* (on small screens the way to ask comes after the questions, for the eye and the keyboard alike; close.css shows
+            one of the two) */}
+        {askUs}
       </div>
     </section>
   );

@@ -30,6 +30,14 @@ const nextConfig: NextConfig = {
     imageSizes: [48, 96, 160, 256, 320, 384, 480],
     deviceSizes: [640, 828, 1080, 1280, 1600],
   },
+  // Every piece lives under /library and every story under /work, so people try those addresses too. (Not for good: they may
+  // become pages of their own one day. What follows a ? goes along, so /library?format=reels opens on the reels.)
+  async redirects() {
+    return [
+      { source: "/library", destination: "/#library", permanent: false },
+      { source: "/work", destination: "/#work", permanent: false },
+    ];
+  },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },

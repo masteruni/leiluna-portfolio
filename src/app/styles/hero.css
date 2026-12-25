@@ -61,8 +61,8 @@
    Phones and upright tablets have no room beside the words, so there it runs down from the headline and all the light is
    above it. */
 .hero-shade { background: linear-gradient(rgb(5 5 6 / 0.7), rgb(5 5 6 / 0.12) 5.5rem, transparent) 0 0 / 100% 8rem no-repeat; }
-.hero-title, .hero-words, .hero-proof { position: relative; }
-.hero-title::before, .hero-words::before, .hero-proof::before {
+.hero-title, .hero-words, .hero-ways, .hero-proof { position: relative; }
+.hero-title::before, .hero-words::before, .hero-ways::before, .hero-proof::before {
   position: absolute;
   z-index: -1;
   pointer-events: none;
@@ -70,8 +70,8 @@
 }
 .hero-title::before { content: ""; inset: -4.5rem 0 -80rem; background: linear-gradient(transparent, rgb(5 5 6 / 0.45) 2.5rem, rgb(5 5 6 / 0.86) 5rem, var(--ink) 9rem); }
 @keyframes hero-night { from { opacity: 0; } }
-[data-intro="pending"] :is(.hero-title, .hero-words, .hero-proof)::before { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { :is(.hero-title, .hero-words, .hero-proof)::before { animation: none; } }
+[data-intro="pending"] :is(.hero-title, .hero-words, .hero-ways, .hero-proof)::before { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { :is(.hero-title, .hero-words, .hero-ways, .hero-proof)::before { animation: none; } }
 /* From 1024px the wall runs all the way round them, so the night gathers behind each block in that block's own measure. */
 @media (min-width: 1024px) {
   /* (each of these only as large as it shows: over the whole screen they made up a quarter of the work of drawing it) */
@@ -85,13 +85,14 @@
   .hero-title::before, .hero-words::before { content: ""; background: radial-gradient(closest-side, rgb(5 5 6 / var(--deep)) var(--core), rgb(5 5 6 / 0.62) calc(var(--core) + (100% - var(--core)) * 0.45), transparent); }
   .hero-title::before { --core: 62%; --deep: 0.94; inset: -0.7em calc(50% - 5.4em); }
   .hero-words::before { --core: 78%; --deep: 0.97; inset: -3rem calc(50% - max(28rem, 29vw)) -4rem; } /* (deeper: no lettering behind small text) */
-  /* (the numbers are one long line, so theirs is a soft bar) */
-  .hero-proof::before {
+  /* (the quiet links and the numbers are two long lines, so theirs are soft bars) */
+  .hero-ways::before, .hero-proof::before {
     content: "";
     inset: -2.5rem -9rem;
     background: linear-gradient(transparent, rgb(5 5 6 / 0.6) 14%, rgb(5 5 6 / 0.93) 30%, rgb(5 5 6 / 0.93) 72%, rgb(5 5 6 / 0.6) 86%, transparent);
     mask: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.6) 4.5rem, #000 9rem, #000 calc(100% - 9rem), rgb(0 0 0 / 0.6) calc(100% - 4.5rem), transparent);
   }
+  .hero-ways::before { inset-block: -1.5rem -3rem; } /* (down into the one below it, so nothing bright shows between the two) */
 }
 
 /* Touch screens hold still: Chrome on Android redraws every moving layer at each step of a pinch-zoom, which showed as
@@ -107,7 +108,7 @@
   justify-content: flex-end;
   padding: 188px 1.25rem 3rem; /* (px: the covers above the headline don't grow with the visitor's text size) */
 }
-.hero-title { align-self: stretch; margin-inline: -1.25rem; font-size: 13.3vw; line-height: 0.86; letter-spacing: -0.045em; }
+.hero-title { align-self: stretch; margin-inline: -1.25rem; font-size: 13vw; line-height: 0.86; letter-spacing: -0.035em; }
 /* (each line is as wide as the screen, so a long word isn't cut at the sides as it leaves; on a phone the headline may
    break as it loads, which it only does when someone has their text enlarged, and then its words don't change) */
 @media (max-width: 639.98px) { .hero-word:not([aria-hidden]) { white-space: normal; } }
@@ -121,10 +122,10 @@
 .hero-actions { margin-top: 1.375rem; }
 /* side by side on all but the narrowest phones, so the numbers below make the first screen too */
 @media (min-width: 360px) and (max-width: 639.98px) {
-  .hero-actions { flex-flow: row wrap; gap: 0.625rem; }
+  .hero-actions { flex-flow: row wrap; gap: 0.625rem; margin-top: 1.125rem; }
   .hero-actions > * { flex: 1 1 auto; }
 }
-.hero-start, .hero-browse { min-height: 3.5rem; padding: 0.25rem 0.75rem; font-size: 1rem; }
+.hero-start, .hero-browse { min-height: 3.5rem; padding: 0.25rem 0.5rem; font-size: 1rem; }
 .hero-start-moon {
   left: 50%;
   top: 50%;
@@ -137,11 +138,19 @@
 }
 @media (hover: hover) { .hero-start:hover .hero-start-moon { transform: none; } }
 .hero-start:focus-visible .hero-start-moon { transform: none; }
+/* The price and the quiet ways in stand on one line. Where that has no room they make two: the price beside the way in for
+   employers, the call beside the audit, each line as tall as a finger needs and close to its neighbours, so the numbers stay
+   on the first screen. (The narrowest phones take them as they come, the price first. With reading-flow, Tab goes through them as they stand.) */
 .hero-ways { margin-top: 0.75rem; column-gap: 1.5rem; font-size: 1rem; line-height: 1.5; }
-@media (pointer: coarse) { .hero-ways > :is(a, button) { min-height: 2.75rem; display: inline-flex; align-items: center; } }
+@media (pointer: coarse), (max-width: 44.99rem) { .hero-ways > :is(a, button) { min-height: 2.75rem; display: inline-flex; align-items: center; } }
+@media (min-width: 22.5rem) and (max-width: 44.99rem) {
+  .hero-ways { margin-top: 0; reading-flow: flex-visual; }
+  .hero-ways::after { content: ""; order: 1; flex-basis: 100%; }
+  .hero-ways > :is(:nth-child(2), :nth-child(3)) { order: 2; }
+}
 
 /* three equal columns, each number over a label of two short lines (one under the other when the text is enlarged) */
-.hero-proof { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; width: 100%; max-width: 38rem; margin-top: 0.875rem; }
+.hero-proof { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; width: 100%; max-width: 38rem; margin-top: 0.75rem; }
 .hero-stat { flex: 1 1 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: center; }
 .hero-stat dt { max-width: calc(50% + 3.25rem); text-wrap: balance; font-size: 0.875rem; line-height: 1.25; }
 .hero-stat dd { font-size: 2.125rem; line-height: 1.05; letter-spacing: -0.045em; }

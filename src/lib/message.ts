@@ -19,7 +19,7 @@ export type BriefData = {
   pieces: string[]; // ids of the Library pieces they picked
 };
 
-export const briefSubject = (b: Pick<BriefData, "brand" | "role">) => `${b.role ? "Role to fill" : "New project"}${b.brand ? `: ${b.brand}` : ""}`;
+export const briefSubject = (b: Pick<BriefData, "brand" | "role">) => `${b.role ? "Job post" : "New project"}${b.brand ? `: ${b.brand}` : ""}`;
 
 export function briefText(b: BriefData) {
   const liked = b.pieces.flatMap((id) => pieceById(id) ?? []);

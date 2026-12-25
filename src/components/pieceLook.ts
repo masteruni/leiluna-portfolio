@@ -11,7 +11,7 @@ const tint: Record<Industry, [string, string]> = {
   Fitness: ["#ea6a8e", "#ff3d5a"],
   Fashion: ["#ffd1dc", "#a8436a"],
   "Tech & SaaS": ["#8e7cc3", "#3d6bff"],
-  Education: ["#ffd27a", "#ea6a8e"],
+  "Coaching & Education": ["#ffd27a", "#ea6a8e"],
   Hospitality: ["#ffb199", "#8e7cc3"],
   Automotive: ["#b8c4d6", "#ea6a8e"],
   "Home & Living": ["#d9c2a7", "#a8436a"],
@@ -33,16 +33,12 @@ export const shapeOf = (p: Piece) => shapes[p.format];
 // The shape of its large frame: a before and after that lies on top of each other has a cut of its own.
 export const frameShapeOf = (p: Piece) => p.compare?.shape ?? shapeOf(p);
 
-// A before and after in two different framings can't lie on top of each other. Each photo's width ÷ height, so they can
-// lie side by side.
-const pairs: Record<string, [number, number]> = { "re-edit-duplex": [768 / 576, 1080 / 1935] };
-export const pairOf = (p: Piece): [number, number] | undefined => pairs[p.id];
-// The slide a piece opens on. Of a pair it's the after: that's the picture on its tile.
-export const firstSlideOf = (p: Piece) => (pairOf(p) ? 1 : 0);
+// The slide a piece opens on. Of a before and after side by side it's the after: that's the picture on its tile.
+export const firstSlideOf = (p: Piece) => (p.pair ? 1 : 0);
 
 // What the styles need to know to lay a piece out (viewer.css): its shape, and whether it's one of the special kinds.
 export const fitOf = (p: Piece) => ({
-  "data-kind": p.format === "long" ? "long" : pairOf(p) ? "pair" : undefined,
+  "data-kind": p.format === "long" ? "long" : p.pair ? "pair" : undefined,
   "data-slides": (!!p.slides && !p.compare) || undefined,
   style: { "--shape": frameShapeOf(p) } as CSSProperties,
 });

@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useSpring } from "motion/react";
-import { ViewTransition } from "react";
-import { projects, type Project } from "@/content/projects";
+import { motion, useInView, useSpring } from "motion/react";
+import { useRef, ViewTransition } from "react";
+import { projects, workIntro, type Project } from "@/content/projects";
 import { openOrbitCheck } from "@/lib/orbitCheck";
 import { useStill } from "@/lib/still";
 import { track } from "@/lib/track";
@@ -14,7 +14,6 @@ import { ScaleDisc } from "./ScaleDisc";
 import { SectionHead } from "./SectionHead";
 import { StartLink } from "./StartLink";
 import { ArrowCircle, buttonClass } from "./ui";
-import { MovingBorder } from "./ui/moving-border";
 
 const tiltSpring = { stiffness: 160, damping: 18, mass: 0.6 };
 
@@ -39,7 +38,7 @@ function Scene({ p }: { p: Project }) {
   };
 
   const summary = <p className="work-summary">{p.summary}</p>;
-  const figures = (
+  const figures = rest.length > 0 && (
     <dl className="work-figures">
       {rest.map((m) => (
         <div key={m.label} className="work-figure">
@@ -75,17 +74,16 @@ function Scene({ p }: { p: Project }) {
           </p>
           <h3 className="title-inner">
             {titleLines(p.title).map((line) => (
-              <span key={line} className="work-title-line">
-                {line}{" "}
-              </span>
+              // (one string, or a screen reader runs the lines into each other: "views ona 3.8K page")
+              <span key={line} className="work-title-line">{`${line} `}</span>
             ))}
           </h3>
-          {!ratio && summary}
+          {(films.length > 0 || !ratio) && summary}
           {films.length > 0 && cta}
         </div>
         {films.length > 0 ? (
           <FilmWall list={films.map((f) => f.piece)} name={p.slug} />
-        ) : ratio ? (
+        ) : ratio && lead ? (
           <>
             <ScaleDisc value={lead.value} ratio={ratio} label={lead.label} />
             <div className="work-side">
@@ -97,10 +95,12 @@ function Scene({ p }: { p: Project }) {
         ) : (
           <div className="work-count">
             <div className="work-tally">
-              <dl className="work-lead">
-                <dt>{lead.label}</dt>
-                <dd>{lead.value}</dd>
-              </dl>
+              {lead && (
+                <dl className="work-lead">
+                  <dt>{lead.label}</dt>
+                  <dd>{lead.value}</dd>
+                </dl>
+              )}
               {figures}
             </div>
             {cta}
@@ -122,12 +122,24 @@ function Scene({ p }: { p: Project }) {
   );
 }
 
+// The light that runs round the edge of a button, like a moon on its orbit (work.css). It's only there while the button is
+// in sight, so off screen it costs nothing.
+function RimLight() {
+  const box = useRef<HTMLSpanElement>(null);
+  const inView = useInView(box);
+  return (
+    <span ref={box} aria-hidden className="work-rim motion-reduce:hidden">
+      {inView && <span className="work-rim-light" />}
+    </span>
+  );
+}
+
 export function SelectedWork() {
   return (
     <section id="work" className="section relative px-0!">
       <div className="mx-auto box-content max-w-7xl px-5 sm:px-10">
         <SectionHead id="work" lines={["Stories we put", "in orbit."]} wide>
-          Two Instagram pages we looked after, and six pieces for a skincare brand. Every number comes from the client&rsquo;s own screenshots.
+          {workIntro}
         </SectionHead>
       </div>
 
@@ -145,7 +157,7 @@ export function SelectedWork() {
         </StartLink>
 
         <div className="mt-6 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-lg text-paper/80">Want numbers like these? Start with a free look at your feed.</p>
+          <p className="text-lg text-paper/80">Want this for your brand? Start with a free look at your feed.</p>
           <button
             type="button"
             onClick={() => {
@@ -154,8 +166,7 @@ export function SelectedWork() {
             }}
             className={buttonClass("outline", "lg", "relative")}
           >
-            {/* over the button's own hairline border, hence the 1px outset */}
-            <MovingBorder className="-inset-px" />
+            <RimLight />
             Get your free audit
           </button>
         </div>

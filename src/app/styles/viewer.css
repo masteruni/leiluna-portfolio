@@ -77,6 +77,13 @@
 .viewer-bar > .viewer-want { flex: 0 1 26rem; margin-inline: auto; }
 .viewer-bar .viewer-count { display: none; }
 .viewer-want { min-height: 3rem; padding: 0.5rem 1.125rem; }
+/* (a phone with its letters set larger: Close and the arrows stay on the screen) */
+@container (max-width: 19rem) {
+  .viewer-top .viewer-count { display: none; }
+  .viewer-tool { padding-inline: 0.5rem; }
+  .viewer-bar { gap: 0.375rem; padding-inline: 0.375rem; }
+  .viewer-bar > .viewer-want { white-space: normal; }
+}
 
 /* The line after a press on Save. On a narrow screen it lies above the bar, over the words. */
 .viewer-note { font-size: 0.9375rem; line-height: 1.4; color: color-mix(in srgb, var(--paper) 85%, transparent); }
@@ -227,8 +234,7 @@
 .compare:has(.compare-range:focus-visible) .compare-line::after { outline: 3px solid var(--brand); outline-offset: 3px; }
 
 /* ── A piece's own page ───────────────────────────────────── */
-/* On a phone: the picture, its name and what to do with it, then the rest. (The document has the words in the order they're
-   read on a wide screen; only the three buttons move up.) */
+/* The picture, its name and what to do with it, then the rest. */
 .piece {
   --w: calc(100vw - 2rem);
   --h: max(23.75rem, 100svh - 19.5rem);
@@ -239,11 +245,12 @@
 .piece-words { display: flex; flex-direction: column; width: min(100%, var(--column)); margin: 1.125rem auto 0; }
 .piece-words > .piece-title { font-size: 2rem; }
 .piece-words > .piece-title[data-long] { font-size: 1.625rem; }
-.piece-words > .viewer-do { order: 1; margin-top: 1.25rem; }
-.piece-more { order: 2; margin-top: 2rem; }
-.piece-from { order: 3; margin-top: 1.5rem; }
-.piece-back { order: 4; display: inline-flex; align-items: center; align-self: flex-start; gap: 0.5rem; min-height: 2.75rem; margin-top: 0.5rem; font-size: 0.9375rem; color: color-mix(in srgb, var(--paper) 70%, transparent); }
+.piece-words > .viewer-do { margin-top: 1.25rem; }
+.piece-more { margin-top: 2rem; }
+.piece-from { margin-top: 1.5rem; }
+.piece-back { display: inline-flex; align-items: center; align-self: flex-start; gap: 0.5rem; min-height: 2.75rem; margin-top: 0.5rem; font-size: 0.9375rem; color: color-mix(in srgb, var(--paper) 70%, transparent); }
 .piece-back:hover { color: var(--paper); }
+.piece-back:first-child { display: none; }
 /* (a tablet upright: a film keeps to the page's margins) */
 @media (min-width: 40rem) {
   .piece { --w: calc(100vw - 5rem); padding-inline: 2.5rem; }
@@ -274,12 +281,13 @@
   .piece[data-slides] { --h: max(27rem, 100svh - 11.5rem); }
   /* (many words reach a little past the picture above and below, so they don't push it down) */
   .piece-words { margin: -1.25rem 0; }
+  /* (the line after a press on Save moves only the words under it: the button stays under the cursor) */
+  .piece-words:has(.viewer-note:not(:empty)) { margin-bottom: -3.0625rem; }
   .piece-words > .piece-title { font-size: clamp(2.5rem, 3.7vw, 3.75rem); line-height: 0.98; }
   .piece-words > .piece-title[data-long] { font-size: clamp(2rem, 2.75vw, 2.75rem); line-height: 1.04; }
-  .piece-words > .viewer-do, .piece-more, .piece-from, .piece-back { order: 0; }
   .piece-words > .viewer-do { margin-top: 1.75rem; }
-  .piece-more { margin-top: 1.5rem; }
-  .piece-back { margin: 0 0 0.75rem; }
+  .piece-back:first-child { display: inline-flex; margin: 0 0 0.75rem; }
+  .piece-back:last-child { display: none; }
 }
 /* (in a lower window the picture stays at the top, so that all of it is in sight) */
 @media (min-width: 64rem) and (min-height: 761px) { .piece .viewer-stage { align-self: center; } }
@@ -294,7 +302,7 @@
   .viewer-facts > div { padding: 0.4rem 0; }
   .viewer-words > .viewer-do, .piece-words > .viewer-do { margin-top: 1.125rem; }
   .piece { padding-top: 5.25rem; }
-  .piece-back { margin-bottom: 0; }
+  .piece-back:first-child { margin-bottom: 0; }
   .piece-more { margin-top: 1rem; }
 }
 @media (orientation: landscape) and (max-height: 580px) and (min-width: 35rem) {
@@ -318,9 +326,15 @@
 
 /* Whose page it is (FromStudio.tsx). */
 .viewer-from { display: flex; align-items: center; gap: 0.875rem; min-height: 2.75rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 0.9375rem; line-height: 1.4; color: color-mix(in srgb, var(--paper) 70%, transparent); }
-.viewer-from > span:last-child { text-wrap: balance; }
-.viewer-from-name { color: var(--paper); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.25em; }
-.viewer-from:hover .viewer-from-name { text-decoration-color: var(--accent); }
+.viewer-from > span { text-wrap: balance; }
+.viewer-from-faces { display: grid; place-items: center; min-height: 2.75rem; }
+/* (links in a line of text: easy to press, without pushing the lines apart. Their names reach up, the studio's down, so that
+   neither lies over the other when they're on two lines) */
+.viewer-from > span > a, .picks-role > a { position: relative; color: var(--paper); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--paper) 40%, transparent); text-underline-offset: 0.25em; }
+.viewer-from > span > a:hover, .picks-role > a:hover { text-decoration-color: var(--accent); }
+.viewer-from > span > a::after, .picks-role > a::after { content: ""; position: absolute; inset: -0.8125rem 0; }
+.viewer-from > span > a:first-of-type::after { inset: -1.375rem 0 -0.1875rem; }
+.viewer-from > span > a:last-of-type::after { inset: -0.0625rem 0 -1.5rem; }
 
 /* ── Rows of pieces (PieceRow.tsx) ────────────────────────── */
 .piece-row { --gap: 0.75rem; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.75rem var(--gap); margin-top: 1.75rem; }
@@ -350,6 +364,7 @@
 .picks-do { display: grid; gap: 0.5rem; max-width: 26rem; margin-top: 1.5rem; }
 .picks-start { width: 100%; min-height: 3.25rem; }
 .picks-share { min-height: 3rem; }
+.picks-role { padding-block: 0.625rem 0.25rem; font-size: 0.9375rem; line-height: 1.5; text-align: center; text-wrap: balance; color: color-mix(in srgb, var(--paper) 70%, transparent); }
 .picks-from { max-width: 26rem; margin-top: 1.5rem; }
 .picks-list { margin-top: 2.5rem; }
 .picks-list > .piece-row { margin-top: 0; row-gap: 2.5rem; }

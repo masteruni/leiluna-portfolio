@@ -7,11 +7,15 @@
 //      `preview` that loops on the tile (the full `src` plays with sound when opened).
 //   3. Pick its `kind`, `format`, `work` and `industry`, so it shows up under the right filters, and write `about`: one
 //      plain sentence that says what's on screen. It's shown in the viewer and read out to people who can't see it.
-//   4. Its place in this list is its place on the shelf. The first few are what a visitor sees before opening a shelf.
+//   4. A new piece comes after the ones picked by hand. To put it up front, add its id to `wall` or `next` in
+//      src/components/library/view.ts; to hang it on the wall behind the headline, to ORDER in src/components/HeroWall.tsx.
+//   5. Put a small JPEG of its still at src/app/og-library/<id>.jpg (437 wide if it's upright, 840 if it's wide): the
+//      picture people see when its link is shared.
 // Videos: .mp4 under ~15MB (720p is plenty). Graphics: .jpg/.png/.webp. Carousels also list every slide in `slides`.
 // A video with talking and no words on screen needs `captions`: a .vtt file in /public/library/captions/.
 // Replacing a file? Give the new one a new name (-v2): browsers keep the old one for a day.
 // Every piece also has its own page at /library/<id>, to send to someone. Its id is that address, so don't change it.
+// A piece with something to correct first: give it `hold` with the reason, and it stays off the site until you take that out.
 
 import { clientPieces } from "./recent";
 
@@ -27,7 +31,7 @@ export const industries = [
   "Fitness",
   "Fashion",
   "Tech & SaaS",
-  "Education",
+  "Coaching & Education",
   "Hospitality",
   "Automotive",
   "Home & Living",
@@ -64,8 +68,10 @@ export type Piece = {
   about: string; // what's on screen, in one sentence
   src: string;
   slides?: string[]; // carousels: every slide in order (the first doubles as `src`, the cover)
+  slideAlts?: string[]; // the words on each slide, for people who can't see them
   slideLabels?: string[]; // a label per slide, e.g. ["Before", "After"]
   compare?: { before: string; after: string; shape: number }; // the same view twice, cut to one size (`shape`: width ÷ height)
+  pair?: [before: number, after: number]; // a before and after in two framings, side by side: the width ÷ height of each
   poster?: string;
   preview?: string;
   captions?: string; // .vtt, for talking that isn't written on screen
@@ -76,6 +82,7 @@ export type Piece = {
   own?: boolean; // made for Leiluna Studio itself: shown with everything, never under an industry
   sample?: string; // a sample edit made on our own, not for the brand shown: the brand's name, e.g. "Spotify"
   sampleNote?: string; // replaces "Not made for or with <brand>."
+  hold?: string; // kept off the site for now, and why
 };
 
 // Real pieces only: every one has its file.
@@ -91,7 +98,7 @@ const library: Piece[] = [
     title: "Real people. Real stories.",
     about: "People interviewed in kitchens, offices and a car showroom, cut together with bold title cards, charts and captions.",
     src: "/library/client-interviews-v2.mp4",
-    preview: "/library/client-interviews-preview-v2.mp4",
+    preview: "/library/client-interviews-preview-v3.mp4",
     poster: "/library/client-interviews-poster-v3.webp",
     duration: "1:05",
   },
@@ -101,8 +108,8 @@ const library: Piece[] = [
     format: "reel",
     style: "Talking head + story scenes",
     work: ["Talking heads", "Podcasts and interviews"],
-    industry: "Education",
-    title: "He worked day and night for her. So why did she leave?",
+    industry: "Coaching & Education",
+    title: "So why did she leave?",
     about: "A podcast story about a broken engagement, cut with night-time scenes, a cracking ring and captions that land on the word.",
     src: "/library/relationship-story-reel.mp4",
     preview: "/library/relationship-story-reel-preview-v2.mp4",
@@ -115,7 +122,7 @@ const library: Piece[] = [
     format: "reel",
     style: "Talking head + motion graphics",
     work: "Talking heads",
-    industry: "Education",
+    industry: "Coaching & Education",
     title: "How to get promoted in 6 months",
     about: "Five steps to a promotion, said straight to camera while app-style cards, a checklist and big words build around him.",
     src: "/library/promotion-reel-v2.mp4",
@@ -175,7 +182,7 @@ const library: Piece[] = [
     title: "Ramen, slurp by slurp",
     about: "An egg cracks, noodles lift and broth pours over the bowl, between drawn shapes and striped backgrounds.",
     src: "/library/ramen-ad.mp4",
-    preview: "/library/ramen-ad-preview.mp4",
+    preview: "/library/ramen-ad-preview-v2.mp4",
     poster: "/library/ramen-ad-poster.webp",
     duration: "0:10",
   },
@@ -230,10 +237,10 @@ const library: Piece[] = [
     format: "reel",
     style: "Raw vs. edited",
     work: ["Talking heads", "Before and after"],
-    industry: "Education",
+    industry: "Coaching & Education",
     title: "The coaching masterclass, raw and edited",
     about: "The raw recording and our edit play side by side, so you can see what captions, graphics and pacing add.",
-    src: "/library/masterclass-reel-v3.mp4",
+    src: "/library/masterclass-reel-v4.mp4",
     preview: "/library/masterclass-reel-v3-preview.mp4",
     poster: "/library/masterclass-reel-v3-poster.webp",
     duration: "0:37",
@@ -319,7 +326,7 @@ const library: Piece[] = [
     industry: "Fashion",
     title: "What I wore today: outfit details",
     about: "A look on a sunny street, with boxes picking out the top, cardigan, bag, jeans, shoes and necklace.",
-    src: "/library/outfit-details-v2.mp4",
+    src: "/library/outfit-details-v3.mp4",
     preview: "/library/outfit-details-preview.mp4",
     poster: "/library/outfit-details-poster.webp",
     duration: "0:10",
@@ -413,13 +420,13 @@ const library: Piece[] = [
     style: "Menu & promo poster",
     work: "Posters and menus",
     industry: "Food & Beverage",
-    title: "Indonesian street-food menu",
+    title: "Indonesian street food menu",
     about: "Four panels, one dish each: pempek, bakso mercon, klepon and iced tea, with names and prices.",
     src: "/library/street-food-menu.webp",
   },
   {
     // Before-and-after photos: the tile shows the edit, the viewer compares the two. With `compare` (the same view cut to one
-    // size) the visitor drags a line across the picture; without it the two stand side by side.
+    // size) the visitor drags a line across the picture; with `pair` the two stand side by side.
     id: "re-edit-living-room",
     kind: "graphic",
     format: "square",
@@ -450,7 +457,7 @@ const library: Piece[] = [
     format: "landscape",
     style: "Podcast cover art",
     work: "Podcasts and interviews",
-    industry: "Education",
+    industry: "Coaching & Education",
     title: "Unfiltered Dialogue",
     about: "A split dark and cream cover with two hosts and two microphones under one title.",
     src: "/library/podcast-cover-unfiltered.webp",
@@ -508,11 +515,17 @@ const library: Piece[] = [
     format: "tall",
     style: "Quote card series",
     work: "Carousels and infographics",
-    industry: "Education",
+    industry: "Coaching & Education",
     title: "Words from great minds",
     about: "Four black-and-white portraits, each with one short quote in white.",
     src: "/library/quote-cards-1.webp",
     slides: [1, 2, 3, 4].map((n) => `/library/quote-cards-${n}.webp`),
+    slideAlts: [
+      "Maya Angelou: “Do the best you can until you know better. Then when you know better, do better.”",
+      "Albert Einstein: “Imagination is more important than knowledge.”",
+      "Nelson Mandela: “It always seems impossible until it’s done.”",
+      "Steve Jobs: “The only way to do great work is to love what you do.”",
+    ],
   },
   {
     id: "thumbnail-hidden-files",
@@ -532,19 +545,21 @@ const library: Piece[] = [
     style: "Real estate photo edit",
     work: "Before and after",
     industry: "Real Estate",
-    title: "Duplex exterior, with sky replacement and virtual landscaping",
+    title: "Duplex exterior, with new sky and landscaping",
     about: "A patchy front yard becomes green grass, shrubs, a path and blue sky, all added on the computer.",
     src: "/library/re-edit-duplex-after.webp",
     slides: ["before", "after"].map((v) => `/library/re-edit-duplex-${v}.webp`),
     slideLabels: ["Before", "After"],
+    pair: [768 / 576, 1080 / 1935],
   },
   {
     id: "learning-carousel",
+    hold: "Slide 4 has a stray “By intention.” in it, and the dots on slides 2 to 4 light up one place too far.",
     kind: "graphic",
     format: "tall",
     style: "Educational carousel",
     work: "Carousels and infographics",
-    industry: "Education",
+    industry: "Coaching & Education",
     title: "Why 90% of people stop learning by 25",
     about: "Five slides on why people stop learning by 25, from the comfort trap to a weekly habit.",
     src: "/library/learning-carousel-1b.webp",
@@ -552,6 +567,7 @@ const library: Piece[] = [
   },
   {
     id: "mango-shake",
+    hold: "The poster is signed “Designs by Ra.”, and the sign on the cart is misspelled (“Telur Gllung”).",
     kind: "graphic",
     format: "reel",
     style: "Product promo poster",
@@ -668,7 +684,7 @@ const library: Piece[] = [
     format: "reel",
     style: "Talking head + motion graphics",
     work: "Talking heads",
-    industry: ["Gaming & Creators", "Education"],
+    industry: ["Gaming & Creators", "Coaching & Education"],
     title: "3 ways to become a kick-ass video editor",
     about: "Three editing tips, each with its own big number, large orange words and a timeline that slices on screen.",
     src: "/library/editor-tips-reel.mp4",
@@ -745,7 +761,7 @@ const library: Piece[] = [
     style: "3D product film",
     work: ["Product ads", "3D and motion graphics"],
     industry: "Fashion",
-    title: "DBTK Splice Football Jersey: Compilation 24–25",
+    title: "DBTK Splice Football Jersey, 24–25",
     about: "A football jersey in 3D, shown in close-up and from behind, then floating against dark pink.",
     src: "/library/dbtk-jersey-film-v2.mp4",
     preview: "/library/dbtk-jersey-film-preview-v2.mp4",
@@ -789,9 +805,8 @@ const asList = <T,>(v: T | T[]): T[] => (Array.isArray(v) ? v : [v]);
 export const industriesOf = (p: Piece): Industry[] => asList(p.industry);
 export const worksOf = (p: Piece): Work[] => asList(p.work);
 
-// Everything the studio shows, client pieces included. (They come after the rest on the shelf, since Recent work already
-// opens the page with them, and first once an industry or a kind of work is picked.)
-export const pieces: Piece[] = [...library, ...clientPieces];
+// Everything the studio shows, client pieces included. (Their order on the shelves: components/library/view.ts.)
+export const pieces: Piece[] = [...library, ...clientPieces].filter((p) => !p.hold);
 export const pieceById = (id: string) => pieces.find((p) => p.id === id);
 // Several, in the order given; ids that don't exist (or come twice) are left out.
 export const piecesFrom = (ids: string[]) => [...new Set(ids)].flatMap((id) => pieceById(id) ?? []);

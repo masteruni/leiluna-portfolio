@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { Project } from "@/content/projects";
 
 // The page's best reels as moons, each drawn to scale: the area of a moon is the views of its reel. It's a real list with
-// real numbers in it, so it can be read aloud, copied and searched, which the client's screenshot can't.
+// real numbers in it, so it can be read aloud, copied and searched, which a picture can't.
 export function ReelMoons({ views, className = "" }: { views: NonNullable<Project["reels"]>["views"]; className?: string }) {
   const most = Math.max(...views.map(parseFloat)); // (all in millions)
   return (

@@ -1,13 +1,14 @@
 import type { TaskState } from "@/content/month";
 
 // What's drawn on the planner by hand. The words beside them say the same, so they're all hidden from screen readers.
+// (forced-colors: Windows' high contrast, where they're drawn in the visitor's own colors.)
 
 // How far a piece has got: one short bar per step, inked in as each is done.
 export function Steps({ done, total, className = "" }: { done: number; total: number; className?: string }) {
   return (
     <span aria-hidden className={`flex gap-0.5 ${className}`}>
       {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={`h-[3px] flex-1 rounded-full ${i < done ? "bg-(--pen)" : "bg-current opacity-20"}`} />
+        <span key={i} className={`h-[3px] flex-1 rounded-full forced-colors:bg-[CanvasText] ${i < done ? "bg-(--pen)" : "bg-current opacity-20"}`} />
       ))}
     </span>
   );
@@ -32,7 +33,7 @@ export function PenCircle() {
 // A hand-ticked box: ticked when done, half drawn in while it's being worked on, empty when it's still to come.
 export function StepBox({ state }: { state: TaskState }) {
   return (
-    <svg viewBox="0 0 22 22" aria-hidden className="size-[1.375rem] shrink-0 overflow-visible" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 22 22" aria-hidden className="size-[1.375rem] shrink-0 overflow-visible forced-colors:[--ink:Canvas] forced-colors:[--paper:CanvasText]" fill="none" strokeLinecap="round" strokeLinejoin="round">
       <rect
         x="1.5"
         y="1.5"

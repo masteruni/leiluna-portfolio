@@ -12,18 +12,22 @@ export function useSnapRow({ at, glide, onSettle }: { at: number; glide: boolean
   const row = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(at);
   const swiped = useRef(-1); // the row is on its way there by itself
+  const released = useRef(false); // a finger has just let go of it
+  const width = useRef(0); // of the screen its place was last set for
 
   useLayoutEffect(() => {
     const el = row.current;
     if (!el?.clientWidth || swiped.current === at) return;
     swiped.current = -1;
     const far = Math.abs(el.scrollLeft / el.clientWidth - at);
-    if (far > 0.01) el.scrollTo({ left: at * el.clientWidth, behavior: glide && far < 1.5 ? "smooth" : "instant" });
+    if (far <= 0.01) return;
+    released.current = false; // (a move of our own isn't a swipe)
+    el.scrollTo({ left: at * el.clientWidth, behavior: glide && far < 1.5 ? "smooth" : "instant" });
   }, [at, glide]);
 
   const settle = useEffectEvent((within: number) => {
     const el = row.current;
-    if (!el?.clientWidth) return;
+    if (!el?.clientWidth || el.clientWidth !== width.current) return;
     const here = el.scrollLeft / el.clientWidth;
     const to = Math.round(here);
     if (to === at || Math.abs(here - to) > within) return;
@@ -37,22 +41,23 @@ export function useSnapRow({ at, glide, onSettle }: { at: number; glide: boolean
     const el = row.current;
     if (!el) return;
     let timer = 0;
-    let width = el.clientWidth;
-    let released = false;
+    width.current = el.clientWidth;
     const onTouch = (e: TouchEvent) => {
-      released = !e.touches.length;
+      released.current = !e.touches.length;
     };
     const onScroll = () => {
-      if (el.clientWidth) setNear(Math.round(el.scrollLeft / el.clientWidth));
+      // (turning the screen scrolls the row as well, a moment before it's put back in its place)
+      if (!el.clientWidth || el.clientWidth !== width.current) return;
+      setNear(Math.round(el.scrollLeft / el.clientWidth));
       window.clearTimeout(timer);
       // Once the finger is off, a row this close to the next one always ends there. Its last stretch takes the browser
       // most of a second, too long to wait with the video. Otherwise: when nothing has moved for a moment.
-      if (released) settle(0.12);
+      if (released.current) settle(0.12);
       timer = window.setTimeout(() => settle(0.02), 100);
     };
     const resized = new ResizeObserver(() => {
-      if (el.clientWidth === width) return;
-      width = el.clientWidth;
+      if (el.clientWidth === width.current) return;
+      width.current = el.clientWidth;
       stay();
     });
     const touches = ["touchstart", "touchend", "touchcancel"] as const;

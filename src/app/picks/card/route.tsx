@@ -1,11 +1,10 @@
 import { ImageResponse } from "next/og";
 import { countOf, shapeOf, videoOf } from "@/components/pieceLook";
 import { fitRows, inRows, LARGE } from "@/components/viewer/fitRows";
-import { piecesFrom } from "@/content/library";
-import { LIMITS } from "@/lib/validate";
 import { INK, MUTED, Name, PAPER, size, stillFor } from "../../library/og";
 import { ogFonts } from "../../og-fonts";
 import { asJpeg } from "../../og-jpeg";
+import { listFrom } from "../listFrom";
 
 // The preview card shown when a shortlist is shared: how many pieces, and the pieces themselves, laid out as on the page
 // and running off the foot of the card. /picks/card?p=<id>,<id>
@@ -13,8 +12,7 @@ const WALL = 592; // how wide the pictures are together
 const GAP = 16;
 
 export async function GET(request: Request) {
-  const ids = new URL(request.url).searchParams.get("p") ?? "";
-  const list = piecesFrom(ids.split(",")).slice(0, LIMITS.pieces);
+  const list = listFrom(new URL(request.url).searchParams.getAll("p"));
   const wall = inRows(list, shapeOf, LARGE);
   const places = fitRows(wall.map(shapeOf), LARGE);
   // (six pictures always reach the foot of the card)

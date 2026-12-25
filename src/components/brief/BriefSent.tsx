@@ -3,11 +3,12 @@
 import { ArrowUpRight } from "lucide-react";
 import { motion } from "motion/react";
 import Image from "next/image";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { piecesFrom } from "@/content/library";
 import { founders, site } from "@/content/site";
 import { useGoToBrief } from "@/lib/anchor";
-import { announceSent, setBriefOpen, useBrief } from "@/lib/brief";
+import { announceSent, openBriefWith, useBrief } from "@/lib/brief";
+import { ignoreSecondTap } from "@/lib/secondTap";
 import { track } from "@/lib/track";
 import { Moon } from "../MoonArt";
 import { buttonClass } from "../ui";
@@ -17,40 +18,33 @@ import { Cover } from "./Liked";
 // The brief has gone, and this stays in its place for the rest of the visit: the two people who have it now, in front of
 // the full moon the page has been waxing toward, where the reply will go and by when, and the one thing left to do.
 export function BriefSent() {
-  const { sent, justSent } = useBrief();
+  const { sent, justSent, question } = useBrief();
   const [enter] = useState(justSent); // (after a reload it's simply there)
   const title = useRef<HTMLHeadingElement>(null);
   const goToBrief = useGoToBrief();
-  const shown = useRef(-Infinity); // when it came up
 
   // The card comes into view (the last step was longer) and the keyboard lands on the good news, so it's read out.
   useEffect(() => {
     if (!announceSent()) return;
-    shown.current = performance.now();
+    ignoreSecondTap(); // (one meant for "Send brief" would open the calendar)
     title.current?.focus({ preventScroll: true });
     goToBrief({ stay: true, focus: false });
   }, [goToBrief]);
 
   if (!sent) return null;
   const answers = answersOf(sent);
-  const names = stepsOf(sent.role).map((s) => s.name);
+  const names = stepsOf(sent.role, question).map((s) => s.name);
   const liked = piecesFrom(sent.pieces);
   return (
     <motion.div
       initial={enter ? { opacity: 0 } : false}
       animate={{ opacity: 1, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } }}
       exit={{ opacity: 0, transition: { duration: 0.15 } }}
-      // The second tap of a double tap on "Send brief" lands about here, and would open the calendar.
-      onClickCapture={(e: MouseEvent) => {
-        if (performance.now() - shown.current > 600) return;
-        e.preventDefault();
-        e.stopPropagation();
-      }}
       className="brief-card brief-sent"
     >
       <div className="brief-sent-words">
         <h3 ref={title} tabIndex={-1} className="brief-sent-title font-display">
-          Brief sent.
+          {sent.role ? "Job post" : "Brief"} sent.
         </h3>
         <p className="mt-4 max-w-md text-lg leading-relaxed text-paper/75 [overflow-wrap:anywhere] sm:text-xl sm:leading-relaxed">
           Thanks, {sent.name.trim().split(/\s+/)[0]}. We&apos;ll reply to <span className="text-paper">{sent.email.trim()}</span> within {site.replyTime}.
@@ -61,7 +55,7 @@ export function BriefSent() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => track("Call booked", { from: "brief sent" })}
-            className={buttonClass("solid", "lg", "min-h-13 text-base! max-sm:w-full")}
+            className={buttonClass("solid", "lg", "min-h-13 text-base! max-sm:w-full max-sm:px-4!")}
           >
             Book a free 30-min call
             <ArrowUpRight aria-hidden className="size-4" />
@@ -70,12 +64,12 @@ export function BriefSent() {
           <button
             type="button"
             onClick={() => {
-              setBriefOpen(true);
+              openBriefWith({ role: sent.role });
               goToBrief();
             }}
-            className="brief-link text-[15px]"
+            className="brief-link text-[0.9375rem]"
           >
-            Send another brief
+            Send another {sent.role ? "one" : "brief"}
           </button>
         </div>
         {(answers.slice(1).some(Boolean) || liked.length > 0) && (

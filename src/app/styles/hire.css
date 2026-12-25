@@ -1,0 +1,378 @@
+/* The pages for employers (app/hire, components/hire). Plain CSS, loaded by app/hire/layout.tsx; the colours are the variables in globals.css. */
+
+/* One left edge from the headline to the last link, in line with the logo. */
+.hire-wide { max-width: 105rem; margin-inline: auto; padding-inline: 1.25rem; }
+@media (min-width: 40rem) { .hire-wide { padding-inline: 2.5rem; } }
+
+/* reached by keyboard, a link or button isn't left at the very edge of the screen, where its outline would be cut off */
+.hire :is(a, button) { scroll-margin-block: 1.5rem; }
+:is(.hire-door, .hire-story, .hire-month):focus-visible { outline-color: var(--brand); } /* (a card of paper or blue still stands on the night) */
+
+/* ── The first screen (Opening.tsx) ────────────────────────────
+   --h is how tall Sven's photo stands (a head is about a quarter of it) and --high the same for each of them; --at is where
+   the face is, across, and --sky the middle of the moon. On a phone and on a tablet held upright it's set like the cover of
+   a magazine: the person above, by the line their eyes are on (--eyes), and the words over the dark suit. Both photos are
+   cut off on their right, through a laptop and a knee, so on a tablet that edge is the edge of the screen. */
+.hire-open {
+  --open: min(100svh, 66rem);
+  --h: min(var(--open) * 0.74, 170vw);
+  --at: max(50%, 100% - 0.38 * var(--h));
+  --sky: var(--at);
+  --eyes: calc(4.75rem + 0.14 * var(--h));
+  --moon: calc(var(--h) * 0.62);
+  --title: min(13.4vw, 8.4svh, 7rem);
+  --horizon: clamp(3.5rem, 7vw, 6.875rem);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  align-items: end;
+  min-height: var(--open);
+  background: linear-gradient(var(--ink) 8%, #1d0d18 34%, #3b1a2d 62%, #6a3350);
+}
+.hire-open[data-long] { --title: min(12.2vw, 8svh, 6.25rem); }
+.hire-open[data-pair] { --h: min(var(--open) * 0.6, 128vw); --at: 50%; --apart: calc(var(--h) * 0.153); }
+.hire-stage { position: absolute; inset: 0; z-index: -1; }
+.hire-moon { position: absolute; left: var(--sky); top: calc(var(--eyes) - var(--moon) * 0.4); width: var(--moon); translate: -50%; }
+/* (it's night here in the light theme as well: the full glow, and no line around it) */
+[data-theme="light"] .hire .moon::before { opacity: var(--halo); }
+[data-theme="light"] .hire .moon::after { content: none; }
+.hire-person { --high: min(var(--h) * var(--tall), var(--most)); --wide: calc(var(--high) * 2 / 3); position: absolute; inset-block: 0; left: calc(var(--at) + var(--side) * var(--apart, 0px) - var(--x) * var(--wide)); width: var(--wide); }
+.hire-person img { position: absolute; top: calc(var(--eyes) - var(--y) * var(--high)); width: 100%; height: var(--high); max-width: none; object-fit: cover; }
+.hire-person figcaption { display: none; }
+/* the words stand on the dark suit, which melts into the night before the photo ends */
+.hire-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent calc(var(--eyes) + 0.24 * var(--h)), rgb(5 5 6 / 0.88) calc(var(--eyes) + 0.56 * var(--h)), var(--ink) calc(var(--eyes) + 0.8 * var(--h))); }
+
+.hire-words { width: 100%; padding-block: 45svh calc(var(--horizon) + 1rem); }
+.hire-title { margin-left: -0.04em; font-family: var(--font-display); font-weight: 700; font-size: var(--title); line-height: 0.92; letter-spacing: -0.035em; white-space: nowrap; }
+.hire-title > span { display: block; }
+.hire-answer { margin-top: 0.02em; color: var(--accent); }
+.hire-answer > span { line-height: 0.82; }
+.hire-intro { margin-top: 1rem; max-width: 32em; font-size: clamp(1.0625rem, 2.5vw, 1.3125rem); line-height: 1.5; color: color-mix(in srgb, var(--paper) 82%, transparent); }
+.hire-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: 1.25rem; }
+/* On a phone a little tighter, and on a short one a little higher, so the button is there without scrolling. (In svh, not by
+   the window's height: that changes when the browser's bars slide away, and the page would jump under the thumb.) */
+@media (max-width: 39.99rem) {
+  .hire-words { padding-top: clamp(41svh, 41svh + (100svh - 42rem) / 2, 45svh); }
+  .hire-intro { margin-top: 0.75rem; font-size: 1rem; line-height: 1.4; }
+  .hire-actions { margin-top: 1rem; }
+}
+
+/* side by side: the words, and the person standing on the horizon, as tall as fits under the header */
+@media (min-width: 60rem), (min-width: 40rem) and (orientation: landscape) {
+  .hire-open {
+    --open: clamp(34rem, 100svh, 66rem);
+    --h: min((var(--open) - 5rem) * 1.07, 62vw);
+    --sky: 80.5%;
+    --moon: min(54vw, 90svh, 62rem);
+    --title: min(8.2vw, 14.4svh, 9.5rem);
+    align-items: center;
+    background: linear-gradient(var(--ink) 4%, #180a14 40%, #3a192c 72%, #6a3350);
+  }
+  .hire-open[data-long] { --title: min(6.8vw, 13.4svh, 7.6rem); }
+  .hire-open[data-pair] { --h: min((var(--open) - 5.25rem) * 1.04, 62vw - 3.75rem, 52.5rem); --at: calc(100% - 0.508 * var(--h)); --sky: calc(100% - 0.46 * var(--h)); --title: min(8.8vw, 15svh, 9.5rem); }
+  .hire-moon { top: 3.5rem; }
+  .hire-stage::after { background: linear-gradient(transparent 62%, rgb(5 5 6 / 0.82)); }
+  .hire-words { padding-block: 5.5rem calc(var(--horizon) * 0.7); }
+  .hire-intro { margin-top: 1.75rem; max-width: min(30rem, 42vw); font-size: 1.25rem; line-height: 1.55; }
+  .hire-actions { gap: 0.75rem 1.75rem; margin-top: 2rem; }
+  /* (for the two of them it's his photo that ends at the edge of the screen, hence the 0.508) */
+  .hire-person { left: calc(100% - var(--wide)); }
+  .hire-person img { top: auto; bottom: 0; }
+  .hire-open[data-pair] .hire-person { left: calc(var(--at) + var(--side) * var(--apart) - var(--x) * var(--wide)); }
+  .hire-open[data-pair] .hire-person img { top: calc(100% - (1 - var(--y)) * var(--h) - var(--y) * var(--high)); bottom: auto; }
+  /* the name stands on the suit, just over the horizon */
+  .hire-person figcaption { position: absolute; z-index: 1; left: var(--name); bottom: calc(var(--horizon) * 0.95); display: grid; gap: 0.25rem; font-size: 0.9375rem; line-height: 1.3; text-wrap: balance; color: color-mix(in srgb, var(--paper) 80%, transparent); }
+  .hire-person figcaption .serif { font-size: 1.75rem; line-height: 1.05; color: var(--paper); }
+  .hire-open[data-pair] .hire-person figcaption { max-width: 11.5rem; }
+}
+/* a phone held sideways, or a laptop zoomed in: smaller words, so the button is there without scrolling */
+@media (min-width: 40rem) and (max-height: 34rem) and (orientation: landscape) {
+  .hire-open { --title: min(6.6vw, 12.4svh); align-items: start; }
+  .hire-open[data-long] { --title: min(5.7vw, 12.4svh); }
+  .hire-open[data-pair] { --title: min(7vw, 12.4svh); }
+  .hire-words { padding-top: 4.75rem; }
+  .hire-intro { margin-top: 0.75rem; max-width: 46vw; font-size: 1rem; line-height: 1.4; }
+  .hire-open[data-pair] .hire-intro { max-width: calc(100% - 0.46 * var(--h) - var(--moon) / 2 + 1rem); } /* (up to the moon) */
+  .hire-actions { margin-top: 1rem; }
+  .hire-person figcaption { display: none; }
+}
+/* (side by side, he covers her laptop, which is cut off in the photo. It would still show between his arm and his side, so
+   it's left out, along her hair and her waist: nothing looks missing while his photo is on its way) */
+.hire-open[data-pair] .hire-person:first-of-type img { clip-path: polygon(0 0, 100% 0, 100% 50%, 73% 50%, 70.5% 54%, 65% 56.5%, 60% 55.5%, 56% 53.5%, 52% 56%, 50.5% 62%, 51.5% 67%, 52.5% 70.5%, 49.5% 72%, 51% 74%, 54% 76%, 100% 76%, 100% 100%, 0 100%); }
+
+/* ── Shared small parts ── */
+.hire-label { font-size: 1.0625rem; font-weight: 500; }
+.hire-small { font-size: 0.9375rem; line-height: 1.4; color: color-mix(in srgb, var(--paper) 68%, transparent); }
+.hire-face { position: relative; display: block; flex: none; width: 4.5rem; aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: #5b2a44; }
+.hire-face img { position: absolute; left: 50%; top: 50%; max-width: none; height: auto; }
+.hire-quiet, .hire-link, .hire-more { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; transition: color 0.2s ease; }
+.hire-quiet { font-size: 1rem; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--paper) 30%, transparent); text-underline-offset: 0.25em; }
+.hire-link { font-size: 1.125rem; font-weight: 500; }
+.hire-more { font-size: 1.25rem; font-weight: 500; }
+:is(.hire-link, .hire-more) > svg { flex: none; color: var(--accent); transition: transform 0.3s var(--ease-out); }
+@media (hover: hover) {
+  :is(.hire-quiet, .hire-link, .hire-more):hover { color: var(--accent); }
+  :is(.hire-link, .hire-more):hover > svg { transform: translateX(0.2rem); }
+}
+
+/* ── The proof (Proof.tsx) ── */
+.hire-proof { padding-block: clamp(3rem, 5vw, 5rem) calc(var(--section) + var(--seam)); }
+.hire-head { display: grid; gap: 1.25rem; }
+.hire-head > .section-intro { margin-top: 0; }
+.hire-more { margin-top: 2.5rem; }
+/* (two reels side by side on a phone: words and button to match) */
+@media (max-width: 39.99rem) {
+  .hire .piece-row .piece-name { margin-top: 0.75rem; font-size: 1.0625rem; }
+  .hire .piece-row .piece-caption { font-size: 0.875rem; }
+  .hire .piece-play { left: 0.625rem; bottom: 0.625rem; width: 2.25rem; height: 2.25rem; }
+  .hire .piece-play > svg { width: 1rem; height: 1rem; }
+}
+@media (min-width: 64rem) {
+  .hire-head { grid-template-columns: max-content minmax(0, 26rem); align-items: end; justify-content: space-between; gap: 3rem; }
+  .hire-head > .section-intro { padding-bottom: 0.35rem; text-wrap: balance; }
+  .hire .piece-row > li { width: var(--wide); } /* (a tablet held sideways has room for a laptop's rows) */
+}
+
+/* ── Two pages we looked after, and a month (Stories.tsx) ── */
+.hire-stories { display: grid; gap: 1rem; margin-top: 2.5rem; }
+.hire-story, .hire-month { position: relative; display: grid; overflow: hidden; border-radius: var(--r-card); color: var(--paper); }
+.hire-story { container-type: inline-size; align-content: space-between; gap: 2rem; padding: 1.5rem 1.25rem; }
+.hire-story > :not(.work-wings-art, .work-wings-shade) { position: relative; }
+/* The phoenix, here and on the first door of /hire: as wide as its card and hung on the number's own row, so that the wing
+   tips (36% of that width down the picture) stand above the number and under the words at any size. On a narrow card the
+   shadows carry the picture's dark on to the top. */
+:is(.hire-story, .hire-number) > .work-wings-art { grid-row: 2; inset: 0 0 auto; width: auto; aspect-ratio: 1466 / 1860; margin-top: -42%; opacity: 0.62; box-shadow: 0 -5rem #03060c, 0 -10rem #03060c; }
+.hire-story > .work-wings-shade { background: linear-gradient(to top, var(--ink) 30%, transparent 75%); }
+.hire-story-words { display: grid; gap: 0.5rem; max-width: 34rem; }
+.hire-story-name { font-size: 1.0625rem; font-weight: 500; }
+.hire-story-text { line-height: 1.55; text-wrap: balance; }
+.hire-story-lead { display: block; }
+.hire-story-lead > :first-child { display: block; margin-left: -0.05em; font-family: var(--font-display); font-size: 41cqw; font-weight: 700; line-height: 0.8; letter-spacing: -0.045em; }
+.hire-story-label { display: block; margin-top: 1rem; font-size: 1.25rem; font-weight: 500; }
+.hire-story .work-disc { width: min(72cqw, 22rem); margin: 0; }
+.hire-story-foot { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.25rem; }
+.hire-story-rest { display: grid; gap: 0.35rem; line-height: 1.4; }
+.hire-story-rest b { font-weight: 600; }
+.hire-month { gap: 1.5rem; padding: 1.5rem 1.25rem; }
+.hire-month-words { display: grid; align-content: start; gap: 0.6rem; }
+.hire-month-title { font-family: var(--font-display); font-size: clamp(1.75rem, 2.7vw, 2.5rem); font-weight: 700; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
+.hire-days { display: grid; align-self: center; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.375rem; }
+.hire-days > * { position: relative; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 0.375rem; background: color-mix(in srgb, var(--paper) 7%, transparent); }
+.hire-days img { object-fit: cover; object-position: top; }
+.hire-days > * > span { position: absolute; left: 0.25rem; top: 0.25rem; min-width: 1.35rem; padding: 0.2rem 0.3rem; border-radius: 999px; background: #fdfbf9; font-size: 0.75rem; font-weight: 600; line-height: 1; text-align: center; }
+.hire-month-arrow { position: absolute; right: 1.25rem; top: 1.25rem; }
+@media (min-width: 40rem) {
+  .hire-story { gap: 3rem; }
+  .hire-days { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .hire-days > * { aspect-ratio: 9 / 16; }
+}
+@media (min-width: 60rem) {
+  .hire-stories { grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .hire-story { min-height: 37rem; gap: 1.5rem; padding: 2rem; }
+  .hire-month { grid-column: 1 / -1; grid-template-columns: auto 1fr; gap: clamp(2rem, 4vw, 4rem); padding: 2rem; }
+  .hire-month-arrow { position: static; margin-top: 0.75rem; }
+  .hire-days { grid-template-columns: repeat(15, minmax(0, 1fr)); }
+}
+
+/* ── The person on paper (Cv.tsx) ── */
+.hire-cv { padding-block: var(--section); }
+.hire-cv-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; }
+.hire-cv-role { margin-top: 0.9rem; font-size: 1.25rem; }
+.hire-cv-body { display: grid; gap: 2.5rem; margin-top: 2.5rem; }
+.hire-does { margin-top: 0.75rem; border-top: 2px solid var(--paper); }
+.hire-does > li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 1.5rem; padding-block: 0.8rem; border-bottom: 1px solid var(--line); font-family: var(--font-display); font-size: clamp(1.375rem, 2.3vw, 2.0625rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; }
+.hire-does .hire-small { font-family: var(--font-sans); font-weight: 400; letter-spacing: 0; }
+.hire-certs { display: grid; margin-top: 0.75rem; border-top: 2px solid var(--paper); }
+.hire-certs > li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1rem; padding-block: 0.85rem; border-bottom: 1px solid var(--line); font-size: 1.0625rem; line-height: 1.3; }
+.hire-certs img { width: 3.25rem; height: 3.25rem; padding: 0.25rem; border-radius: 0.75rem; background: #fdfbf9; object-fit: contain; }
+.hire-certs .hire-small { display: block; margin-top: 0.15rem; }
+.hire-facts { margin-top: 0.5rem; max-width: 26rem; line-height: 1.55; }
+* + .hire-label { margin-top: 2rem; }
+@media (min-width: 60rem) { .hire-cv-body { grid-template-columns: 1.35fr 1fr; gap: 5rem; margin-top: 3rem; } }
+
+.hire-other { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin-top: clamp(2.5rem, 5vw, 4.5rem); font-size: 1.0625rem; line-height: 1.45; color: color-mix(in srgb, var(--paper) 80%, transparent); }
+.hire-other > p { flex: 1 1 14rem; max-width: 24rem; }
+.hire-other > ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; color: var(--paper); }
+@media (min-width: 60rem) { .hire-other > ul { margin-left: auto; } }
+
+/* ── "What's the role?" on /hire (Roles.tsx) ───────────────────
+   Four doors in a light of their own. The glimpse fills its side to the edges; its pieces keep their own shapes, which set
+   the height of the door. */
+.hire-doors { display: grid; gap: 1rem; margin-top: clamp(2rem, 4vw, 3.5rem); }
+.hire-door { position: relative; display: grid; overflow: hidden; border-radius: var(--r-card); color: var(--paper); }
+.hire-door-dark { --ink: #121017; box-shadow: inset 0 0 0 1px var(--line); }
+.hire-door-plum { background: linear-gradient(100deg, #2b1122, #4d2239); }
+.hire-door-words { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; padding: 1.5rem 1.25rem; }
+.hire-door-words h3 { font-family: var(--font-display); font-size: clamp(2.5rem, 4.9vw, 6rem); font-weight: 700; line-height: 0.94; letter-spacing: -0.035em; }
+.hire-door-words p { display: flex; align-items: center; gap: 0.75rem; font-size: clamp(1.75rem, 2.6vw, 2.75rem); line-height: 1; white-space: nowrap; color: var(--accent); }
+.hire-door-words .hire-face { width: 1.9em; }
+.hire-glimpse { display: flex; gap: 0.25rem; }
+.hire-glimpse > * { flex: 1 1 0; min-width: 0; }
+.hire-glimpse .work-tile-art { width: 100%; height: 100%; border-radius: 0; }
+.hire-glimpse .work-tile-art::after { display: none; }
+.hire-number { position: relative; container-type: inline-size; display: grid; align-content: space-between; overflow: hidden; min-height: 11rem; padding: 1rem; color: var(--paper); font-size: 0.875rem; line-height: 1.3; }
+.hire-number > :not(.work-wings-art) { position: relative; }
+.hire-number > :last-child::first-letter { text-transform: uppercase; } /* ("views vs. 3,804 followers") */
+.hire-number b { font-family: var(--font-display); font-size: 38cqw; font-weight: 700; line-height: 0.8; letter-spacing: -0.045em; }
+.hire-runs { display: grid; align-content: space-between; gap: 1.75rem; padding: 0 1.25rem 1.5rem; }
+.hire-runs ol { position: relative; display: grid; gap: 0.75rem; font-weight: 500; line-height: 1.25; }
+.hire-runs li { position: relative; display: flex; align-items: center; gap: 0.9rem; }
+.hire-runs .moon { width: 2.75rem; }
+/* (one line runs through all four, behind the moons) */
+.hire-runs ol::before { content: ""; position: absolute; inset: 1rem auto 1rem 1.375rem; width: 1px; background: var(--accent); }
+.hire-runs > div { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.25rem 2rem; }
+.hire-runs p { font-size: 1.125rem; line-height: 1.5; text-wrap: balance; color: color-mix(in srgb, var(--paper) 82%, transparent); }
+@media (min-width: 40rem) {
+  .hire-door-words, .hire-runs { padding: 1.75rem; }
+  .hire-runs { padding-top: 0; }
+  .hire-runs ol { display: flex; justify-content: space-between; font-size: 1.0625rem; white-space: nowrap; }
+  .hire-runs li { display: block; width: 5rem; }
+  .hire-runs .moon { width: 5rem; margin-bottom: 0.75rem; }
+  .hire-runs ol::before { inset: 2.5rem 1rem auto; width: auto; height: 1px; }
+  .hire-runs p { max-width: 24rem; }
+}
+@media (min-width: 48rem) {
+  .hire-door:not(.hire-door-plum) { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); }
+  .hire-number > .work-wings-art { margin-top: -49%; } /* (more room under the name, so higher) */
+}
+@media (min-width: 60rem) {
+  .hire-door { min-height: min(24vw, 27rem); }
+  .hire-door-plum { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); }
+  .hire-door-words, .hire-runs { padding: 2.25rem; }
+  .hire-runs { padding-left: 1.75rem; }
+  .hire-runs :is(li, .moon) { width: clamp(5rem, 8vw, 8rem); }
+  .hire-runs ol::before { top: clamp(2.5rem, 4vw, 4rem); }
+  .hire-number { padding: 1.75rem; font-size: 1.0625rem; }
+}
+@media (min-width: 60rem) and (max-width: 74.99rem) { .hire-runs ol { white-space: normal; } }
+
+/* ── Both of us on paper (People.tsx) ── */
+.hire-people { display: grid; gap: 3.5rem; margin-top: 2.5rem; }
+.hire-people > article { display: grid; align-content: start; gap: 2rem; }
+.hire-who { display: flex; align-items: end; gap: 1.5rem; }
+.hire-who h3 { font-family: var(--font-display); font-size: clamp(3rem, 5vw, 4.5rem); font-weight: 700; line-height: 0.9; letter-spacing: -0.035em; }
+.hire-who .serif { margin-top: 0.75rem; font-size: 1.5rem; line-height: 1.1; }
+.hire-who p:last-child { margin-top: 0.75rem; line-height: 1.4; }
+.hire-portrait { position: relative; flex: none; width: min(10rem, 38%); aspect-ratio: 4 / 5; overflow: hidden; border-radius: 1.25rem; background: linear-gradient(#2b1122, #5b2a44 58%, #a9567a); }
+.hire-portrait img { position: absolute; left: 50%; top: 42%; width: calc(var(--zoom) * 88%); max-width: none; height: auto; translate: calc(var(--x) * -100%) calc(var(--y) * -100%); }
+.hire-bio { max-width: 38rem; font-size: 1.125rem; line-height: 1.55; }
+.hire-leads { margin-top: 0.75rem; border-top: 2px solid var(--paper); }
+.hire-leads > li { padding-block: 0.7rem; border-bottom: 1px solid var(--line); font-size: 1.25rem; font-weight: 500; line-height: 1.25; }
+.hire-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; margin-top: 3rem; font-size: 1.125rem; line-height: 1.5; }
+@media (min-width: 48rem) {
+  .hire-people { grid-template-columns: 1fr 1fr; gap: 0 clamp(2.5rem, 6vw, 6rem); margin-top: 3rem; }
+  .hire-people > article { grid-row: span 4; grid-template-rows: subgrid; row-gap: 2rem; }
+}
+
+/* ── On paper ──────────────────────────────────────────────────
+   "Save as PDF", or printing the page, makes a CV to forward, black on white: who it is, what they take on, their
+   certificates, the work in small, and at the foot how to reach us. Nothing else of the site is printed. One sheet for a
+   role; on /hire one for the two of us and one for the four roles. */
+.hire-colophon { display: none; }
+@media print {
+  /* (the page someone came from stays in the document, hidden, so these are for the one that's showing) */
+  :is(html, body):has(main:not([style*="display: none"]) .hire) { color-scheme: light !important; background: #fff !important; }
+  body:has(main:not([style*="display: none"]) .hire)::after,
+  body:has(main:not([style*="display: none"]) .hire) *:not(:has(.hire), .hire, .hire *),
+  .hire :is(.hire-moon, .hire-actions, .hire-quiet, .hire-more, .hire-other, .hire-ask, .hire-month, .work-wings-art, .work-wings-shade, .work-cta, .work-disc-body, .piece-play, .piece-caption, .piece-row + *, video, a[href="#contact"], section > svg),
+  .hire > .over-night, .hire-stage::after, .hire-head > p, .hire-open[data-pair] > .hire-stage { display: none !important; }
+  .hire, .hire * {
+    --ink: #fff !important;
+    --ink-2: #fff !important;
+    --paper: #000 !important;
+    --muted: #444 !important;
+    --line: #bbb !important;
+    --accent: #b0365f !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+  .hire, .hire :is(.night, .day, .work-disc-words) { color: #000; }
+  .hire :is([data-reveal], .hero-in, .fade-in, .line-in, .work-disc-words) { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .hire { display: flex; flex-direction: column; gap: 5.5mm; min-height: calc(100vh - 1mm); }
+  .hire > section { padding: 0; }
+  .hire > .hire-proof { order: 1; break-inside: avoid; }
+  .hire > .hire-colophon { order: 2; }
+  .hire .hire-wide { max-width: none; margin: 0; padding: 0; }
+  .hire :is(.title-inner, .title-section) { font-size: 18pt; line-height: 1.05; }
+  .hire-head .block { display: inline; }
+  .hire-label { font-size: 10pt; }
+  .hire :is(.hire-does, .hire-certs, .hire-leads) { margin-top: 1.5mm; border-top: 1.25pt solid #000; }
+
+  /* the headline, and the person cut by the line under it */
+  .hire-open, .hire-open[data-pair] { display: grid; grid-template-columns: 1fr 52mm; align-items: end; min-height: 0; overflow: visible; border-bottom: 1.25pt solid #000; }
+  .hire-stage { position: relative; inset: auto; z-index: 0; order: 1; height: 51mm; }
+  .hire-stage > .hire-person { left: 0; width: 100%; overflow: hidden; }
+  .hire-stage > .hire-person > img { left: calc(26mm - var(--x) * 62mm); top: calc(17mm - var(--y) * 93mm); bottom: auto; width: 62mm; height: 93mm; }
+  .hire-stage > .hire-person > figcaption { display: none; }
+  .hire .hire-words { padding: 0 6mm 4mm 0; }
+  .hire-title { margin: 0; font-size: 33pt; }
+  .hire-title :is(span, div) { overflow: visible !important; }
+  .hire-intro { margin-top: 3mm; max-width: none; font-size: 10.5pt; line-height: 1.45; color: #000; }
+
+  /* what they take on, and their certificates */
+  .hire-cv-head > div { display: flex; align-items: baseline; gap: 4mm; }
+  .hire-cv-role { margin: 0; font-size: 10.5pt; }
+  .hire-cv-body { grid-template-columns: 1fr 1fr; gap: 10mm; margin-top: 4mm; }
+  .hire-does > li { padding-block: 1.2mm; font-size: 12pt; }
+  .hire-small { font-size: 8.5pt; color: #444; }
+  .hire-certs > li { gap: 3mm; padding-block: 1.3mm; font-size: 9.5pt; }
+  .hire-certs img { width: 8mm; height: 8mm; padding: 0; border-radius: 0; }
+  * + .hire-label { margin-top: 4mm; }
+  .hire-facts { margin-top: 1mm; max-width: none; font-size: 9.5pt; line-height: 1.45; }
+
+  /* the work in small, all of it on one line */
+  .hire .piece-row { flex-wrap: nowrap; justify-content: space-between; gap: 2mm; margin-top: 3mm; }
+  .hire .piece-row > li, .hire .work-tile-art { width: min-content; }
+  .hire .work-tile-art { height: 31mm; border-radius: 1mm; }
+  .hire .piece-row:has(> :nth-child(8)) .work-tile-art { height: 22mm; }
+  .hire .piece-row .piece-name { display: block; margin-top: 1.2mm; font-size: 7.5pt; line-height: 1.2; letter-spacing: 0; }
+
+  /* the numbers, with whose they are */
+  .hire-stories { grid-template-columns: 1fr 1fr; gap: 10mm; margin-top: 3mm; }
+  .hire-story { min-height: 0; gap: 3mm; padding: 2.5mm 0 0; border-top: 1.25pt solid #000; border-radius: 0; }
+  .hire-story-words { gap: 0.5mm; }
+  .hire-story-name { font-size: 12pt; }
+  .hire-story-text { font-size: 9.5pt; line-height: 1.4; }
+  .hire-story-lead > :first-child { font-size: 64pt; }
+  .hire-story-label { margin-top: 2mm; font-size: 12pt; }
+  .hire-story .work-disc { width: 31mm; border: 1.25pt solid #000; border-radius: 50%; }
+  .hire-story .work-disc-dot { left: 90%; top: 2%; font-size: 9.5pt; }
+  .hire-story .work-disc-dot::before { background: #000 !important; print-color-adjust: exact; }
+  .hire-story-rest { gap: 0.5mm; font-size: 10pt; }
+
+  /* the two of us, side by side */
+  .hire:has([data-pair]) > .hire-proof { break-before: page; min-height: calc(100vh - 16mm); } /* (16 mm: the foot) */
+  .hire-open[data-pair] { display: block; }
+  .hire-open[data-pair] .hire-title :is(span, div) { display: inline; font-size: 27pt; line-height: 1.1; }
+  .hire-people { grid-template-columns: 1fr 1fr; gap: 0 10mm; margin-top: 4mm; }
+  .hire-people > article { grid-row: span 4; grid-template-rows: subgrid; row-gap: 4mm; }
+  .hire-who { gap: 4mm; }
+  .hire-who h3 { font-size: 24pt; }
+  .hire-who .serif { margin-top: 1.5mm; font-size: 13pt; }
+  .hire-who p:last-child { margin-top: 1.5mm; font-size: 9.5pt; line-height: 1.35; }
+  .hire-portrait { width: 30mm; border-radius: 0; border-bottom: 1.25pt solid #000; }
+  .hire-bio { max-width: none; font-size: 10pt; line-height: 1.45; }
+  .hire-leads > li { padding-block: 1.5mm; font-size: 11.5pt; }
+
+  /* the four roles */
+  .hire-doors { gap: 0; margin-top: 3mm; }
+  .hire-door { grid-template-columns: 62mm 1fr; gap: 6mm; min-height: 0; padding-block: 4mm; border-top: 1.25pt solid #000; border-radius: 0; break-inside: avoid; color: #000; }
+  .hire-door-words, .hire-runs { padding: 0; }
+  .hire-door-words h3 { font-size: 19pt; }
+  .hire-door-words p { gap: 3mm; font-size: 15pt; }
+  .hire-door-words p > :not(.hire-face, .serif) { display: none; }
+  .hire-glimpse { gap: 3mm; }
+  .hire-glimpse > :not(.hire-number) { flex: none !important; }
+  .hire-glimpse .work-tile-art { height: 42mm; }
+  .hire-number { flex: 1; min-height: 0; padding: 0; color: #000; font-size: 9.5pt; }
+  .hire-number b { margin-block: 3mm; font-size: 48pt; }
+  .hire-runs ol { display: flex; justify-content: space-between; font-size: 9.5pt; white-space: normal; }
+  .hire-runs ol::before { content: none; }
+  .hire-runs li { display: block; }
+  .hire-runs :is(li, .moon) { width: 16mm; }
+  .hire-runs .moon { margin-bottom: 3mm; }
+  .hire-runs p { max-width: none; font-size: 10.5pt; }
+
+  .hire-colophon { margin-top: auto; display: flex; justify-content: space-between; gap: 6mm; padding-top: 3mm; border-top: 0.75pt solid #bbb; font-size: 10pt; }
+}

@@ -29,8 +29,11 @@
 .library-tab:hover, .library-tab[aria-selected="true"] { color: var(--paper); }
 .library-tab[aria-selected="true"] { font-weight: 500; }
 .library-tab[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--brand); }
+@media (forced-colors: active) { .library-tab[aria-selected="true"]::after { background: Highlight; } }
 .library-tab[aria-disabled="true"] { color: color-mix(in srgb, var(--paper) 35%, transparent); cursor: default; }
-.library-tab:focus-visible { outline-offset: -4px; }
+/* the keyboard's ring goes round the room to tap, clear of the word */
+.library-tab:focus-visible { outline: none; }
+.library-tab:focus-visible::before { left: -0.5rem; border-radius: 0.5rem; outline: 2px solid var(--accent); outline-offset: -4px; }
 .library-tab-long, .library-tab-count { display: none; }
 .library-tab-count { margin-left: 0.4em; font-size: 0.8em; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--muted); }
 /* the visitor's own shortlist: a full moon, and how many are in it */
@@ -108,17 +111,17 @@
   .library-tab[data-tab="picks"] .library-tab-count { margin-left: 0; }
 }
 
-/* "Skip to the pieces": there for the keyboard only */
-.library-skip { position: absolute; left: var(--library-edge); z-index: 1; padding: 0.625rem 1.125rem; border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 500; opacity: 0; pointer-events: none; }
+/* "Skip to the pieces": there for the keyboard only, on top of the tabs */
+.library-skip { position: absolute; left: var(--library-edge); z-index: 21; padding: 0.625rem 1.125rem; border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 500; opacity: 0; pointer-events: none; }
 .library-skip:focus-visible { opacity: 1; pointer-events: auto; }
 
 /* ── What's on show ───────────────────────────────────────── */
 .library-results { padding-top: 1.5rem; }
 @media (min-width: 48rem) { .library-results { padding-top: 2.25rem; } }
 .library-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.25rem; margin-bottom: 1.5rem; }
-.library-line-title { flex-basis: 100%; font-family: var(--font-display); font-weight: 600; font-size: 1.875rem; line-height: 1.1; letter-spacing: -0.035em; }
-.library-line-text { flex: 1 1 auto; font-size: 1.0625rem; line-height: 1.5; color: color-mix(in srgb, var(--paper) 75%, transparent); }
-.library-line-tools { display: flex; align-items: baseline; gap: 1.25rem; }
+.library-line-title { flex-basis: 100%; overflow-wrap: anywhere; font-family: var(--font-display); font-weight: 600; font-size: 1.875rem; line-height: 1.1; letter-spacing: -0.035em; }
+.library-line-text { flex: 1 1 auto; font-size: 1.0625rem; line-height: 1.5; text-wrap: balance; color: color-mix(in srgb, var(--paper) 75%, transparent); }
+.library-line-tools { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.25rem; }
 @media (min-width: 48rem) {
   .library-line-title { flex-basis: auto; font-size: 2.5rem; }
 }
@@ -138,6 +141,7 @@
   .library-shelf-title { font-size: 3rem; line-height: 1.1; }
 }
 .library-more { display: flex; justify-content: center; margin-top: 2rem; }
+.library-more > button, .library-closer > a { max-width: 100%; white-space: normal; text-align: center; text-wrap: balance; } /* (in large text they take two lines) */
 
 /* ── The wall ─────────────────────────────────────────────── */
 /* Every tile carries its place for three screen widths (layout.ts); the media queries choose. */
@@ -159,10 +163,24 @@
 @media (prefers-reduced-motion: no-preference) { .library-tile[data-in] { animation: library-in 0.5s var(--ease-out) calc(var(--wait) * 28ms) backwards; } }
 @keyframes library-in { from { opacity: 0; translate: 0 14px; } }
 
-.library-link { display: block; scroll-margin-block: 5.5rem 1rem; }
-.library-caption { display: block; height: 80px; padding-top: 0.7rem; font-size: 0.9375rem; line-height: 1.35; } /* 80px: CAPTION in layout.ts */
-@media (min-width: 48rem) { .library-caption { font-size: 1rem; } }
+.library-link { display: block; }
+/* (for the keyboard: nothing it reaches ends up behind the header and the filters) */
+.library-link, .library-save, .library-ask, .library-text-button { scroll-margin-block: 5.5rem 1rem; }
+.library-caption { display: block; height: 5.5rem; padding-top: 0.7rem; font-size: 0.9375rem; line-height: 1.35; } /* its height: CAPTION in layout.ts */
+@media (min-width: 48rem) { .library-caption { height: 5.75rem; font-size: 1rem; } }
 @container (max-width: 14.99rem) { .library-caption-extra { display: none; } }
+/* (the narrowest, on a small phone and an upright tablet: letters a touch smaller, so that a title is whole in three lines) */
+@container (max-width: 8.4rem) { .library-title { font-size: 0.9375em; } }
+/* On a phone set to large text two words don't fit beside two others: the pieces stand one below the other, and so do the
+   pickers where they have to. */
+@media (max-width: 19.99rem) {
+  .library-picks { flex-wrap: wrap; }
+  .library-pick { flex-basis: auto; }
+  .library-grid { display: grid; gap: 1.5rem; height: auto; }
+  .library-tile { position: relative; left: 0; top: 0; width: auto; }
+  .library-tile-ask { height: 11rem; }
+  .library-caption { height: auto; }
+}
 
 /* The sign that a tile opens: a play or a plus on a pink disc, for a mouse or the keyboard. (Until then it's not drawn at
    all: on top of a playing video even an invisible disc is a layer of its own.) */
@@ -183,10 +201,20 @@
   /* what the moon does, said once the mouse is on it */
   .library-save::after { content: "Save"; position: absolute; right: calc(100% - 0.125rem); display: grid; align-items: center; height: 2.125rem; padding-inline: 0.75rem; border-radius: 999px; background: rgb(5 5 6 / 0.62); font-size: 0.875rem; font-weight: 500; color: var(--paper); visibility: hidden; opacity: 0; pointer-events: none; transition: visibility 0.15s, opacity 0.15s ease; }
   .library-save[aria-pressed="true"]::after { content: "Saved"; }
-  .library-save:hover::after { visibility: visible; opacity: 1; }
+  .library-save:is(:hover, :focus-visible)::after { visibility: visible; opacity: 1; }
+  /* (once it has more to say, that stands in its place) */
+  .library-said[data-note="again"] { display: none; }
+  .library-said:is([data-note="first"], [data-note="full"]) + .library-save::after { display: none; }
   .library-save { opacity: 0; transition: opacity 0.2s ease, scale 0.16s var(--ease-out); }
   .library-tile:hover .library-save, .library-save:focus-visible, .library-save[aria-pressed="true"], [data-mine] .library-save { opacity: 1; }
 }
+/* what a press on it came to, for a moment: to its left, or below it on a small tile */
+.library-said { position: absolute; right: 2.875rem; top: 0.5625rem; pointer-events: none; }
+.library-said > span { display: block; padding: 0.4375rem 0.75rem; border-radius: 1.0625rem; background: rgb(5 5 6 / 0.8); font-size: 0.875rem; font-weight: 500; line-height: 1.25rem; white-space: nowrap; color: var(--paper); transition: opacity 0.2s ease; }
+@container (max-width: 17rem) { .library-said > span > span { display: block; } }
+@container (max-width: 9.5rem) { .library-said { right: 0.5rem; top: 3rem; } }
+.library-said > span[data-out] { opacity: 0; }
+@starting-style { .library-said > span { opacity: 0; } }
 /* in the shortlist: the picture of a piece that has just been taken out dims, and stays where it is until the visitor
    leaves */
 [data-mine] [data-art] { transition: opacity 0.2s ease; }
@@ -196,13 +224,13 @@
 .library-ask { position: relative; display: flex; flex-direction: column; justify-content: flex-end; width: 100%; height: 100%; padding: clamp(1rem, 8cqw, 1.75rem); border: 1px solid color-mix(in srgb, var(--paper) 24%, transparent); border-radius: var(--r-media); background: color-mix(in srgb, var(--paper) 6%, transparent); text-align: left; transition: border-color 0.2s ease; }
 .library-ask:hover { border-color: var(--paper); }
 .library-ask-title { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.375rem, 11cqw, 2.5rem); line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance; }
-.library-ask-text { margin-top: 0.5rem; font-size: 1rem; color: color-mix(in srgb, var(--paper) 72%, transparent); }
+.library-ask-text { margin-top: 0.5rem; font-size: 1rem; text-wrap: balance; color: color-mix(in srgb, var(--paper) 72%, transparent); }
 .library-ask-arrow { position: absolute; right: clamp(1rem, 8cqw, 1.75rem); top: clamp(1rem, 8cqw, 1.75rem); }
 
 /* ── Where it ends ────────────────────────────────────────── */
 .library-closer { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
 .library-closer-title { flex: 1 1 auto; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.625rem, 3.4vw, 2.25rem); letter-spacing: -0.03em; }
-.library-closer-picks { display: flex; gap: 0.375rem; }
+.library-closer-picks { display: flex; gap: 0.375rem; min-width: 0; }
 .library-closer-picks > span { position: relative; width: 2.75rem; height: 3.5rem; overflow: hidden; border-radius: 0.5rem; }
 
 /* Without JavaScript nothing can be filtered or saved, so only the pieces and their links are there. */

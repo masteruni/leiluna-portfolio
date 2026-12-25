@@ -1,15 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import type { Ref } from "react";
-import { brief as options, services } from "@/content/site";
-import { editBrief, useBrief } from "@/lib/brief";
+import { brief as options, founders, services } from "@/content/site";
+import { editBrief, useBrief, useForEmployers } from "@/lib/brief";
 import { useRoving } from "@/lib/roving";
 import { spark } from "@/lib/spark";
+import { track } from "@/lib/track";
 import { LIMITS } from "@/lib/validate";
 import { chipClass } from "../ui";
-import { Field, fieldLabel, fieldLine } from "./Field";
+import { Field, FieldError, fieldLabel, fieldLine } from "./Field";
 
-// What each step of the brief asks. The answers are in lib/brief.ts, so they're kept whatever happens to the form.
+// What each step of the brief asks. The answers are in lib/brief.ts, so they're kept whatever happens to the form. The
+// fields of a step that can send are locked while it does: what's typed then wouldn't go with it.
 
 export function AboutYou({ nameRef, emailRef, wrong, onEdit, last }: {
   nameRef: Ref<HTMLInputElement>;
@@ -18,7 +21,9 @@ export function AboutYou({ nameRef, emailRef, wrong, onEdit, last }: {
   onEdit: (field: "name" | "email") => void;
   last: boolean; // the only thing left to ask, so its last field sends
 }) {
-  const { name, email, brand, link } = useBrief().draft;
+  const { draft, sending } = useBrief();
+  const { name, email, brand, link } = draft;
+  const locked = sending === "sending";
   return (
     <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2 short:gap-y-5">
       <Field
@@ -30,6 +35,7 @@ export function AboutYou({ nameRef, emailRef, wrong, onEdit, last }: {
           editBrief({ name: e.target.value });
           if (wrong.name) onEdit("name");
         }}
+        readOnly={locked}
         error={wrong.name}
         autoComplete="name"
         enterKeyHint="next"
@@ -46,6 +52,7 @@ export function AboutYou({ nameRef, emailRef, wrong, onEdit, last }: {
           editBrief({ email: e.target.value });
           if (wrong.email) onEdit("email");
         }}
+        readOnly={locked}
         error={wrong.email}
         autoComplete="email"
         autoCapitalize="none"
@@ -59,6 +66,7 @@ export function AboutYou({ nameRef, emailRef, wrong, onEdit, last }: {
         optional
         value={brand}
         onChange={(e) => editBrief({ brand: e.target.value })}
+        readOnly={locked}
         autoComplete="organization"
         enterKeyHint="next"
         maxLength={LIMITS.brand}
@@ -69,6 +77,7 @@ export function AboutYou({ nameRef, emailRef, wrong, onEdit, last }: {
         optional
         value={link}
         onChange={(e) => editBrief({ link: e.target.value })}
+        readOnly={locked}
         autoComplete="url"
         inputMode="url"
         autoCapitalize="none"
@@ -82,9 +91,11 @@ export function AboutYou({ nameRef, emailRef, wrong, onEdit, last }: {
 }
 
 // The five services, as many as apply, and set apart from them the choice of someone who isn't starting a project but
-// filling a job. That one asks where the job post is.
+// filling a job. That one asks where the job post is, and points to the pages about the two of them for employers (unless
+// that's where they are).
 export function WhatYouNeed({ titleId }: { titleId: string }) {
   const { needs, role, roleLink } = useBrief().draft;
+  const forEmployers = useForEmployers();
   const roving = useRoving(services.length);
   const chip = (on: boolean) => chipClass(on, "brand", "md", "text-base! sm:px-5 sm:py-3 short:sm:py-2.5");
   return (
@@ -110,19 +121,26 @@ export function WhatYouNeed({ titleId }: { titleId: string }) {
         })}
       </div>
       <div className="brief-role">
-        <button
-          type="button"
-          aria-pressed={role}
-          onClick={(e) => {
-            if (!role) spark(e);
-            editBrief({ role: !role });
-          }}
-          className={chip(role)}
-        >
-          {options.role}
-        </button>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <button
+            type="button"
+            aria-pressed={role}
+            onClick={(e) => {
+              if (!role) spark(e);
+              editBrief({ role: !role });
+            }}
+            className={chip(role)}
+          >
+            {options.role}
+          </button>
+          {role && !forEmployers && (
+            <Link href="/hire" onClick={() => track("Hiring", { from: "brief" })} className="brief-link brief-role-more text-[0.9375rem]">
+              Meet {founders.map((f) => f.name).join(" and ")}
+            </Link>
+          )}
+        </div>
         {role && (
-          <div className="brief-role-link">
+          <div className="brief-role-more w-full">
             <Field
               label="Link to the job post"
               optional
@@ -182,8 +200,8 @@ export function TimingAndBudget({ titleId }: { titleId: string }) {
   );
 }
 
-export function YourGoals({ titleId }: { titleId: string }) {
-  const { draft, question } = useBrief();
+export function YourGoals({ titleId, wordsRef, wrong, onEdit }: { titleId: string; wordsRef: Ref<HTMLTextAreaElement>; wrong: string; onEdit: () => void }) {
+  const { draft, question, sending } = useBrief();
   const { message, role } = draft;
   return (
     <div className="brief-goals">
@@ -197,10 +215,18 @@ export function YourGoals({ titleId }: { titleId: string }) {
         )}
       </label>
       <textarea
+        ref={wordsRef}
         id={`${titleId}-words`}
         data-first
         value={message}
-        onChange={(e) => editBrief({ message: e.target.value })}
+        onChange={(e) => {
+          editBrief({ message: e.target.value });
+          if (wrong) onEdit();
+        }}
+        readOnly={sending === "sending"}
+        aria-required={question}
+        aria-invalid={!!wrong || undefined}
+        aria-describedby={wrong ? `${titleId}-wrong` : undefined}
         rows={3}
         maxLength={LIMITS.message}
         className={`${fieldLine} brief-words resize-y`}
@@ -212,6 +238,7 @@ export function YourGoals({ titleId }: { titleId: string }) {
               : "For example: we post twice a week, hardly anyone sees it, and we want more bookings."
         }
       />
+      {wrong && <FieldError id={`${titleId}-wrong`}>{wrong}</FieldError>}
     </div>
   );
 }

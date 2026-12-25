@@ -15,6 +15,9 @@ import { HeroWall } from "./HeroWall";
 import { RotatingText } from "./RotatingText";
 import type { LinkPreview } from "./ui/link-preview";
 
+// (as CallLink has it)
+const quietLink = "text-paper underline decoration-paper/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent";
+
 // Says plainly what the studio does, centred over a wall of real reels, and puts the proof and the
 // next steps (start a project, a free feed audit, or a free call) above the fold.
 export function Hero() {
@@ -27,7 +30,7 @@ export function Hero() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => el.toggleAttribute("data-away", !e.isIntersecting));
+    const io = new IntersectionObserver((seen) => el.toggleAttribute("data-away", !seen.at(-1)!.isIntersecting));
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -57,11 +60,11 @@ export function Hero() {
             lineClassName="hero-line"
             lines={[
               <RotatingText key="a" words={site.hero.rotating} play={ready}>
-                {site.hero.title[0].replace(site.hero.rotating[0], "")}
+                {" "}
+                {site.hero.title[0]}
               </RotatingText>,
               <span key="b">
-                {site.hero.title[1].replace("stop for.", "")}
-                <span className="hero-aside serif text-accent">stop for.</span>
+                {site.hero.title[1]} <span className="hero-aside serif text-accent">{site.hero.title[2]}</span>
               </span>,
             ]}
           />
@@ -97,15 +100,19 @@ export function Hero() {
             </Link>
           </div>
 
-          {/* the price and the two low-commitment ways in, right under the buttons that ask for a decision */}
+          {/* the price and the quiet ways in, right under the buttons that ask for a decision: two that cost nothing, and one
+              for whoever has a job to fill (hero.css puts that one beside the price on phones) */}
           <p className="hero-in hero-ways flex flex-wrap items-center justify-center text-paper/80" style={{ "--d": "0.32s" } as CSSProperties}>
-            <span className="max-sm:w-full">
+            <span>
               Plans from <span className="font-semibold text-paper">{site.plansFrom}</span>
             </span>
             <CallLink from="hero">Book a free 30-min call</CallLink>
-            <button type="button" onClick={orbitCheck} className="text-paper underline decoration-paper/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
+            <button type="button" onClick={orbitCheck} className={quietLink}>
               Get a free audit
             </button>
+            <Link href="/hire" onClick={() => track("Hiring", { from: "hero" })} className={quietLink}>
+              Hiring for a role?
+            </Link>
           </p>
         </div>
 

@@ -11,7 +11,9 @@ const PER_RING = 8;
 // three are the ones on show); the third and the seventh start at the edge of the words, half in the dark; the second and
 // the eighth start in the full light at the sides.
 // Client films first, and none of our sample edits for famous brands: seen here without their label they would pass for
-// clients. (They are in the Library, labelled.) Reels added later follow after these.
+// clients. (They are in the Library, labelled.) These fill all the places there are: to hang a new reel, put its id where
+// another one's is. When a reel leaves the Library the rest move up, and the places at the end go to reels that aren't
+// named here (never to a sample edit) or, if there are none, to the first ones again.
 const ORDER = [
   "promotion-reel", "kabogera-perfect-bar-3d-ad", "sephora-haul", "lipstick-ad", "kabogera-serum-ugc", "ramen-ad", "lot-to-home", "overtrading-reel",
   "realestate-reel", "relationship-story-reel", "kabogera-perfect-series", "md-raymundo-logo-reveal", "fenty-foundation-review", "editor-tips-reel", "kabogera-glow-app-promo", "muse-beauty-edit",
@@ -20,7 +22,9 @@ const ORDER = [
 const place = (id: string) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
 
 // Vertical reels with a cover, for the wall behind the hero.
-const reels = pieces.filter((p) => p.kind === "video" && p.format === "reel" && p.poster).sort((a, b) => place(a.id) - place(b.id));
+const reels = pieces
+  .filter((p) => p.kind === "video" && p.format === "reel" && p.poster && (ORDER.includes(p.id) || !p.sample))
+  .sort((a, b) => place(a.id) - place(b.id));
 
 // The reel wall behind the hero: real reel covers riding three wide arcs over the horizon, like things in orbit, bright
 // at the edges of the screen and lost in the dark behind the headline. With a mouse the arcs turn very slowly, each the

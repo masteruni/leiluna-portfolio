@@ -86,9 +86,9 @@ void main(){
   gl_FragColor = vec4(max(col, 0.), clamp(a + grain * (1. - m), 0., 1.));
 }`;
 
-// Draws the moon once into the 2D canvas. The WebGL context only exists for that one frame, so nothing keeps running:
-// what stays on the page is a plain picture that scrolls and pinch-zooms like any other.
-function paint(canvas: HTMLCanvasElement) {
+// Draws the moon once. The WebGL context only exists for that one frame, so nothing keeps running: what stays on the page is
+// a plain picture that scrolls and pinch-zooms like any other.
+async function paint(canvas: HTMLCanvasElement) {
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
   if (!w || !h) return false;
@@ -125,7 +125,8 @@ function paint(canvas: HTMLCanvasElement) {
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   canvas.width = off.width;
   canvas.height = off.height;
-  canvas.getContext("2d")?.drawImage(off, 0, 0);
+  // (handed over as a finished picture: the browser copies a 2D canvas again for every frame it makes, as it zooms too)
+  canvas.getContext("bitmaprenderer")?.transferFromImageBitmap(await createImageBitmap(off));
   gl.getExtension("WEBGL_lose_context")?.loseContext();
   return true;
 }
@@ -143,13 +144,11 @@ export function MoonRise({ className = "" }: { className?: string }) {
     let drawnAt = 0;
     let timer = 0;
     let idle = 0;
-    const draw = () => {
+    const draw = async () => {
       // only a new width changes the picture; a phone's address bar coming and going does not
       if (!near || canvas.clientWidth === drawnAt) return;
-      if (paint(canvas)) {
-        drawnAt = canvas.clientWidth;
-        canvas.dataset.drawn = "";
-      }
+      drawnAt = canvas.clientWidth;
+      if (await paint(canvas)) canvas.dataset.drawn = "";
     };
     // Drawn well before it is reached, in a quiet moment (Safari has no idle callback: there, after a short pause), and
     // never while the top of the page is starting up.
@@ -167,8 +166,8 @@ export function MoonRise({ className = "" }: { className?: string }) {
       }
     };
     const io = new IntersectionObserver(
-      ([e]) => {
-        near = e.isIntersecting;
+      (seen) => {
+        near = seen.at(-1)!.isIntersecting;
         if (near) whenQuiet();
       },
       { rootMargin: "250% 0px" },

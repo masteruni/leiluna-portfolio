@@ -12,7 +12,15 @@ type Payload = ({ kind: "brief" } & BriefData) | { kind: "orbit"; handle: string
 
 // `key` names this exact message. Sending the same key twice (a retry after a timeout that had in fact gone
 // through) delivers one email, not two. `website` is a field people never see; only bots fill it in.
+// However quick the answer, it takes a moment: "Sending…" is seen, and the second tap of a double tap still lands on it
+// and not on whatever moves into its place.
 export async function send(payload: Payload, key: string, website = ""): Promise<SendResult> {
+  const moment = new Promise((done) => setTimeout(done, 700));
+  const [result] = await Promise.all([post(payload, key, website), moment]);
+  return result;
+}
+
+async function post(payload: Payload, key: string, website: string): Promise<SendResult> {
   try {
     const res = await fetch("/api/send", {
       method: "POST",

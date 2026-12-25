@@ -15,9 +15,13 @@ const isOpen = (d: Day) => goesOut(d) && !d.piece;
 // "Luxury product ad" in the middle of a sentence. (UGC and 3D stay as they are.)
 const inSentence = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 
-// A day's name for a screen reader. It starts with what's printed: "14, Sunday: Reel, luxury product ad. In production".
-const nameOf = (d: Day) =>
-  `${d.n}, ${weekday(d.n)}${d.n === today ? ", today" : ""}: ${kindShort[d.kind]}${d.piece ? `, ${inSentence(d.piece.style)}` : ""}. ${progressOf(d).status}`;
+// A day's name for a screen reader. It starts with what's printed, and it says what the dots show:
+// "14, Sunday: Reel, luxury product ad. In production, 3 of 6 steps done".
+const nameOf = (d: Day) => {
+  const { steps, done, status } = progressOf(d);
+  const what = `${kindShort[d.kind]}${d.piece ? `, ${inSentence(d.piece.style)}` : ""}`;
+  return `${d.n}, ${weekday(d.n)}${d.n === today ? ", today" : ""}: ${what}. ${status}${status === "In production" ? `, ${done} of ${steps.length} steps done` : ""}`;
+};
 
 // The month as a page of a planner: five weeks of seven days, each with a print of the piece that goes out. It's one stop
 // for the Tab key; inside it the arrows move by day and by week, and Home and End go to the ends of the week.
@@ -64,7 +68,7 @@ export function Calendar({ month, was, turn, sel, glide, onPick }: {
           {(week + 1) * 7 > last && (
             <div role="gridcell" aria-colspan={(week + 1) * 7 - last} className="month-notes">
               <p>
-                <span>Day {today} is today, circled in pen.</span> <span className="month-notes-dots">The dots show how far each piece has got.</span>{" "}
+                <span>Day {today} is today, circled in pen.</span> <span className="month-notes-dots">The dots show how far along each piece is.</span>{" "}
                 <span>{month.days.some(isOpen) ? "The empty frames are for your posts." : "Blank days are for stories and replies."}</span>
               </p>
             </div>

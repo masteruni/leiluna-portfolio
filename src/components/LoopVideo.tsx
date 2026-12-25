@@ -14,13 +14,14 @@ export function LoopVideo({ src, className = "" }: { src: string; className?: st
   const [near, setNear] = useState(false);
   const [started, setStarted] = useState(false);
   const still = useStill();
-  const mounted = near && !still && !goEasy();
+  const mounted = near && !still;
 
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const come = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "100% 25%" });
-    const go = new IntersectionObserver(([e]) => !e.isIntersecting && setNear(false), { rootMargin: "200% 100%" });
+    // (the connection is only looked at here: a loop that's playing stays when it's rated slower)
+    const come = new IntersectionObserver((seen) => seen.at(-1)!.isIntersecting && !goEasy() && setNear(true), { rootMargin: "100% 25%" });
+    const go = new IntersectionObserver((seen) => !seen.at(-1)!.isIntersecting && setNear(false), { rootMargin: "200% 100%" });
     come.observe(el);
     go.observe(el);
     return () => {

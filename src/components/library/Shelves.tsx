@@ -25,7 +25,8 @@ const arrange: Partial<Record<Tab, (items: Piece[]) => Wall>> = {
 };
 const shelves = tabs.flatMap(({ id, label }) => {
   const all = piecesIn({ ...everything, tab: id });
-  const on = arrange[id]?.(all.filter((p) => !opening.includes(p)));
+  const left = all.filter((p) => !opening.includes(p));
+  const on = left.length ? arrange[id]?.(left) : undefined; // (no shelf for a format with nothing left to show)
   return on ? [{ id, label, count: countOf({ ...everything, tab: id }, all.length), on, items: all.filter((p) => Object.values(on).some((a) => a.spots.has(p.id))) }] : [];
 });
 // What the viewer steps through, in the order it's seen here.

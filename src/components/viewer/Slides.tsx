@@ -4,10 +4,12 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import type { Piece } from "@/content/library";
 import { useStill } from "@/lib/still";
-import { pairOf } from "../pieceLook";
 import { useSnapRow } from "./useSnapRow";
 
 export const slideName = (p: Piece, i: number) => p.slideLabels?.[i] ?? `Slide ${i + 1} of ${p.slides!.length}`;
+
+// Whether the arrow keys have slides to go through: a before and after lying side by side has none, and no bar under it.
+export const slidesTurn = (stage: Element) => !!stage.querySelector(".viewer-slidebar")?.getClientRects().length;
 
 type Props = { p: Piece; at: number; onSlide: (to: number) => void };
 
@@ -16,14 +18,14 @@ type Props = { p: Piece; at: number; onSlide: (to: number) => void };
 // viewer or the piece's page.
 export function Slides({ p, at, onSlide, glide, sizes }: Props & { glide: boolean; sizes: string }) {
   const still = useStill();
-  const pair = pairOf(p);
+  const { pair } = p;
   const { row } = useSnapRow({ at, glide: glide && !still, onSettle: onSlide });
   return (
     <div ref={row} tabIndex={0} role="group" aria-label={p.slideLabels ? "Before and after" : `${p.slides!.length} slides`} className="viewer-slides">
       {p.slides!.map((src, i) => (
         <div key={src} className="viewer-slide">
           <div className="viewer-photo" data-lands={(pair && i === 1) || undefined} style={pair && ({ "--own": pair[i] } as CSSProperties)}>
-            <Image src={src} alt={i ? slideName(p, i) : `${slideName(p, i)}. ${p.about}`} fill sizes={sizes} loading={Math.abs(i - at) <= 1 ? "eager" : "lazy"} className="object-cover" />
+            <Image src={src} alt={[slideName(p, i), p.slideAlts?.[i] ?? (i ? "" : p.about)].filter(Boolean).join(". ")} fill sizes={sizes} loading={Math.abs(i - at) <= 1 ? "eager" : "lazy"} className="object-cover" />
             {pair && (
               <span aria-hidden className="viewer-word left-3">
                 {p.slideLabels![i]}

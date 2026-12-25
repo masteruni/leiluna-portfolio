@@ -57,6 +57,12 @@ export default async function PiecePage({ params }: PageProps<"/library/[id]">) 
   const p = pieceById((await params).id);
   if (!p) notFound();
   const more = moreLike(p);
+  // Over the words on a wide screen, under them on a phone: one of the two shows (viewer.css), where the keyboard expects it.
+  const back = (
+    <Link href="/#library" className="piece-back">
+      <ArrowLeft aria-hidden size={18} /> The Library
+    </Link>
+  );
   return (
     <>
       <Nav start="over-night" />
@@ -65,15 +71,14 @@ export default async function PiecePage({ params }: PageProps<"/library/[id]">) 
         <article {...fitOf(p)} className="piece viewer-fit">
           <PieceStage p={p} />
           <div className="piece-words">
-            <Link href="/#library" className="piece-back">
-              <ArrowLeft aria-hidden size={18} /> The Library
-            </Link>
+            {back}
             <PieceHead p={p} as="h1" />
+            <PieceActions p={p} />
             <div className="piece-more">
               <PieceAbout p={p} />
             </div>
-            <PieceActions p={p} />
             <FromStudio className="piece-from" />
+            {back}
           </div>
         </article>
         {more.length > 0 && (

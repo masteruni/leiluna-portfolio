@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 function LivePage({ url, className }: { url: string; className?: string }) {
   return (
     <a href={url} target="_blank" rel="noopener noreferrer" className={className}>
-      See the page on Instagram <ArrowUpRight aria-hidden size={18} />
+      See the page on Instagram <ArrowUpRight aria-hidden size={18} className="shrink-0" />
       <span className="sr-only">(opens in a new tab)</span>
     </a>
   );
@@ -102,7 +102,7 @@ function Opening({ project, page }: { project: Project; page?: string }) {
               <LineReveal css delay={0.05} lines={titleLines(project.title)} />
             </h1>
             <Reveal css delay={0.15}>
-              <p className="mt-6 max-w-2xl text-balance! text-lg leading-relaxed sm:text-[1.375rem]">{project.summary}</p>
+              <p className="mt-6 max-w-2xl text-balance! wrap-break-word text-lg leading-relaxed sm:text-[1.375rem]">{project.summary}</p>
             </Reveal>
           </div>
         </div>
@@ -152,7 +152,7 @@ function NextStory({ next, prev }: { next: Project; prev: Project }) {
           </span>
         </span>
         {films.length > 0 && <FilmWall list={films.map((f) => f.piece)} name={next.slug} />}
-        {ratio && (
+        {ratio && lead && (
           <div aria-hidden className="contents">
             <ScaleDisc value={lead.value} ratio={ratio} label={lead.label} />
           </div>
@@ -186,6 +186,8 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
   const page = brandOf(project.client)?.url;
   const { lead, rest, ratio, films, colors, over } = caseLook(project);
   const { reels, approach, gallery } = project;
+  // What was done, or what was made. (Pieces show that themselves: a story told in them ends with the last one.)
+  const done = approach ?? (films.length ? [] : project.deliverables);
 
   // Search engines get the case study as a piece of work by the studio, plus a breadcrumb trail.
   const schema = [
@@ -231,7 +233,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
           <div className="mx-auto box-content max-w-7xl px-5 sm:px-10">
             {/* The figures. (Set, not counted up: they're the point of the page, so they're there at once.) */}
             {lead && (
-              <section aria-labelledby="numbers" className="pt-20 md:pt-32">
+              <section aria-labelledby="numbers" className={`pt-20 md:pt-32 ${gallery ? "" : "pb-14 md:pb-24"}`}>
                 <h2 id="numbers" className="sr-only">
                   The numbers
                 </h2>
@@ -253,7 +255,19 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
                     ))}
                   </dl>
                 </div>
-                <p className="mt-12 text-lg text-paper/75 md:mt-16">Every number on this page comes from the client&rsquo;s own Instagram screenshots.</p>
+                <p className="case-note">
+                  These numbers come from the client&rsquo;s Instagram page.
+                  {page && (
+                    <>
+                      {" "}
+                      You can{" "}
+                      <a href={page} target="_blank" rel="noopener noreferrer" className="work-ask">
+                        check them there<span className="sr-only"> (opens in a new tab)</span>
+                      </a>
+                      .
+                    </>
+                  )}
+                </p>
               </section>
             )}
 
@@ -270,8 +284,8 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
                 </Reveal>
                 <p className="case-note">
                   {keepNumbers(reels.note)}{" "}
-                  <a href={reels.screenshot} target="_blank" className="work-ask">
-                    See the client&rsquo;s screenshot<span className="sr-only"> (opens in a new tab)</span>
+                  <a href={reels.list} target="_blank" className="work-ask">
+                    See the list<span className="sr-only"> (opens in a new tab)</span>
                   </a>
                 </p>
               </section>
@@ -287,27 +301,29 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
               </Reveal>
             )}
 
-            {/* What was done, or for a story told in pieces, what was made: large, so it can be scanned down the page. */}
-            <section aria-labelledby="done" className={`grid gap-10 py-14 md:py-24 lg:grid-cols-[19rem_1fr] lg:gap-16 ${films.length ? "" : "border-t border-line"}`}>
-              <h2 id="done" className="case-label">
-                {approach ? "What we did" : "What we made"}
-              </h2>
-              <ul className="case-list">
-                {(approach ?? project.deliverables).map((item) => {
-                  // "Video editing: cut quote reels…" reads as a name and what was done
-                  const [name, done] = item.split(": ");
-                  return (
-                    <li key={item}>
-                      <h3>{name}</h3>
-                      {done && <p>{done.charAt(0).toUpperCase() + done.slice(1)}</p>}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
+            {/* large, so it can be scanned down the page */}
+            {done.length > 0 && (
+              <section aria-labelledby="done" className="grid gap-10 border-t border-line py-14 first:border-t-0 md:py-24 lg:grid-cols-[19rem_1fr] lg:gap-16">
+                <h2 id="done" className="case-label">
+                  {approach ? "What we did" : "What we made"}
+                </h2>
+                <ul className="case-list">
+                  {done.map((item) => {
+                    // "Video editing: cut quote reels…" reads as a name and what was done
+                    const [name, how] = item.split(": ");
+                    return (
+                      <li key={item}>
+                        <h3>{name}</h3>
+                        {how && <p>{how.charAt(0).toUpperCase() + how.slice(1)}</p>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
 
             {/* What came of it, and the way to one of their own. */}
-            <section aria-labelledby="ask" className="border-t border-line py-14 md:py-24">
+            <section aria-labelledby="ask" className="border-t border-line py-14 first:border-t-0 md:py-24">
               {project.results && (
                 <>
                   <h2 className="case-label">The results</h2>

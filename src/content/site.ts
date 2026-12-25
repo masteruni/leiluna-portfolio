@@ -6,7 +6,6 @@ export const site = {
   short: "Leiluna",
   url: "https://leilunastudio.com",
   email: "leilunastudio@gmail.com",
-  location: "Working worldwide",
   available: true,
   // How fast you reply to a brief. Used in the FAQ, the contact section and the brief itself.
   replyTime: "one business day",
@@ -17,16 +16,17 @@ export const site = {
   plansFrom: "$750/month",
   // Bump this when the content changes; it's the "last modified" date search engines see in the sitemap.
   updated: "2026-12-24",
-  headline: ["Your story.", "Our creative", "orbit."], // the slogan, shown small above the hero headline
-  // The hero says plainly what the studio does; the slogan sits above it.
+  headline: ["Your story.", "Our creative", "orbit."], // the slogan, on the loading screen and in the footer
+  // The first screen says plainly what the studio does: "Social media that / people stop for."
   hero: {
-    title: ["Social media that", "people stop for."],
-    // The first words of the headline cycle through these. Keep "Social media" first: it's what search engines read.
+    // The headline opens with one of these and changes to the next every few seconds. Keep "Social media" first: it's what
+    // search engines read.
     rotating: ["Social media", "Reels", "Content", "Campaigns", "Ads"],
+    // Then the rest of the first line, the second line, and the words that end it in pink italics.
+    title: ["that", "people", "stop for."],
     intro:
       "We plan, edit and post content for brands on Instagram, TikTok and YouTube, with strategy, design and AI workflows under one roof.",
   },
-  tagline: "Let's build your brand.",
   description:
     "Leiluna Studio plans, edits and posts social media for brands: content strategy, video editing, graphics and AI workflows, by two founders you work with directly.",
   socials: [
@@ -38,7 +38,9 @@ export const site = {
   ],
 };
 
-// From the Leiluna Studio service sheet. The brief offers these titles as choices.
+// From the Leiluna Studio service sheet. The brief offers these titles as choices. Edit the words freely. Each service is
+// shown with a planet and examples of its own, so adding one, or changing an `id`, also needs a line in
+// src/components/orbits/examples.ts.
 export const services = [
   {
     id: "social",
@@ -131,33 +133,35 @@ export const brief = {
   // Sits with the services under "What can we help with?", for someone filling a job rather than starting a project.
   role: "Hiring for a role",
   timelines: ["As soon as possible", "Within a month", "1–3 months", "Just exploring"],
-  budgets: ["Under $750 / mo", "$750–1,500 / mo", "$1,500–3,000 / mo", "$3,000+ / mo", "One-off project", "Not sure yet"],
+  budgets: ["$750–1,500/mo", "$1,500–3,000/mo", "$3,000+/mo", "One-off project", "Not sure yet"],
 };
 
-// Verified from client screenshots (see the two case studies).
+// Taken from the two Instagram pages behind the case studies.
 // `proof` lists the case studies (their `slug` in projects.ts) a number comes from. In the hero each number links
 // there, and with a mouse shows the client's own page as a preview: one slug opens that case study, several open
 // the Work section. Leave `proof` out for a number with no case study behind it; it then shows as plain text.
 export const stats: { value: number; suffix: string; label: string; short: string; proof?: string[] }[] = [
   { value: 29, suffix: "M+", label: "views on our clients' six pinned reels", short: "views on pinned reels", proof: ["business-resilience-mindset", "the-ai-edge-daily"] },
-  { value: 680, suffix: "×", label: "the top reel's views vs. the page's followers", short: "views vs. followers", proof: ["the-ai-edge-daily"] },
-  { value: 306, suffix: "K", label: "followers on a page we grew and managed", short: "followers on one page", proof: ["business-resilience-mindset"] },
+  { value: 680, suffix: "×", label: "the top reel's views vs. the page's followers", short: "more views than followers", proof: ["the-ai-edge-daily"] },
+  { value: 306, suffix: "K", label: "followers on a page we managed", short: "followers on one page", proof: ["business-resilience-mindset"] },
 ];
 
-// Clients, for "Trusted by". Add one by putting a square logo in /public/clients/ and adding { name, logo } here (newest
-// first); `mark` is an optional one-colour version of the logo (white on transparent), used where logos sit together in one
-// colour. `short` is an optional shorter name for tight spots. Without a logo the name itself is set as a signature.
+// Clients, for "Trusted by". Add one with { name }, newest first: the name is then set as a signature. To show a logo beside
+// it, put a one-color version, white on a see-through background, in /public/clients/marks/ and name it in `mark`. `logo`
+// is their square profile picture in full color (/public/clients/), for the small round pictures elsewhere on the site.
+// `short` is an optional shorter name for tight spots.
 // Each name leads to their story, or to a piece made for them (recent.ts); `piece` names one from library.ts instead.
 export const clients: { name: string; short?: string; logo?: string; mark?: string; piece?: string }[] = [
-  { name: "Kabogera Beauty", logo: "/clients/kabogera-beauty.webp", mark: "/clients/marks/kabogera-beauty.png" },
-  { name: "MD Raymundo Consulting Services", short: "MD Raymundo", logo: "/clients/md-raymundo.webp", mark: "/clients/marks/md-raymundo.png" },
-  { name: "Business Resilience Mindset", logo: "/clients/business-resilience-mindset.webp", mark: "/clients/marks/business-resilience-mindset.png" },
-  { name: "The AI Edge Daily", logo: "/clients/the-ai-edge-daily.webp", mark: "/clients/marks/the-ai-edge-daily.png" },
+  { name: "Kabogera Beauty", logo: "/clients/kabogera-beauty.webp", mark: "/clients/marks/kabogera-beauty.webp" },
+  { name: "MD Raymundo Consulting Services", short: "MD Raymundo", logo: "/clients/md-raymundo.webp", mark: "/clients/marks/md-raymundo.webp" },
+  { name: "Business Resilience Mindset", logo: "/clients/business-resilience-mindset-v2.webp", mark: "/clients/marks/business-resilience-mindset-v2.webp" },
+  { name: "The AI Edge Daily", logo: "/clients/the-ai-edge-daily.webp", mark: "/clients/marks/the-ai-edge-daily.webp" },
   { name: "Kellsie Bain", piece: "bk-beauty-week" },
 ];
 
 // Questions people ask before booking. Answers only use what the studio already states on this site.
-// An answer that names “Hiring for a role” or “Start a project”, in these quotes, gets a button that opens the brief (Faq.tsx).
+// An answer that names “Hiring for a role” or “Start a project”, in these quotes, gets a button that opens the brief
+// (Faq.tsx). `link` adds a link after the answer: to a page or section of this site, or the booking page.
 export const faqs: { q: string; a: string; link?: { label: string; href: string } }[] = [
   {
     q: "How much does it cost?",
@@ -166,7 +170,7 @@ export const faqs: { q: string; a: string; link?: { label: string; href: string 
   },
   {
     q: "How does a project start?",
-    a: "Send a short brief through “Start a project”. We reply within one business day, then set up a call and look through your channels. After that we agree on the themes you'll post about and a calendar, before anything gets made.",
+    a: `Send a short brief through “Start a project”. We reply within ${site.replyTime}, then set up a call and look through your channels. After that we agree on the themes you'll post about and a calendar, before anything gets made.`,
   },
   {
     q: "What do you need from us to start?",
@@ -174,11 +178,12 @@ export const faqs: { q: string; a: string; link?: { label: string; href: string 
   },
   {
     q: "Can we hire you for a role?",
-    a: `Yes. Choose “${brief.role}” in the brief and add the link to your job post. We reply within one business day.`,
+    a: `Yes. Mj leads social media and client strategy, and Sven leads creative, AI and operations. Choose “${brief.role}” in the brief and add the link to your job post: we reply within ${site.replyTime}.`,
+    link: { label: "Meet Mj and Sven", href: "/hire" },
   },
   {
     q: "Will AI make my content look generic?",
-    a: "No. AI speeds up ideas, drafts and visuals, but people make every call and every final cut. You get the pace of AI with human taste on top.",
+    a: "No. AI speeds up ideas, drafts and visuals, but people make every call and every final cut.",
   },
   {
     q: "Which platforms do you work on?",
@@ -217,12 +222,12 @@ export const process = [
   },
   {
     title: "Launch",
-    text: "Scheduled, published and managed, plus a community that hears back from you.",
+    text: "We schedule and publish every post, and answer the comments and messages.",
     output: "Scheduled posts and community replies",
   },
   {
     title: "Grow",
-    text: "Monthly reports, honest insights, and we double down on what works.",
+    text: "A monthly report on what worked, and more of that next month.",
     output: "A monthly performance report",
   },
 ];
@@ -232,6 +237,8 @@ export const process = [
 //   { quote: "They turned our page around in two months.", name: "Alex Rivera", role: "Founder, Whisk & Crumb" }
 export const testimonials: { quote: string; name: string; role: string }[] = [];
 
+// The two of you. The words, the certificates and the photos can be changed here. (The section is laid out for two people:
+// how close each photo is brought is set by `crops` in src/components/Founders.tsx.)
 export const founders = [
   {
     name: "Mj",

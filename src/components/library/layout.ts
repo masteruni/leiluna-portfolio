@@ -16,18 +16,21 @@ export const boxOf = (p: Piece): Box => ({ id: p.id, shape: shapeOf(p) });
 // The tile that ends a list with "Want one like these?" takes whatever shape fills its row.
 export const ASK = "ask";
 
-const CAPTION = 80; // px under each picture (.library-caption)
-const ROW = 16; // px between a caption and the next picture
+const CAPTION: Record<Screen, number> = { s: 88, m: 92, l: 92 }; // under each picture: a title of three lines and the small line (.library-caption)
+const ROW = 12; // between a caption and the next picture
 const GAP: Record<Screen, number> = { s: 12, m: 16, l: 20 };
 const BAND: Record<Screen, number> = { s: 176, m: 168, l: 184 }; // the ask tile on a row of its own
+const TALL: Record<Screen, number> = { s: 640, m: 640, l: 760 }; // the most a row gets: one or two upright pieces alone would outgrow the screen
+const ASKED = 440; // and the most beside the ask tile, so its words are on the screen together with one or two pieces
 
-// A length: a share of the grid's width plus some px.
+// A length: a share of the grid's width plus some px. The px are written as rem, so the captions keep their room when someone
+// has set their browser to larger text.
 type Len = readonly [share: number, px: number];
 const add = (...ls: Len[]): Len => ls.reduce((a, b) => [a[0] + b[0], a[1] + b[1]] as const, [0, 0] as const);
 const times = (l: Len, n: number): Len => [l[0] * n, l[1] * n];
 const px = (n: number): Len => [0, n];
 const full: Len = [1, 0];
-const css = (l: Len) => `calc(${+(l[0] * 100).toFixed(4)}cqw + ${+l[1].toFixed(2)}px)`;
+const css = (l: Len) => `calc(${+(l[0] * 100).toFixed(4)}cqw + ${+(l[1] / 16).toFixed(4)}rem)`;
 // a typical grid width per screen, to compare lengths and to tell the browser what size of image to fetch
 const typical: Record<Screen, number> = { s: 350, m: 900, l: 1280 };
 const about = (l: Len, on: Screen) => l[0] * typical[on] + l[1];
@@ -99,23 +102,31 @@ export function rows(parts: Box[][], on: Screen, ask = false): Arrangement {
       y = add(y, px(BAND[on]));
       continue;
     }
-    const h = heightOf(row, full, on);
-    list.push(...hung(row, px(0), y, h, on));
-    y = add(y, h, px(CAPTION));
+    const fill = heightOf(row, full, on);
+    const most = row.at(-1)!.id === ASK ? ASKED : TALL[on];
+    const h = about(fill, on) > most ? px(most) : fill;
+    const placed = hung(row, px(0), y, h, on);
+    const last = placed.at(-1)!;
+    if (last[0] === ASK) last[3] = add(full, times(last[1], -1)); // (as wide as what's left of the row)
+    list.push(...placed);
+    y = add(y, h, px(CAPTION[on]));
   }
   return arrangement(list, y, on);
 }
 
 // ── A lead with rows beside it ───────────────────────────────
 
-// One big piece and rows of smaller ones to its right, sized so that both ends line up.
-export function led(lead: Box, side: Box[][], on: Screen): Arrangement {
+// One big piece and rows of smaller ones to its right, sized so that both ends line up. (With nothing to put beside it, it
+// has the width to itself.)
+export function led(lead: Box, beside: Box[][], on: Screen): Arrangement {
+  const side = beside.filter((row) => row.length);
+  if (!side.length) return rows([[lead]], on);
   const gap = GAP[on];
-  const between = CAPTION + ROW;
+  const between = CAPTION[on] + ROW;
   // The lead's height is the heights of the rows plus what's between them, and the rows get the width the lead leaves:
   // solved for the lead's width.
-  const beside = add(...side.map((row) => times(add(full, px(-row.length * gap)), 1 / sum(row))), px((side.length - 1) * between));
-  const width = times(beside, 1 / (1 / lead.shape + side.reduce((n, row) => n + 1 / sum(row), 0)));
+  const tall = add(...side.map((row) => times(add(full, px(-row.length * gap)), 1 / sum(row))), px((side.length - 1) * between));
+  const width = times(tall, 1 / (1 / lead.shape + side.reduce((n, row) => n + 1 / sum(row), 0)));
   const height = times(width, 1 / lead.shape);
   const list: Placed[] = [[lead.id, px(0), px(0), width, height]];
   let y: Len = [0, 0];
@@ -124,7 +135,7 @@ export function led(lead: Box, side: Box[][], on: Screen): Arrangement {
     list.push(...hung(row, add(width, px(gap)), y, h, on));
     y = add(y, h, px(between));
   }
-  return arrangement(list, add(height, px(CAPTION)), on);
+  return arrangement(list, add(height, px(CAPTION[on])), on);
 }
 
 // ── Order ────────────────────────────────────────────────────

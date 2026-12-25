@@ -1,10 +1,10 @@
 "use client";
 
-import type { ComponentProps, MouseEvent } from "react";
+import { useState, type ComponentProps, type MouseEvent } from "react";
 import type { Piece } from "@/content/library";
 import { goEasy } from "@/lib/loops";
 import { closeViewer, type ViewerState } from "@/lib/viewer";
-import { fitOf, pairOf, sizesOf, tintOf } from "../pieceLook";
+import { fitOf, sizesOf, tintOf } from "../pieceLook";
 import { PieceActions } from "./PieceActions";
 import { PieceMedia } from "./PieceMedia";
 import { PieceAbout, PieceHead } from "./PieceText";
@@ -25,7 +25,8 @@ type Props = {
 
 // One piece in the viewer: the picture as large as the screen allows, and one column of words.
 export function ViewerPage({ p, on, closing, fade, from, landed, slide, onSlide, glide, saved }: Props) {
-  const pair = pairOf(p);
+  const { pair } = p;
+  const [easy] = useState(goEasy); // (asked once: a film that's playing stays when the connection is rated slower)
   // With a mouse, a press beside the picture closes the viewer.
   const onMiss = (e: MouseEvent) => e.target === e.currentTarget && window.matchMedia("(pointer: fine)").matches && closeViewer();
   return (
@@ -41,7 +42,7 @@ export function ViewerPage({ p, on, closing, fade, from, landed, slide, onSlide,
             opacity: landed ? undefined : 0,
           }}
         >
-          <PieceMedia p={p} play={!on ? "off" : goEasy() ? "ask" : "now"} closing={closing} slide={slide} onSlide={onSlide} glide={glide} sizes={sizesOf(p)} />
+          <PieceMedia p={p} play={!on ? "off" : easy ? "ask" : "now"} closing={closing} slide={slide} onSlide={onSlide} glide={glide} sizes={sizesOf(p)} />
         </div>
         {p.slides && !p.compare && <SlideBar p={p} at={slide} onSlide={onSlide} />}
       </div>

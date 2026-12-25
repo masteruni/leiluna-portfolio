@@ -7,8 +7,9 @@ import { ShareButton } from "../ShareButton";
 import { addressOf, madeOf, suits, titleOf, type View } from "./view";
 
 // Above a set of pieces someone has chosen: what it is, what's in it and who that kind of work is good for (unless they've
-// said who it's for themselves), with the way back and a link to send it by.
-export function ResultsLine({ view, list, onClear }: { view: View; list: Piece[]; onClear: () => void }) {
+// said who it's for themselves), with the way back and a link to send it by. Someone who was `sent` that link reads whose
+// work it is instead: on a phone our name in words is nowhere else on that screen.
+export function ResultsLine({ view, list, sent, onClear }: { view: View; list: Piece[]; sent: boolean; onClear: () => void }) {
   const picks = usePicks();
   const mine = view.tab === "picks";
   return (
@@ -19,7 +20,7 @@ export function ResultsLine({ view, list, onClear }: { view: View; list: Piece[]
           "Kept on this device. They go along with your brief."
         ) : (
           <>
-            {madeOf(view, list)}. {view.kind && !view.industry && suits(view.kind)}
+            {madeOf(view, list, sent ? ` by ${site.name}` : "")}. {!sent && view.kind && !view.industry && suits(view.kind)}
           </>
         )}
       </p>

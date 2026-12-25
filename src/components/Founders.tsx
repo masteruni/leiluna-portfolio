@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
@@ -42,7 +43,7 @@ function Portrait({ f, i }: { f: Founder; i: number }) {
   );
 }
 
-// About, what they lead and their certifications: three tabs that share one space, so opening one never pushes the page
+// About, what they're in charge of and their certifications: three tabs that share one space, so opening one never pushes the page
 // down. All three panels stay in the page, stacked in one grid cell: the space is as tall as the tallest from the start,
 // and search engines still read the hidden ones.
 function Details({ f }: { f: Founder }) {
@@ -52,7 +53,7 @@ function Details({ f }: { f: Founder }) {
   const tabs = [
     { name: "About", body: <p className="text-[1.0625rem] leading-[1.6] text-paper/85 sm:text-lg sm:leading-[1.55]">{f.bio}</p> },
     {
-      name: "Leads",
+      name: "In charge of",
       body: (
         <ul className="-mt-2.5">
           {f.leads.map((l) => (
@@ -95,7 +96,7 @@ function Details({ f }: { f: Founder }) {
 
   return (
     <>
-      <div role="tablist" aria-label={`About ${f.name}`} {...roving.row} className="flex gap-5 border-b border-line">
+      <div role="tablist" aria-label={`About ${f.name}`} {...roving.row} className="story-tabs">
         {tabs.map((t, n) => {
           const stop = roving.stop(n);
           return (
@@ -121,7 +122,7 @@ function Details({ f }: { f: Founder }) {
                 <motion.span
                   layoutId={`${id}-line`}
                   transition={still ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 40 }}
-                  className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-brand"
+                  className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-brand forced-colors:bg-[Highlight]"
                 />
               )}
             </button>
@@ -157,8 +158,8 @@ function Hinge() {
     if (row.getBoundingClientRect().top < window.innerHeight) return;
     row.dataset.apart = "";
     const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
+      (seen) => {
+        if (!seen.some((e) => e.isIntersecting)) return;
         delete row.dataset.apart;
         io.disconnect();
       },
@@ -215,6 +216,17 @@ export function Founders() {
           })}
           <Hinge />
         </div>
+        {/* for whoever is filling a job rather than looking for a studio */}
+        <p className="story-hire">
+          Hiring for a role?{" "}
+          <Link
+            href="/hire"
+            onClick={() => track("Hiring", { from: "founders" })}
+            className="text-paper underline decoration-paper/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+          >
+            See what each of us does
+          </Link>
+        </p>
       </div>
     </section>
   );

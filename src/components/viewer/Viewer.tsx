@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
 import type { Piece } from "@/content/library";
 import { useOverlay } from "@/lib/overlay";
+import { isShortcut } from "@/lib/roving";
 import { useStill } from "@/lib/still";
 import { closeViewer, pieceUrl, reopenViewer, stepViewer, tileOnShow, useViewer } from "@/lib/viewer";
 import { useWant } from "@/lib/want";
@@ -14,6 +15,7 @@ import { buttonClass, IconButton } from "../ui";
 import { SharePiece } from "./PieceActions";
 import { SaveButton } from "./SaveButton";
 import { SavedNote, useSavedNote } from "./SavedNote";
+import { slidesTurn } from "./Slides";
 import { useFlight } from "./useFlight";
 import { useSnapRow } from "./useSnapRow";
 import { ViewerPage } from "./ViewerPage";
@@ -80,16 +82,14 @@ function Dialog({ dialog }: { dialog: RefObject<HTMLDivElement | null> }) {
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     const page = dialog.current?.querySelector<HTMLElement>(".viewer-page:not([inert])");
-    if (!page || !present || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !(e.target instanceof Element)) return;
+    if (!page || !present || e.defaultPrevented || isShortcut(e) || !(e.target instanceof Element)) return;
     // in the player and on the before-and-after line these keys have a job of their own
     if (e.target.closest("video, input")) return;
     const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     const down = { ArrowDown: 0.15, PageDown: 0.85, ArrowUp: -0.15, PageUp: -0.85 }[e.key];
     if (d) {
       e.preventDefault();
-      // (a before and after lying side by side has nothing to go through)
-      const turns = page.querySelector(".viewer-slidebar")?.getClientRects().length;
-      if (turns && slide + d >= 0 && slide + d < p.slides!.length) showSlide(slide + d, "key");
+      if (slidesTurn(page) && slide + d >= 0 && slide + d < p.slides!.length) showSlide(slide + d, "key");
       else step(d, "key");
     } else if (down && !e.target.closest(".viewer-long")) {
       // Up and down move what can, wherever the keyboard is: a long picture (which does it by itself when it's on that)

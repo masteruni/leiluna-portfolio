@@ -8,16 +8,21 @@
 //   - `pieces`: a client whose story is the work itself. The pieces (ids from recent.ts) play on the page.
 //
 // Only fill in what you know. `metrics`, `challenge`, `approach`, `results` and `year` can all be left out: the page
-// then simply doesn't have that part. Every number comes from the client's own screenshots.
+// then simply doesn't have that part. Every number comes from the client's own page, which the story links to.
 //
-// Pictures: put the files in /public/work/<slug>/ (.jpg/.png/.webp). `cover` is the client's own page, on the homepage
-// and at the top of the case study. Each picture of the `gallery` needs an `alt` (what's in it, with the numbers that
-// can be read in it, for people who can't see it and for search engines) and a short `caption`. The card people see when
-// the page is shared shows a small JPEG copy of the cover: src/app/og-covers/<slug>.jpg.
+// Pictures: put the files in /public/work/<slug>/ (.jpg/.png/.webp). `cover` shows the client's page, on the homepage and
+// at the top of the case study. Each picture of the `gallery` needs an `alt` (what's in it, with the numbers that can be
+// read in it, for people who can't see it and for search engines) and a short `caption`. A piece made for the client (its
+// id from recent.ts) can stand in the gallery too, and plays there. Two of them look best: the client's page first, and
+// something we made for it beside it. The card people see when the page is shared shows a small JPEG copy of the cover:
+// src/app/og-covers/<slug>.jpg.
 
 export type Category = "Social" | "Video" | "Design" | "Strategy" | "AI";
 
 export type Picture = { src: string; alt: string; caption: string };
+// `backdrop`: the film's own background, as a colour or a CSS gradient. It fills the space on either side of the film.
+// Left out, that's the client's dark colour.
+export type GalleryPiece = { piece: string; caption: string; backdrop?: string };
 
 export type Project = {
   slug: string;
@@ -27,21 +32,24 @@ export type Project = {
   categories: Category[];
   summary: string;
   cover?: string;
-  gallery?: Picture[];
+  gallery?: (Picture | GalleryPiece)[];
   palette: [string, string]; // the client's bright colour and their dark one
   metrics?: { value: string; label: string }[];
-  // The page's best reels, drawn to scale (case/ReelMoons.tsx): the views of each, in millions, highest first, and the
-  // client's own screenshot they can be read in.
-  reels?: { title: string; intro: string; views: string[]; note: string; screenshot: string };
+  // The page's best reels, drawn to scale (case/ReelMoons.tsx): the views of each, in millions, highest first, and `list`,
+  // the picture that lists them.
+  reels?: { title: string; intro: string; views: string[]; note: string; list: string };
   // `use`: what the piece is for, as a headline. `color`: the film's own backdrop, which fills the room around it;
   // `pale` for a light one, which takes dark words.
   pieces?: { id: string; use: string; color: string; pale?: boolean }[];
   challenge?: string;
   approach?: string[];
   results?: string;
-  deliverables: string[];
+  deliverables: string[]; // what was made: on the share card, and on the page if it has neither an `approach` nor `pieces`
   platforms?: string[];
 };
+
+// The line under the headline of Selected work. It counts the stories below, so change it when you add or remove one.
+export const workIntro = "Two Instagram pages we looked after, both linked so you can check, and six pieces for a skincare brand.";
 
 // Real client work only.
 export const projects: Project[] = [
@@ -61,8 +69,8 @@ export const projects: Project[] = [
         caption: "The page: 672 posts, 306K followers. The reel marked 8.2M here is the 8.3M one below.",
       },
       {
-        src: "/work/business-resilience-mindset/brand.webp",
-        alt: "Glowing blue phoenix logo on black",
+        src: "/work/business-resilience-mindset/phoenix-v2.webp",
+        alt: "The page’s logo: a glowing light-blue phoenix with its wings raised, on dark blue",
         caption: "The phoenix we designed for the page.",
       },
     ],
@@ -76,8 +84,8 @@ export const projects: Project[] = [
       title: "Eleven moons",
       intro: "One for every reel past 3 million views. The bigger the moon, the more views.",
       views: ["9M", "8.3M", "6.2M", "4.3M", "4.0M", "3.9M", "3.9M", "3.9M", "3.7M", "3.5M", "3.3M"],
-      note: "The 9M and 6.2M reels are pinned on the page above. The other nine are in the client’s own list, all posted within 14 weeks of each other. People sent those nine on 546K times.",
-      screenshot: "/work/business-resilience-mindset/top-reels.webp",
+      note: "The 9M and 6.2M reels are pinned on the page above. The other nine are in the list, all posted within 14 weeks of each other. People sent those nine on 546K times.",
+      list: "/work/business-resilience-mindset/top-reels.webp",
     },
     challenge:
       "Mindset and motivation is one of the most crowded corners of Instagram, with countless quote pages posting look-alike content. The page needed an identity people would recognize at a glance and reels worth stopping for, saving and sending.",
@@ -109,9 +117,9 @@ export const projects: Project[] = [
         caption: "The page: 248 posts, 3,804 followers, and three reels with 5.6M+ views between them.",
       },
       {
-        src: "/work/the-ai-edge-daily/brand.webp",
-        alt: "Logo: a silver robot head in profile inside a blue ring with lightning bolts",
-        caption: "The logo we designed for the page.",
+        piece: "ai-edge-meeting-notes",
+        caption: "One of the reels we made for the page.",
+        backdrop: "linear-gradient(#021053, #021767 28%, #000935)",
       },
     ],
     palette: ["#3d9bff", "#0b2a4a"],
@@ -151,7 +159,7 @@ export const projects: Project[] = [
       { id: "kabogera-distributor-call", use: "Find distributors", color: "#f4eef9", pale: true },
       { id: "kabogera-new-look", use: "Launch the new look", color: "#2b2052" },
     ],
-    deliverables: ["Product films", "UGC-style ad", "App promo", "Distributor video", "Launch graphic"],
+    deliverables: ["Product film", "UGC-style ad", "3D product ad", "App promo", "Distributor video", "Launch post"],
   },
 ];
 

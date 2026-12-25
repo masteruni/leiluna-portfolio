@@ -4,7 +4,8 @@ import { clientPieces } from "@/content/recent";
 
 // How a case study is staged, read from its own content in src/content/projects.ts, so its homepage scene and its
 // page always match:
-//   - "films": a client whose story is the work itself: the pieces, hung as a wall (FilmWall.tsx)
+//   - "films": a client whose story is the work itself: the pieces, hung as a wall (FilmWall.tsx). (Without any of them
+//     left in recent.ts it's told like the others.)
 //   - "scale": a project with a "680×" style figure is drawn to scale: a big disc and the small dot it dwarfs, on the
 //     client's bright colour (ScaleDisc.tsx)
 //   - "wings": any other project is staged on its brand artwork (the last picture of its gallery), in the client's
@@ -12,8 +13,13 @@ import { clientPieces } from "@/content/recent";
 export function caseLook(p: Project) {
   const metrics = p.metrics ?? [];
   const ratio = metrics.find((m) => /^\d[\d.,]*×$/.test(m.value));
-  const lead = ratio ?? metrics[0];
-  const staging = p.pieces ? "films" : ratio ? "scale" : "wings";
+  const lead = ratio ?? metrics.at(0); // (a story can come without numbers)
+  const films = (p.pieces ?? []).flatMap(({ id, ...look }) => {
+    const piece = clientPieces.find((c) => c.id === id);
+    return piece ? [{ piece, ...look }] : [];
+  });
+  const staging = films.length ? "films" : ratio ? "scale" : "wings";
+  const pictures = (p.gallery ?? []).filter((g) => "src" in g);
   return {
     // the class that carries the staging and its colours (work.css); the header takes the same side
     scene: `work-${staging} ${staging === "scale" ? "day" : "night"}`,
@@ -21,11 +27,8 @@ export function caseLook(p: Project) {
     lead,
     rest: metrics.filter((m) => m !== lead),
     ratio: ratio ? parseFloat(ratio.value.replace(/,/g, "")) : null,
-    art: staging === "wings" && (p.gallery?.length ?? 0) > 1 ? p.gallery!.at(-1)!.src : undefined,
-    films: (p.pieces ?? []).flatMap(({ id, ...look }) => {
-      const piece = clientPieces.find((c) => c.id === id);
-      return piece ? [{ piece, ...look }] : [];
-    }),
+    art: staging === "wings" ? pictures.slice(1).at(-1)?.src : undefined,
+    films,
     colors: { "--c1": p.palette[0], "--c2": p.palette[1] } as CSSProperties,
   };
 }

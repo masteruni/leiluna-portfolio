@@ -1,8 +1,10 @@
 "use client";
 
-import { ReactLenis } from "lenis/react";
+import { ReactLenis, useLenis } from "lenis/react";
 import { MotionConfig } from "motion/react";
 import { useEffect, type ReactNode } from "react";
+import { gestures, runGlides } from "@/lib/glide";
+import { watchSteps } from "@/lib/steps";
 import { usePaused, useStill } from "@/lib/still";
 import { watchZoom } from "@/lib/zoom";
 
@@ -14,8 +16,11 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   const paused = usePaused();
   const still = useStill();
   useEffect(watchZoom, []);
+  useEffect(watchSteps, []);
+  const lenis = useLenis();
+  useEffect(() => (lenis ? runGlides(lenis) : undefined), [lenis]);
   return (
-    <ReactLenis root options={{ lerp: 0.09, stopInertiaOnNavigate: true, smoothWheel: !paused }}>
+    <ReactLenis root options={{ autoRaf: false, eventsTarget: gestures, lerp: 0.09, stopInertiaOnNavigate: true, smoothWheel: !paused }}>
       <MotionConfig reducedMotion={still ? "always" : "never"}>{children}</MotionConfig>
     </ReactLenis>
   );

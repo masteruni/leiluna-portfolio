@@ -2,6 +2,9 @@
 
 import { useState, type FocusEvent, type KeyboardEvent } from "react";
 
+// An arrow pressed together with one of these belongs to the browser (Alt and left is Back), so it's left alone.
+export const isShortcut = (e: { altKey: boolean; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) => e.altKey || e.ctrlKey || e.metaKey || e.shiftKey;
+
 const moves: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
 // Makes a row of buttons one stop for the Tab key, with the arrow keys (and Home and End) moving inside it: a row of
@@ -13,6 +16,7 @@ export function useRoving(count: number, start = 0) {
   return {
     row: {
       onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
+        if (isShortcut(e)) return;
         const stops = [...e.currentTarget.querySelectorAll<HTMLElement>("[data-stop]")];
         const i = stops.indexOf(e.target as HTMLElement);
         const to = e.key === "Home" ? 0 : e.key === "End" ? stops.length - 1 : e.key in moves ? (i + moves[e.key] + stops.length) % stops.length : -1;

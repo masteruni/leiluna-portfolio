@@ -82,7 +82,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="grain min-h-dvh overflow-x-clip">
+      {/* (no height in `dvh`: it changes as an on-screen keyboard opens, and then the browser can't hold the page in place) */}
+      <body className="grain overflow-x-clip">
         {/* without JavaScript: no intro (its curtain would never lift), and nothing waits hidden for its entrance */}
         <noscript>
           <style>{`[data-loader]{display:none!important}[data-reveal]{opacity:1!important;transform:none!important}`}</style>

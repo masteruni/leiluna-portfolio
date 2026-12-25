@@ -2,19 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import { useLenis } from "lenis/react";
 import { projects } from "@/content/projects";
 import { founders, profileLinks, services, site } from "@/content/site";
-import { onPage, useAnchor, useStartProject } from "@/lib/anchor";
+import { newTab, onPage, useAnchor, useStartProject } from "@/lib/anchor";
 import { leaveOverlay, useOverlay } from "@/lib/overlay";
+import { backInPlace } from "@/lib/steps";
 import { useTheme } from "@/lib/theme";
 import { useActiveSection } from "@/lib/useActiveSection";
 import { useOver } from "@/lib/useOver";
 import { track } from "@/lib/track";
-import { CallLink } from "./CallLink";
+import { CallLink, textLink } from "./CallLink";
 import { MoonPhase } from "./Eyebrow";
 import { FoundersLine } from "./FoundersLine";
 import { Magnetic } from "./Magnetic";
@@ -35,6 +36,13 @@ const links = [
 const ids = links.map((l) => l.id);
 // The round buttons beside the menu.
 const tool = "relative grid size-11 place-items-center rounded-full text-paper press duration-300 hover:text-accent";
+// The header's two pills, one of them bright: the menu, or, from the width where the sections are beside it (68.75rem, see
+// loader.css), the way to reach us. While it's open, the menu again: that's the way out.
+const pill = "h-11 items-center whitespace-nowrap rounded-full text-[0.9375rem] font-medium ring-1 ring-inset press duration-300 hover:bg-brand hover:text-on-brand hover:ring-brand";
+const bright = "bg-paper text-ink ring-paper";
+const quiet = "bg-ink/85 text-paper ring-paper/15";
+const brightOnWide = "min-[68.75rem]:bg-paper min-[68.75rem]:text-ink min-[68.75rem]:ring-paper";
+const quietOnWide = "min-[68.75rem]:bg-ink/85 min-[68.75rem]:text-paper min-[68.75rem]:ring-paper/15";
 
 // `start` is the surface the page opens on, so the header has the right colours before the scripts load.
 export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) {
@@ -54,6 +62,18 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
   // the header coming back for the keyboard.
   const turn = useRef(0); // how far the page has gone in the direction it's moving in
   const away = useRef(false);
+  // A link to a section or to a filtered Library moves the page by itself as it opens. That's not the visitor on the way
+  // down: until they've touched the page, the header stays, with our name in it.
+  const touched = useRef(false);
+  useEffect(() => {
+    const first = new AbortController();
+    const onInput = () => {
+      touched.current = true;
+      first.abort();
+    };
+    for (const input of ["wheel", "touchmove", "pointerdown", "keydown"]) window.addEventListener(input, onInput, { signal: first.signal, passive: true });
+    return () => first.abort();
+  }, []);
   const show = useCallback((visible: boolean, scroll: number) => {
     turn.current = scroll;
     away.current = !visible;
@@ -66,37 +86,50 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
         const moved = scroll - turn.current;
         const zoomed = document.documentElement.hasAttribute("data-zoomed");
         if (scroll <= 200) show(true, scroll);
-        else if (zoomed || (away.current ? moved > 0 : moved < 0)) turn.current = scroll;
+        else if (!touched.current || zoomed || (away.current ? moved > 0 : moved < 0)) turn.current = scroll;
         else if (away.current && moved < -32) show(true, scroll);
         else if (!away.current && moved > 12 && !header.current?.querySelector(":focus-visible")) show(false, scroll);
       },
       [show],
     ),
   );
+  // (here because every page has a header)
+  useLayoutEffect(backInPlace, []);
   const anchor = useAnchor();
   const openBrief = useStartProject({ replace: open });
-  // On to somewhere else: the menu closes, and the page it leads to takes the menu's place in the browser's history
-  // (hence `replace` on its links), so Back doesn't stop at a menu nobody asked for.
-  const leave = () => {
-    leaveOverlay();
+  // On to somewhere else: the menu closes, and the page or the section it leads to takes the menu's place in the browser's
+  // history (hence `replace` on its links), so Back doesn't stop at a menu nobody asked for.
+  const leave = (hash = "") => {
+    leaveOverlay(hash && onPage(hash) ? hash : "");
     setOpen(false);
   };
-
+  const go = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (newTab(e)) return;
+    leave(e.currentTarget.hash);
+    anchor(e);
+  };
   // The menu's main button and "Let's talk": close the menu, open the project brief and go to it.
   const startProject = (e: MouseEvent) => {
-    leaveOverlay(onPage("#contact") ? "#contact" : "");
-    setOpen(false);
+    if (newTab(e)) return;
+    leave("#contact");
     openBrief(e);
   };
   // The section being read; on a page of its own, the section that page belongs to.
   const pathname = usePathname();
-  const parent = pathname.startsWith("/work/") ? "work" : /^\/(library|picks)/.test(pathname) ? "library" : null;
+  const parent = pathname.startsWith("/work/") ? "work" : /^\/(library|picks)/.test(pathname) ? "library" : pathname.startsWith("/hire") ? "founders" : null;
   const active = useActiveSection(ids) ?? parent;
   const here = parent ? "true" : "location"; // for aria-current: a place on this page, or the part of the site it's in
   // Thin line under the header: how far down the page you are.
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.3 });
   useOverlay(menu, { open, name: "menu", onClose: () => setOpen(false), onReopen: () => setOpen(true), before: menuButton });
+  // The page can't be seen behind it, so a screen reader doesn't come across it either.
+  useEffect(() => {
+    if (!open) return;
+    const page = document.querySelectorAll<HTMLElement>("main, footer");
+    page.forEach((el) => (el.inert = true));
+    return () => page.forEach((el) => (el.inert = false));
+  }, [open]);
   // How much of the menu's moon is lit: the link being pointed at, else the section being read, else the first.
   const phase = ((pointed ?? Math.max(ids.indexOf(active ?? ""), 0)) + 1) / links.length;
 
@@ -110,7 +143,18 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
     const id = requestAnimationFrame(() => setChecked(true));
     return () => cancelAnimationFrame(id);
   }, []);
-  const over = checked ? at : start;
+  // (the menu is night in both themes, and so is the header above it, until its lower edge has passed on the way out)
+  const [covered, setCovered] = useState(false);
+  const surface = open || covered ? "over-night" : checked ? at : start;
+  // The whole bar takes them on in one frame, and so do its two pills when they trade looks (loader.css): easing there, the
+  // words had the colour of what's behind them for a moment.
+  useLayoutEffect(() => {
+    const el = header.current;
+    if (!el) return;
+    el.dataset.turning = "";
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => delete el.dataset.turning));
+    return () => cancelAnimationFrame(id);
+  }, [surface, open]);
 
   // The phone's status bar and browser chrome take their colour from <meta name="theme-color">. The site's own
   // light/dark switch and its dark sections don't follow the device setting, so match the colour to whatever is
@@ -118,15 +162,15 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
   const theme = useTheme();
   useEffect(() => {
     if (!theme) return;
-    // (the open menu is always night)
-    const dark = open || (over ? over === "over-night" : theme === "dark");
+    const dark = surface ? surface === "over-night" : theme === "dark";
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#050506" : "#f6f2ef"));
-  }, [theme, over, open]);
+  }, [theme, surface]);
 
   // Other sticky bars (the Library filters) sit just below the header while it's showing and slide up when
   // it hides, so the two never overlap: they read --header-h and data-header on <html> (see globals.css).
+  // (a layout effect, so that they set off in the same frame)
   const shown = !hidden || open;
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.header = shown ? "shown" : "hidden";
   }, [shown]);
   useEffect(() => {
@@ -143,11 +187,11 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
         ref={header}
         // Keyboard users tabbing into the header bring it back even while scrolled down.
         onFocusCapture={() => show(true, window.scrollY)}
-        className={`nav-bar fixed inset-x-0 top-0 z-[80] border-b px-5 py-4 text-paper transition-[transform,background-color,border-color] duration-400 ease-[var(--ease-out)] sm:px-10 ${
+        className={`nav-bar fixed inset-x-0 top-0 z-[80] border-b px-5 py-4 text-paper transition-[translate] duration-400 ease-[var(--ease-out)] sm:px-10 ${
           hidden && !open ? "-translate-y-full" : ""
-        } ${open ? "over-night" : over} ${scrolled && !open ? "border-line bg-ink/85 backdrop-blur-lg pointer-coarse:bg-ink/95 pointer-coarse:backdrop-blur-none" : "border-transparent"}`}
+        } ${surface} ${scrolled && !open ? "border-line bg-ink/85 backdrop-blur-lg pointer-coarse:bg-ink pointer-coarse:backdrop-blur-none" : "border-transparent"}`}
       >
-        <Link href="/" aria-label={`${site.name} home`} className="group flex items-center gap-3 pointer-coarse:min-h-11 pointer-coarse:min-w-11" replace={open} onClick={leave}>
+        <Link href="/" aria-label={`${site.name} home`} className="group flex items-center gap-3 pointer-coarse:min-h-11 pointer-coarse:min-w-11" replace={open} onClick={go}>
           {/* (.nav-mark: where the intro's mark lands, see Loader.tsx) */}
           <span className="nav-mark">
             <Mark width={36} height={38} priority className="h-9 w-auto" />
@@ -170,7 +214,8 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
               <Link
                 key={l.href}
                 href={l.href}
-                onClick={anchor}
+                replace={open}
+                onClick={go}
                 onMouseEnter={() => setHovered(l.id)}
                 aria-current={current ? here : undefined}
                 className={`relative flex h-9 items-center rounded-full px-4.5 pointer-coarse:h-11 text-[0.9375rem] press duration-300 ${current ? "text-paper" : "text-paper/70 hover:text-paper"}`}
@@ -183,7 +228,8 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
                     transition={{ type: "spring", stiffness: 500, damping: 40 }}
                   />
                 )}
-                {current && <motion.span layoutId="nav-moon" aria-hidden className="nav-moon" transition={{ type: "spring", stiffness: 260, damping: 28 }} />}
+                {/* (named after the page, or it would come flying from the header of the page before) */}
+                {current && <motion.span layoutId={`nav-moon ${pathname}`} aria-hidden className="nav-moon" transition={{ type: "spring", stiffness: 260, damping: 28 }} />}
                 <span className="relative">{l.label}</span>
               </Link>
             );
@@ -203,7 +249,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
                 track("Start project", { from: "header" });
                 startProject(e);
               }}
-              className="flex h-11 items-center whitespace-nowrap rounded-full border border-paper/15 bg-ink/85 px-5 text-[0.9375rem] press duration-300 hover:border-brand hover:bg-brand hover:text-on-brand"
+              className={`flex ${pill} px-5 ${quiet} ${open ? "" : brightOnWide}`}
             >
               Let&apos;s talk
             </Link>
@@ -218,7 +264,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
               }}
               aria-expanded={open}
               aria-controls="menu"
-              className="group flex h-11 items-center gap-3 press rounded-full bg-paper pl-5 pr-4.5 text-[0.9375rem] font-medium text-ink duration-300 hover:bg-brand hover:text-on-brand"
+              className={`group flex ${pill} gap-3 pl-5 pr-4.5 ${bright} ${open ? "" : quietOnWide}`}
             >
               {/* both words share one cell, so the button keeps its width when the menu opens */}
               <span className="grid">
@@ -235,7 +281,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
         {!open && <motion.span aria-hidden className="scroll-progress" style={{ scaleX: progress }} />}
       </header>
 
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={() => setCovered(false)}>
         {open && (
           // Always night, in both themes. Slides in as one viewport-sized layer (transform only), so phones and
           // tablets animate it on the GPU instead of repainting the whole screen every frame, which broke up into
@@ -248,6 +294,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
             className="over-night menu fixed inset-0 z-[70] bg-ink text-paper will-change-transform"
             initial={{ y: "-100%" }}
             animate={{ y: 0 }}
+            onUpdate={({ y }) => setCovered(parseFloat(`${y}`) > -94)}
             // Opens on the iOS drawer curve; closes faster than it opens, once the links have dropped away.
             exit={{ y: "-100%", transition: { duration: 0.35, ease: [0.77, 0, 0.175, 1], delay: 0.08 } }}
             transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
@@ -276,10 +323,7 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
                       onMouseEnter={() => setPointed(i)}
                       onFocus={() => setPointed(i)}
                       onBlur={() => setPointed(null)}
-                      onClick={(e) => {
-                        leave();
-                        anchor(e);
-                      }}
+                      onClick={go}
                       className="menu-link"
                     >
                       <span className="menu-name">{l.label}</span>
@@ -325,15 +369,34 @@ export function Nav({ start = "" }: { start?: "" | "over-night" | "over-day" }) 
                   </a>
                 ))}
               </div>
-              {/* (a click on the founders closes the menu on the way to their section) */}
-              <div className="menu-people" onClickCapture={(e) => (e.target as HTMLElement).closest("a") && leave()}>
+              {/* (a click on either link closes the menu on the way) */}
+              <div
+                className="menu-people"
+                onClickCapture={(e) => {
+                  const link = (e.target as HTMLElement).closest("a");
+                  if (link && !newTab(e)) leave(link.hash);
+                }}
+              >
                 <FoundersLine />
-                {site.available && (
-                  <span className="flex items-center gap-2.5 text-[0.9375rem] text-paper/70">
-                    <span className="pulse relative size-1.5 rounded-full bg-brand" />
-                    Open for new projects
-                  </span>
-                )}
+                <div className="menu-open">
+                  {site.available && (
+                    <p className="text-paper/70">
+                      <span className="pulse rounded-full bg-brand" />
+                      Open for projects and roles
+                    </p>
+                  )}
+                  <Link
+                    href="/hire"
+                    replace
+                    onClick={(e) => {
+                      track("Hiring", { from: "menu" });
+                      anchor(e);
+                    }}
+                    className={textLink}
+                  >
+                    Hiring? Meet Mj and Sven
+                  </Link>
+                </div>
                 {/* (from 1024px it's in the header, which stays in view above the menu) */}
                 <MotionToggle words className="flex items-center gap-2 text-[0.9375rem] text-paper/70 transition-colors hover:text-paper pointer-coarse:min-h-11 lg:hidden" />
               </div>

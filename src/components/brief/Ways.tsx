@@ -6,18 +6,23 @@ import Link from "next/link";
 import { useRef } from "react";
 import { brief, founders, site } from "@/content/site";
 import { useAnchor, useGoToBrief } from "@/lib/anchor";
-import { openBriefWith, useBrief } from "@/lib/brief";
+import { openBriefWith, useAsksForJob, type Stage } from "@/lib/brief";
 import { spark } from "@/lib/spark";
 import { teamSummary } from "@/lib/summary";
 import { track } from "@/lib/track";
 import { CopyBox, useCopy } from "./copy";
 
 // Under the moon: who answers, and the smaller ways in, for people who'd rather not start with the brief.
-export function Ways({ sent }: { sent: boolean }) {
+export function Ways({ stage }: { stage: Stage }) {
   const goToBrief = useGoToBrief();
-  const last = useBrief().sent;
   const address = useRef<HTMLAnchorElement>(null);
   const [email, copyEmail] = useCopy();
+  const [name, domain] = site.email.split("@");
+  const sent = stage === "sent";
+  // the other thing they may come with: a project next to a job post, a job post next to a project
+  const other = useAsksForJob(stage)
+    ? ({ label: "Have a project?", button: "Start a project", role: false, from: "contact" } as const)
+    : ({ label: `${brief.role}?`, button: "Send us the job post", role: true, from: "job post" } as const);
   return (
     <div className="close-ways" data-sent={sent || undefined}>
       {/* (once a brief has gone, its confirmation shows the founders and the call) */}
@@ -34,28 +39,28 @@ export function Ways({ sent }: { sent: boolean }) {
           </div>
         </>
       )}
-      {!(sent && last?.role) && (
-        <div className="close-way">
-          <p className="close-way-label">{brief.role}?</p>
-          <button
-            type="button"
-            onClick={() => {
-              track("Start project", { from: "job post" });
-              openBriefWith({ role: true });
-              goToBrief();
-            }}
-            className="close-way-value close-way-go"
-          >
-            Send us the job post
-            <ArrowRight aria-hidden className="close-way-arrow" />
-          </button>
-        </div>
-      )}
+      <div className="close-way">
+        <p className="close-way-label">{other.label}</p>
+        <button
+          type="button"
+          onClick={() => {
+            track("Start project", { from: other.from });
+            openBriefWith({ role: other.role });
+            goToBrief();
+          }}
+          className="close-way-value close-way-go"
+        >
+          {other.button}
+          <ArrowRight aria-hidden className="close-way-arrow" />
+        </button>
+      </div>
       <div className="close-way">
         <p className="close-way-label">Prefer email?</p>
         <p className="flex items-center gap-1">
           <a ref={address} href={`mailto:${site.email}`} onClick={() => track("Email clicked", { from: "contact" })} className="close-way-value close-way-go">
-            {site.email}
+            {/* (in a narrow column it breaks here) */}
+            {name}@<wbr />
+            {domain}
           </a>
           <button
             type="button"

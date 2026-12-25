@@ -5,6 +5,15 @@ import type { Piece } from "@/content/library";
 import { openViewer } from "@/lib/viewer";
 import { PieceArt } from "./PieceArt";
 
+// how wide the giant one and the others are shown (the same sums as in work.css), so the right size of each picture is fetched
+const widths = {
+  scene: ["(min-width: 700px) 25vw, 60vw", "(min-width: 700px) 16vw, 48vw"],
+  open: [
+    "(min-width: 1024px) max(28vw, min(56vh - 6.75rem, 28rem)), (min-width: 700px) 42vw, 60vw",
+    "(min-width: 1024px) max(19vw, min(38vh - 4.5rem, 19rem)), (min-width: 700px) 27vw, 40vw",
+  ],
+};
+
 // The pieces made for one client, hung as one wall (work.css): the first giant, the others beside it in two columns that
 // run off the edges. It's the picture of the story, on its homepage scene and at the top of its page, so screen readers
 // and the keyboard skip it: the words are beside it, and the page lists every piece below. `open`: a press plays the film.
@@ -20,14 +29,14 @@ export function FilmWall({ list, name, open = false }: { list: Piece[]; name: st
       </button>
     );
   };
-  const small = "(min-width: 700px) 18vw, 45vw";
+  const [giant, small] = widths[open ? "open" : "scene"];
   // The second and fourth in one column, the rest in the other, so films of the same colour don't touch.
   const columns = [others.filter((_, i) => i === 0 || i === 2), others.filter((_, i) => i !== 0 && i !== 2)];
   return (
     <div aria-hidden className="work-wall">
       <ViewTransition name={`cover-${name}`} share="cover-morph" default="none">
         {/* (at the top of its own page it's the largest thing in sight, so it loads first) */}
-        <div>{tile(first, "(min-width: 700px) 28vw, 62vw", open)}</div>
+        <div>{tile(first, giant, open)}</div>
       </ViewTransition>
       {columns.map((column, i) => (
         <div key={i} className="work-wall-column">

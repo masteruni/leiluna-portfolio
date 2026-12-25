@@ -26,14 +26,14 @@ export function OrbitWindow({ active }: { active: number }) {
     <div className="orbit-window">
       <div aria-hidden className="orbit-glass night">
         {services.map((s, i) => {
-          const { shown: [e], look, start = 0 } = examples[s.id];
+          const { shown: [e], look } = examples[s.id];
           const picture = e && pictureOf(e);
           return (
             <span key={s.id} className="orbit-view" data-on={i === active || undefined} style={{ "--look": look } as CSSProperties}>
               {picture ? (
                 <>
                   <Image src={picture} alt="" fill sizes="24vw" className="object-cover" />
-                  {!isStory(e) && e.preview && i === playing && <LoopVideo src={`${e.preview}#t=${start}`} />}
+                  {!isStory(e) && e.preview && i === playing && <LoopVideo src={e.preview} />}
                 </>
               ) : (
                 <span className="orbit-view-mark">

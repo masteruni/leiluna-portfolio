@@ -1,6 +1,8 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
+import { brief as choices, services } from "@/content/site";
 import { briefSubject, briefText, mailto, type BriefData } from "./message";
 import { clearPicks } from "./picks";
 import { newKey, send } from "./send";
@@ -42,10 +44,18 @@ function read() {
     const { step = 0, ...draft } = recall<Draft & { step: number }>(DRAFT) ?? {};
     const last = recall<BriefData>(SENT);
     const sent = last && { ...blank, pieces: [], ...last };
-    state = { ...initial, step, draft: { ...nextAfter(sent), ...draft }, sent };
+    state = { ...initial, step, draft: stillOffered({ ...nextAfter(sent), ...draft }), sent };
   }
   return state;
 }
+// An answer kept from before the choices in site.ts were last changed is let go: no button would show it or take it back,
+// and the studio would never get it (the route only passes on what's in site.ts).
+const stillOffered = (d: Draft): Draft => ({
+  ...d,
+  needs: d.needs.filter((n) => services.some((s) => s.title === n)),
+  timeline: choices.timelines.includes(d.timeline) ? d.timeline : "",
+  budget: choices.budgets.includes(d.budget) ? d.budget : "",
+});
 function write(change: Partial<State>) {
   state = { ...read(), ...change };
   if (change.draft || change.step !== undefined) remember(DRAFT, hasBegun(state) ? { ...state.draft, step: state.step } : null);
@@ -64,27 +74,32 @@ const nextAfter = (sent: BriefData | null): Draft => (sent ? { ...blank, name: s
 
 // A half-done brief opens on the step they left, a new one on the first.
 const stepLeft = () => (hasBegun(read()) ? read().step : 0);
-const open = (to: Progress, question = false) => write({ ...to, question, open: true, asked: read().asked + 1, cleared: null });
+// One that was handed to their email app opens as a form again: what's added to it from here isn't in that email.
+const open = (to: Progress, question = false) =>
+  write({ ...to, question, open: true, asked: read().asked + 1, cleared: null, ...(read().sending === "mailed" && { sending: "idle" }) });
 
 export const setBriefOpen = (on: boolean) => (on ? open({ draft: read().draft, step: stepLeft() }) : write({ open: false }));
 
 export type BriefPrefill = {
   need?: string; // the title of a service, ticked for them
   message?: string; // words added to what they've written
-  role?: boolean; // they're hiring for a role
+  role?: boolean; // whether they're hiring for a role, or starting a project
   question?: boolean; // they have a question, which the last step asks for
 };
 export function openBriefWith({ need, message, role, question }: BriefPrefill) {
   const d = { ...read().draft };
   if (need && !d.needs.includes(need)) d.needs = [...d.needs, need];
   if (message && !d.message.includes(message)) d.message = d.message ? `${d.message}\n\n${message}` : message;
-  if (role) d.role = true;
+  if (role !== undefined) d.role = role;
   // A job post goes straight to where it's asked for, if we already know who they are.
   const step = question ? LAST_STEP : role && d.name.trim() && isEmail(d.email) ? 1 : stepLeft();
   open({ draft: d, step }, question);
 }
 
-export const editBrief = (change: Partial<Draft>) => write({ draft: { ...read().draft, ...change } });
+// (what's on its way can't be changed)
+export const editBrief = (change: Partial<Draft>) => {
+  if (read().sending !== "sending") write({ draft: { ...read().draft, ...change } });
+};
 export const goToStep = (step: number) => write({ step });
 
 export function startOver() {
@@ -115,10 +130,7 @@ export async function sendBrief(data: BriefData, website?: string) {
   const text = briefText(data);
   if (last.text !== text) last = { text, key: newKey() };
   write({ sending: "sending" });
-  // "Sending…" stays up for a moment however quick the answer, so the second tap of a double tap still lands on it and not
-  // on whatever moves into its place.
-  const moment = new Promise((done) => setTimeout(done, 700));
-  const [result] = await Promise.all([send({ kind: "brief", ...data }, last.key, website), moment]);
+  const result = await send({ kind: "brief", ...data }, last.key, website);
   if (result === "sent" || result === "unavailable") {
     track("Brief sent", { services: data.needs.length, timeline: data.timeline || "not set", budget: data.budget || "not set", role: data.role });
   } else {
@@ -139,3 +151,14 @@ export const useBrief = () => useSyncExternalStore(subscribe, read, () => initia
 export type Stage = "new" | "open" | "begun" | "sent";
 const stage = (s: State): Stage => (s.open ? "open" : hasBegun(s) ? "begun" : s.sent ? "sent" : "new");
 export const useBriefStage = () => useSyncExternalStore(subscribe, () => stage(read()), (): Stage => "new");
+// The pages for employers ask for a job post first, all others for a project.
+export const useForEmployers = () => usePathname().startsWith("/hire");
+// Whether the words around the brief speak of a job post or of a project: what the page asks for, and from the first answer
+// on what the visitor has made of it. (Only for small parts: whatever uses this is drawn again at every change of page, in
+// the pages kept in the background too.)
+const isJobPost = (s: State) => (stage(s) === "sent" ? !!s.sent?.role : s.draft.role);
+export function useAsksForJob(at: Stage) {
+  const theirs = useSyncExternalStore(subscribe, () => isJobPost(read()), () => false);
+  const forEmployers = useForEmployers();
+  return at === "new" ? forEmployers : theirs;
+}

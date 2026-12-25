@@ -153,6 +153,10 @@
 [data-docking] .nav-mark { opacity: 0; }
 /* (skipped, or the page's scripts were late: no totality, so the crescent itself opens to the page) */
 .loader[data-early] :is(.loader-corona, .loader-bead, .loader-mark) { display: none; }
+/* (skipped before they had arrived: it fades, but it's in the way for as long as a tap takes, or the finger would also press
+   what is behind it) */
+[data-intro="skipped"] .loader { animation: loader-skip 0.5s linear forwards; }
+@keyframes loader-skip { 50% { opacity: 0; } to { opacity: 0; visibility: hidden; } }
 
 /* ── The header (Nav.tsx) ──
    Its words grow with the text size set in the visitor's browser; the room around them (every size counted in --spacing)
@@ -164,9 +168,12 @@
    the left of it where the buttons need the space. (1100px; in rem, so it waits for more room when the words are larger) */
 @media (min-width: 68.75rem) {
   .nav-bar { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .nav-bar > a { justify-self: start; } /* (or a press on the empty bar beside the name would go to the homepage too) */
   .nav-sections { display: flex; }
   .nav-buttons { justify-self: end; }
 }
+/* from a dark part of the page to a light one, or back: its colours don't ease for a moment (Nav.tsx), only what moves does */
+.nav-bar[data-turning] * { transition-property: translate, rotate, scale; }
 /* a button that is only an icon says its name under the pointer, and to the keyboard */
 [data-tip]::after {
   content: attr(data-tip);
@@ -190,11 +197,12 @@
 @media (hover: hover) { [data-tip]:hover::after { opacity: 1; transform: translate(-50%, 0); transition-delay: 0.35s; } }
 @media (prefers-reduced-motion: reduce) { .nav-motion { display: none; } }
 
-/* The section bar's moon: a bright point on the bar's lower edge, with the edge lit either side of it */
+/* The section bar's moon: a bright point on the bar's lower edge, with the edge lit either side of it. (Measured from the
+   middle of its link, which is taller on touch screens.) */
 .nav-moon {
   position: absolute;
   left: 50%;
-  bottom: -8px;
+  bottom: calc(50% - 26px);
   width: 3.5rem;
   height: 5px;
   margin-left: -1.75rem;
@@ -239,7 +247,13 @@
 .menu-foot { display: flex; flex-direction: column; gap: 1.25rem; }
 .menu-contact { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-size: 0.9375rem; color: var(--muted); overflow-wrap: anywhere; }
 .menu-people { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; }
-@media (pointer: coarse) { .menu-contact a { display: inline-flex; align-items: center; min-height: 2.75rem; } }
+/* what we're open for, with a dot in front, and under its words the way to the pages for employers */
+.menu-open { position: relative; padding-left: 1rem; font-size: 0.9375rem; line-height: 1.5rem; }
+.menu-open .pulse { position: absolute; left: 0; top: 0.5625rem; width: 0.375rem; height: 0.375rem; }
+@media (pointer: coarse) {
+  .menu-contact a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .menu-open a { margin-block: -0.625rem; } /* (what a finger can press reaches over the line above) */
+}
 
 @media (min-width: 40rem) {
   .menu { padding-inline: 2.5rem; padding-bottom: 2rem; }

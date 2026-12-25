@@ -37,6 +37,7 @@ type Shown = {
   view: View;
   all: boolean; // every piece of a long list, not only the first ones
   asking: boolean; // "Something else" is chosen as the industry
+  sent: boolean; // the view came with the address the page was opened at, not from a choice made here
   turn: number; // counts the changes, so every new set of pieces makes an entrance (the first is simply there)
   kept: Piece[]; // the picks as their tab was opened: a piece that's taken out keeps its place there until the visitor leaves
 };
@@ -45,8 +46,8 @@ type Shown = {
 // the work plays against black like it does on a phone. With nothing chosen it opens on a wall of our best and a shelf for
 // each format; any choice shows one set of pieces instead, and has an address of its own.
 export function Library() {
-  const [shown, setShown] = useState<Shown>({ view: everything, all: false, asking: false, turn: 0, kept: [] });
-  const { view, all, asking, turn, kept } = shown;
+  const [shown, setShown] = useState<Shown>({ view: everything, all: false, asking: false, sent: false, turn: 0, kept: [] });
+  const { view, all, asking, sent, turn, kept } = shown;
   const picks = usePicks();
   const lenis = useLenis();
   const goToBrief = useGoToBrief();
@@ -75,7 +76,7 @@ export function Library() {
   };
   const show = (next: View, more: Partial<Shown> = {}, after?: () => void) => {
     const same = next.tab === view.tab && next.kind === view.kind && next.industry === view.industry;
-    change({ view: next, all: false, asking: false, turn: same ? turn : turn + 1, kept: next.tab === "picks" ? picks : [], ...more }, after);
+    change({ view: next, all: false, asking: false, sent: false, turn: same ? turn : turn + 1, kept: next.tab === "picks" ? picks : [], ...more }, after);
   };
 
   // Links to the Library (lib/anchor.ts) and the buttons below stop with the filters at the top of the screen, or right
@@ -83,14 +84,19 @@ export function Library() {
   useEffect(() => {
     const el = land.current;
     if (!el) return;
-    const watch = new IntersectionObserver(([e]) => el.toggleAttribute("data-above", e.boundingClientRect.top < 0));
+    const watch = new IntersectionObserver((seen) => el.toggleAttribute("data-above", seen.at(-1)!.boundingClientRect.top < 0));
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
   const toFilters = (immediate = wantsLessMotion()) => {
-    if (!land.current) return;
-    if (lenis) lenis.scrollTo(land.current, { duration: 1, immediate, force: true });
-    else land.current.scrollIntoView({ behavior: immediate ? "auto" : "smooth" });
+    const el = land.current;
+    if (!el) return;
+    // (The watch above and Lenis hear of a scroll a moment late, so measure first: a screen reader goes to a button and
+    // presses it at once.)
+    if (el.getBoundingClientRect().top < 0) el.setAttribute("data-above", "");
+    lenis?.resize();
+    if (lenis) lenis.scrollTo(el, { duration: 1, immediate, force: true });
+    else el.scrollIntoView({ behavior: immediate ? "auto" : "smooth" });
   };
   // The filters follow along down the grid. A choice made there starts the pieces again at the first one (at once: all of
   // them have changed anyway), not somewhere above the visitor.
@@ -107,16 +113,18 @@ export function Library() {
     window.history.replaceState(null, "", url);
   };
   // It ends with #library only while the Library is on screen: with a # in the address, Back from another page goes to that
-  // section, not to where the visitor was.
+  // section, not to where the visitor was. (What the browser keeps with its step stays as it is: an open layer's mark, for
+  // one.)
   useEffect(() => {
     let here = false;
-    const watch = new IntersectionObserver(([e]) => {
-      const left = here && !e.isIntersecting;
-      here = e.isIntersecting;
+    const watch = new IntersectionObserver((seen) => {
+      const now = seen.at(-1)!.isIntersecting; // (the newest: a busy browser tells of "gone" and "back" in one go)
+      const left = here && !now;
+      here = now;
       const { pathname, search, hash } = window.location;
       if (pathname !== "/") return; // (the viewer shows its piece's own address)
-      if (left && hash === "#library") window.history.replaceState(null, "", `/${search}`);
-      else if (here && !hash && !isEverything(viewFrom(search))) window.history.replaceState(null, "", `/${search}#library`);
+      if (left && hash === "#library") window.history.replaceState(window.history.state, "", `/${search}`);
+      else if (here && !hash && !isEverything(viewFrom(search))) window.history.replaceState(window.history.state, "", `/${search}#library`);
     });
     watch.observe(section.current!);
     return () => watch.disconnect();
@@ -130,9 +138,13 @@ export function Library() {
     const y = window.scrollY;
     const [arrival] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
     const again = !turn && arrival && arrival.type !== "navigate";
-    show(next, {}, () => {
+    show(next, { sent: true }, () => {
       if (again) window.scrollTo(0, y);
-      else if (window.location.hash === "#library") toFilters(true);
+      else if (window.location.hash === "#library") {
+        // (someone who was sent this link sees the header first, with our name in it: the filters stop below it)
+        land.current?.setAttribute("data-above", "");
+        toFilters(true);
+      }
     });
   };
 
@@ -219,7 +231,7 @@ export function Library() {
             ) : (
               <>
                 {mine || isFiltered(view) ? (
-                  <ResultsLine view={view} list={list} onClear={() => choose({ kind: null, industry: null })} />
+                  <ResultsLine view={view} list={list} sent={sent} onClear={() => choose({ kind: null, industry: null })} />
                 ) : (
                   <h3 className="sr-only">{titleOf(view)}</h3>
                 )}
