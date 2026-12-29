@@ -1,4 +1,5 @@
-// Your portfolio projects. Each one gets a scene on the homepage and its own case-study page at /work/<slug>.
+// Your portfolio projects. Each one gets a story on the homepage, under Selected work (components/stories/slides.ts turns it
+// into slides), and its own case-study page at /work/<slug>.
 //
 // There are three ways to tell one (components/caseLook.ts), and what you fill in decides which:
 //   - `metrics`, one of them written "680×": the two numbers behind it are drawn to scale. Its label names both,
@@ -26,6 +27,7 @@ export type Project = {
   slug: string;
   title: string; // the result, in a few words: it's also what a forwarded link shows
   client: string; // as in `brands` (recent.ts), which has the link to their page
+  short?: string; // a shorter name for under their circle on the homepage, as part of the full one
   year?: string;
   categories: Category[];
   summary: string;
@@ -55,15 +57,13 @@ export type Project = {
   platforms?: string[];
 };
 
-// The line under the headline of Selected work. It counts the stories below, so change it when you add or remove one.
-export const workIntro = "Two Instagram pages we looked after, both linked so you can check, and six pieces for a skincare brand.";
-
 // Real client work only.
 export const projects: Project[] = [
   {
     slug: "business-resilience-mindset",
     title: "Eleven reels past 3M views",
     client: "Business Resilience Mindset",
+    short: "Resilience",
     year: "2025–26",
     categories: ["Social", "Video", "Strategy", "Design"],
     summary:
@@ -120,6 +120,7 @@ export const projects: Project[] = [
     slug: "the-ai-edge-daily",
     title: "2.6M views on a 3.8K page",
     client: "The AI Edge Daily",
+    short: "AI Edge",
     year: "2025–26",
     categories: ["Social", "Video", "Strategy", "Design"],
     summary:
@@ -163,6 +164,7 @@ export const projects: Project[] = [
     slug: "kabogera-beauty",
     title: "One brand, six ways to show it",
     client: "Kabogera Beauty",
+    short: "Kabogera",
     categories: ["Video", "Design"],
     summary:
       "A product film, a UGC-style ad, a 3D ad, an app promo, a video to find distributors and a launch post, all for one skincare brand.",

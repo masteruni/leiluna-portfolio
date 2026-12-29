@@ -199,7 +199,7 @@ A near-monochrome night palette with one warm pink, and a day theme that swaps i
 ### Hierarchy
 - **Finale** (`.close-headline`, 700, up to 14rem, tracking -0.015em, below 64rem -0.03em): the contact section, the 404 and the error page. Only the hero is its equal.
 - **Display** (`.title-section`, 700, `clamp(3.5rem, 8.2vw, 7.4rem)`, on phones `clamp(2.5rem, 12.6vw, 3.5rem)`, line-height 0.92, tracking -0.035em): every other section headline, always through `SectionHead.tsx`, set on two short lines.
-- **Headline** (`.title-inner`, 700, `clamp(3rem, 6.4vw, 5.75rem)`, on phones `clamp(2.1rem, 10.4vw, 3rem)`, tracking -0.035em): the titles inside a section, such as a client's scene or a service. Always one step below the section's own headline.
+- **Headline** (`.title-inner`, 700, `clamp(3rem, 6.4vw, 5.75rem)`, on phones `clamp(2.1rem, 10.4vw, 3rem)`, tracking -0.035em): the titles inside a section, such as a client's story or a service. Always one step below the section's own headline.
 - **Title** (600, 1.875rem to 2.25rem, tracking -0.03em): dialog and form-step titles, and large numbers.
 - **Body** (400, 1.125rem, line-height 1.625): section intros and paragraphs, usually at 60 to 70% opacity of the text colour and held to about 65 characters by a max width.
 - **Label** (400, 0.75rem to 0.875rem): captions, tags and form labels.
@@ -218,7 +218,7 @@ A near-monochrome night palette with one warm pink, and a day theme that swaps i
 
 Content sits in a centred column 80rem wide (the hero stretches to 90rem), with a 1.25rem gutter on phones and 2.5rem from the `sm` breakpoint. Every section takes the same padding top and bottom (`.section`, 4rem on phones to 6rem on wide screens), plus the height of the curve where a paper section rises into its foot. The rhythm is generous rather than dense: each section opens with a small marker, a two-line headline and a short intro under it (`SectionHead.tsx`), then its content after one shared gap (`.section-body`).
 
-Most sections are a single column or an asymmetric two-column split (text beside a visual, or a narrow sticky sidebar beside long text). Lists of work are a horizontal rail of pieces standing on one line (Recent work), a wall of our best, then labelled shelves that are each arranged their own way (the Library, `components/library/layout.ts`), or full-width scenes in each client's own colours, staged differently from one to the next (Selected work, `caseLook.ts`: the client's artwork under a giant number, two numbers drawn to scale, or a wall of their films). Identical card grids are not part of the system.
+Most sections are a single column or an asymmetric two-column split (text beside a visual, or a narrow sticky sidebar beside long text). Lists of work are a horizontal rail of pieces standing on one line (Recent work), a wall of our best, then labelled shelves that are each arranged their own way (the Library, `components/library/layout.ts`), or stories: one tall 9:16 card in the client's own colours, a circle for each client above it and the words beside it, so three case studies take one screen (Selected work, `components/stories`). A case study's own page opens on a full screen, staged differently from one client to the next (`caseLook.ts`: the client's artwork under a giant number, two numbers drawn to scale, or a wall of their films). Identical card grids are not part of the system.
 
 One section pins while the visitor scrolls through its content (the service orbits, on wide screens), and the Questions headline keeps its place beside the list. On screens shorter than 760px (`short`), pinned sections and the menu tighten so nothing falls below the fold. Touch targets are at least 2.75rem tall on coarse pointers. Breakpoints are Tailwind's defaults: 640, 768, 1024 and 1280px.
 
@@ -271,7 +271,7 @@ Soft and tactile: fully rounded, quick to respond, and physical when pressed.
 
 ### Cards / Containers
 - **Corner Style:** 2rem for cards, panels and dialogs; 1rem for media tiles.
-- **Background:** Raised Night, sometimes at 70% with a backdrop blur over the page behind; a case-study scene is staged on the client's own artwork or bright colour.
+- **Background:** Raised Night, sometimes at 70% with a backdrop blur over the page behind; a client's story is staged on their own artwork or bright colour.
 - **Shadow Strategy:** none at rest (see Elevation & Depth). Dialogs take the pink Dialog glow.
 - **Border:** a single hairline.
 - **Internal Padding:** 1.5rem on phones, 2.5rem from `sm`, up to 3.5rem on large case-study cards.
@@ -290,6 +290,9 @@ Each section opens with a small moon beside its name in the italic serif. The mo
 
 ### Results
 A client's numbers are set in type, as large as a headline, and where two are compared they are drawn to scale: a disc and its dot, eleven moons. A screenshot full of small print is never the proof by itself. Its numbers stand beside it as a list (the best reels, each by the first words of its caption), so they can be read on a phone, aloud and on paper.
+
+### Stories
+Selected work borrows the stories of Instagram, the place the work was made for: a ring around each client's round picture (pink for the one that is open), bars along the top that fill as time passes, a tap for the next slide, a swipe for the next client, a finger held to hold it. The bar is the clock, and it stops for a pause, a zoom, a layer over the page, a pointer on the words and a keyboard in the section. The last circle is "Your story", which leads to the brief.
 
 ### Play sign
 A round Moonlight button at the lower left of every film's still. On the studio's own films, which have words along the bottom, it moves to the upper left.

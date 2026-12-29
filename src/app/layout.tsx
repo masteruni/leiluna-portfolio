@@ -12,6 +12,7 @@ import "./globals.css";
 import "./styles/loader.css";
 import "./styles/hero.css";
 import "./styles/work.css";
+import "./styles/stories.css";
 import "./styles/library.css";
 import "./styles/viewer.css";
 import "./styles/story.css";

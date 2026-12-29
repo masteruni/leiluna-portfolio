@@ -1,21 +1,11 @@
-/* Selected work, Recent work and the case-study pages. Plain CSS (loaded after globals.css); the colours are the variables in globals.css. */
+/* Recent work, the case-study pages and the parts of a story that other pages share (/hire). Selected work itself is in
+   stories.css. Plain CSS (loaded after globals.css); the colours are the variables in globals.css. */
 
-/* ── Case-study scenes (SelectedWork.tsx) ─────────────────────
+/* ── A client's story, in the client's own colours ────────────
+   The three ways to stage one (caseLook.ts), for the top of its page, the link to the next one and the pages for employers.
    Sizes are in cqw (a share of the scene's own width), so a scene keeps its composition at any size.
    --c1 is the client's bright colour, --c2 their dark one (`palette` in src/content/projects.ts). */
-.work-scene {
-  position: relative;
-  container: scene / inline-size;
-  overflow: hidden;
-  border-radius: var(--r-card);
-  color: var(--paper);
-}
-.work-scene-link { position: relative; display: grid; padding: 1.5rem 1.25rem 0; }
-.work-scene-link > * { min-width: 0; }
-.work-scene .title-inner { margin-top: 0.9rem; font-size: min(11cqw, 3rem); } /* (.title-inner, in shares of the scene) */
-.work-title-line { display: block; }
 .work-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.9375rem; }
-.work-summary { font-size: 1.0625rem; line-height: 1.55; text-wrap: balance; overflow-wrap: break-word; }
 /* (side by side, and under each other where a visitor's own letter spacing makes them too wide for that) */
 .work-figures { display: flex; flex-wrap: wrap; gap: 2.25rem; }
 .work-figure { display: flex; flex: 1 1 6rem; flex-direction: column-reverse; justify-content: flex-end; max-width: max-content; }
@@ -42,12 +32,12 @@
 .work-screen { position: relative; perspective: 1100px; }
 .work-screen-face { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r-card); background: var(--c2); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14); }
 
-/* The keyboard's ring goes around the whole scene or room its link lies over, in the page's own accent, not the scene's. */
-#work, .work-page { --ring: var(--accent); }
+/* The keyboard's ring goes around the whole room its link lies over, in the page's own accent, not the client's. */
+.work-page { --ring: var(--accent); }
 .work-next:focus-visible, .case-film:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
 @supports selector(:has(a)) { /* (an older browser keeps the link's own ring) */
-  .work-scene:has(.work-scene-link:focus-visible), .case-room:has(.case-room-film:focus-visible) { outline: 3px solid var(--ring); outline-offset: 3px; }
-  .work-scene-link:focus-visible, .case-room-film:focus-visible { outline: none; }
+  .case-room:has(.case-room-film:focus-visible) { outline: 3px solid var(--ring); outline-offset: 3px; }
+  .case-room-film:focus-visible { outline: none; }
 }
 
 /* 1. staged on the client's brand artwork */
@@ -55,12 +45,9 @@
 .work-wings-art { position: absolute; inset: 0; opacity: 0.62; }
 .work-wings-art img { object-fit: cover; object-position: 50% 46%; }
 .work-wings-shade { position: absolute; inset: 0; background: linear-gradient(to top, var(--ink) 30%, transparent 75%); }
-.work-wings .work-summary { margin-top: 1rem; }
-.work-wings .work-count { margin-top: 3rem; }
 .work-lead { display: flex; flex-shrink: 0; flex-direction: column-reverse; justify-content: flex-end; }
 .work-lead dd { margin-left: -0.05em; font-family: var(--font-display); font-weight: 700; font-size: 36cqw; line-height: 0.8; letter-spacing: -0.045em; overflow-wrap: anywhere; }
 .work-lead dt { margin-top: 1rem; font-size: 1.125rem; }
-.work-wings .work-figures { margin-top: 1.75rem; }
 .work-wings .work-cta { margin-top: 2rem; }
 .work-wings .work-screen { margin-top: 2.5rem; aspect-ratio: 941 / 1300; }
 .work-wings .work-screen-face { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
@@ -68,8 +55,6 @@
 /* 2. drawn to scale on the client's bright colour */
 .work-scale { --ink: var(--c1); --paper: #04070d; background: var(--c1); }
 .work-scale .work-disc { margin-top: 2.25rem; width: min(75cqw, 100cqw - 6rem, 80svh); } /* (its dot's words stand beside it) */
-.work-scale .work-side { margin-top: 2rem; }
-.work-scale .work-figures { margin-top: 1.75rem; }
 .work-scale .work-cta { margin-top: 2rem; }
 .work-scale .work-screen { margin-top: 2.5rem; aspect-ratio: 941 / 1250; }
 .work-scale .work-screen-face { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
@@ -77,49 +62,18 @@
 /* 3. the pieces themselves, on the client's dark colour (FilmWall.tsx): one giant, the others beside it in columns that run
    off the edges */
 .work-films.night { --ink: color-mix(in oklab, var(--c2) 60%, #04030a); background: var(--ink); }
-.work-films .work-scene-link { grid-template-columns: minmax(0, 1fr); }
-.work-films .work-summary { margin-top: 1rem; }
-.work-films .work-cta { margin-top: 1.75rem; }
 .work-wall { --wall-first: 60cqw; --wall-other: 40cqw; --wall-gap: 3cqw; display: grid; grid-template-columns: var(--wall-first) var(--wall-other); gap: var(--wall-gap); height: 104cqw; margin-top: 2.5rem; }
 .work-wall-column { display: flex; flex-direction: column; gap: var(--wall-gap); }
 .work-wall-column > * { flex-shrink: 0; }
 .work-wall-column + .work-wall-column { display: none; }
 
-@media (hover: hover) and (pointer: fine) {
-  .work-scene:hover .work-cta { background: var(--brand); color: var(--on-brand); }
-}
-
-/* (a story without a picture of the client's page ends with its button) */
-@container (max-width: 699.98px) { .work-scene-link > :is(.work-count, .work-side):last-child { padding-bottom: 1.5rem; } }
-
-/* in between (a tablet held upright): the client's screen stays phone-sized, and under the disc it stands beside the words */
-@container (min-width: 560px) {
-  .work-scene .work-screen { width: 24rem; }
-  .work-scale .work-scene-link { grid-template-columns: 1fr 42cqw; column-gap: 5cqw; }
-  .work-scale .work-head, .work-scale .work-disc { grid-column: 1 / -1; }
-  .work-scale .work-side { align-self: end; margin: 0 0 2.5rem; }
-  .work-scale .work-scene-link > .work-screen { width: auto; }
-}
 @container (min-width: 700px) {
-  .work-wings .work-scene-link { grid-template: "head screen" auto "count screen" 1fr / 1fr 29cqw; column-gap: 3cqw; }
-  .work-wings .work-head { grid-area: head; position: relative; z-index: 1; } /* (over the plate Windows' high contrast puts behind the big number) */
-  .work-scene .title-inner { font-size: 6.5cqw; }
-  .work-wings .work-summary { max-width: max(37cqw, 21rem); margin-top: 1.6cqw; }
-  .work-wings .work-count { grid-area: count; display: grid; align-content: end; margin-top: 3cqw; padding-bottom: 3.6cqw; }
   .work-lead dd { font-size: 21.5cqw; }
-  .work-tally { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 3cqw; }
-  .work-wings .work-figures { flex: 1 1 0; flex-direction: column; gap: 1.6cqw; margin-top: 0; }
-  .work-wings .work-scene-link > .work-screen { grid-area: screen; width: auto; align-self: end; margin: 2cqw 0 0; aspect-ratio: 941 / 1600; }
-  .work-scene-link { padding: 3.4cqw 4cqw 0; }
   .work-figure dd { font-size: 4.6cqw; }
   /* the artwork spreads its wings behind the title, dimmed where the words are. (No wider than the file is sharp at, so its
      sides fade out under the shade: one gradient, not two, as this area is redrawn at every step of a pinch-zoom.) */
   .work-wings-art { inset: auto; left: 12cqw; top: -24cqw; width: 64cqw; aspect-ratio: 941 / 1672; opacity: 0.8; }
   .work-wings-shade { background: linear-gradient(90deg in srgb, var(--ink) 14%, color-mix(in srgb, var(--ink) 55%, transparent) 40%, color-mix(in srgb, var(--ink) 20%, transparent) 58%, var(--ink) 76%); }
-  .work-films .work-scene-link { grid-template-columns: 33cqw auto; column-gap: 1cqw; padding: 0 0 0 4cqw; }
-  .work-films .work-head { display: flex; flex-direction: column; padding-block: 3.6cqw; }
-  .work-films .work-summary { max-width: 28cqw; margin-block: 1.8cqw 1.5rem; }
-  .work-films .work-cta { margin-top: auto; }
   .work-wall { --wall-first: 25cqw; --wall-other: 15.5cqw; --wall-gap: 1.2cqw; grid-template-columns: var(--wall-first) var(--wall-other) var(--wall-other); height: auto; margin-block: 3.6cqw; }
   /* (centred on the giant one, and no taller than it as far as the layout knows) */
   .work-wall-column { height: 0; min-height: 100%; justify-content: center; }
@@ -128,18 +82,11 @@
   .work-open .work-wall { --wall-first: 42cqw; --wall-other: 27cqw; --wall-gap: 2cqw; height: 72cqw; margin-block: 0; }
   .work-open .work-wall-column { justify-content: flex-start; }
 }
-/* three columns, once a visitor's own text size leaves room for them too (the rem) */
 @container (min-width: 960px) and (min-width: 50rem) {
-  .work-meta, .work-summary { font-size: max(1rem, 1.3cqw); }
+  .work-meta { font-size: max(1rem, 1.3cqw); }
   .work-figure dt { font-size: max(0.875rem, 1.1cqw); }
-  .work-scale .work-scene-link { grid-template: "head head head" auto "disc side screen" 1fr / 43cqw 1fr 25cqw; column-gap: 3cqw; }
-  .work-scale .work-head { grid-area: head; }
-  .work-scale .work-title-line { display: inline; }
   .work-scale .work-disc { grid-area: disc; width: 100%; margin: 3cqw 0 4cqw; }
-  .work-scale .work-side { grid-area: side; align-self: end; margin: 0 0 4cqw; }
-  .work-scale .work-figures { flex-direction: column; gap: 1.4cqw; margin-top: 2cqw; }
   .work-scale .work-cta { margin-top: 2.2cqw; }
-  .work-scale .work-scene-link > .work-screen { grid-area: screen; width: auto; align-self: end; margin: 3cqw 0 0; aspect-ratio: 941 / 1590; }
 }
 
 /* A figure drawn to scale (ScaleDisc.tsx): --dot is the small dot's width as a share of the disc's. */
@@ -169,8 +116,6 @@
     .work-disc-dot { font-size: min(1.0625rem, 10cqw); }
   }
 }
-/* (further up the disc where words stand beside it. The disc is a container too, so this asks the scene by name.) */
-@container scene (min-width: 960px) and (min-width: 50rem) { .work-disc-dot { left: 80%; top: 4.5%; } }
 
 /* ── Recent work (RecentWork.tsx) ─────────────────────────────
    A row of films standing on one line, tall and a little less tall by turns, with their captions level beneath.
@@ -227,7 +172,7 @@
 }
 
 /* ── Case-study pages (app/work/[slug]/page.tsx, components/case) ──
-   The opening is the homepage scene grown to a full screen: same colours, same artwork, same client screen or films. */
+   The opening is the client's story grown to a full screen: their colours, their artwork, their own screen or films. */
 .work-open { position: relative; container-type: inline-size; overflow: hidden; color: var(--paper); }
 .work-open-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-top: 6.5rem; }
 .work-open-words { display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; }

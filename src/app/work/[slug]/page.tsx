@@ -67,7 +67,7 @@ function LivePage({ url, className }: { url: string; className?: string }) {
   );
 }
 
-// The opening: the project's homepage scene, grown to a full screen. All of its entrance runs in CSS, so it shows the moment
+// The opening: the client's story, grown to a full screen. All of its entrance runs in CSS, so it shows the moment
 // the page arrives, not after the scripts load. The title rises line by line on its own; what's around it only fades in, so
 // the words never move twice.
 function Opening({ project, page }: { project: Project; page?: string }) {
@@ -108,7 +108,7 @@ function Opening({ project, page }: { project: Project; page?: string }) {
           </div>
         </div>
 
-        {/* The cover arrives by morphing out of the scene on the homepage (same view-transition name there), so it isn't
+        {/* The cover arrives by morphing out of the story on the homepage (same view-transition name there), so it isn't
             faded in like the text around it. */}
         {films.length > 0 ? (
           <FilmWall open list={films.map((f) => f.piece)} name={project.slug} />

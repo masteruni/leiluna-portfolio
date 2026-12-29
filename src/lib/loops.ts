@@ -1,7 +1,8 @@
 // Decides which silent preview loops play. A tablet or phone can only decode a few videos at a time without dropping
 // frames, and nobody watches nine at once: the ones nearest the middle of the screen play, the rest show their poster.
 // All of them hold while the page is being zoomed (data-zoomed), while a layer is open over it (data-overlay), while
-// the visitor has paused the motion (data-still) and in a background tab. Used by LoopVideo.
+// the visitor has paused the motion (data-still) and in a background tab. One inside something the visitor holds or has
+// paused (data-held, data-pressed: the stories) waits for that: recheckLoops() after it changes. Used by LoopVideo.
 type Loop = { box: Element; video: HTMLVideoElement; seen: number };
 
 // Whether to go easy on this visitor's connection: they've asked for less data, or it's slow. Previews stay stills then,
@@ -28,7 +29,7 @@ function choose() {
     const r = l.box.getBoundingClientRect();
     return Math.abs(r.top + r.height / 2 - middle);
   };
-  const near = held() ? [] : [...loops].filter((l) => l.seen >= 0.45);
+  const near = held() ? [] : [...loops].filter((l) => l.seen >= 0.45 && !l.box.closest("[data-held], [data-pressed]"));
   const cap = near.length ? most() : 0;
   const on = new Set(near.length > cap ? near.map((l) => [off(l), l] as const).sort((a, b) => a[0] - b[0]).slice(0, cap).map(([, l]) => l) : near);
   for (const l of loops) {
@@ -39,6 +40,10 @@ function choose() {
 // (at most every 150ms: scrolling only changes the choice when more loops are in view than may play)
 const later = () => {
   timer ||= window.setTimeout(choose, 150);
+};
+
+export const recheckLoops = () => {
+  if (loops.size) choose();
 };
 
 export function addLoop(box: Element, video: HTMLVideoElement) {

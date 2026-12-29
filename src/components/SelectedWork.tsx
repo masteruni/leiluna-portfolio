@@ -2,157 +2,165 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useSpring } from "motion/react";
+import { Pause, Play } from "lucide-react";
 import { ViewTransition } from "react";
-import { projects, workIntro, type Project } from "@/content/projects";
 import { openOrbitCheck } from "@/lib/orbitCheck";
 import { useStill } from "@/lib/still";
 import { track } from "@/lib/track";
-import { caseLook, titleLines } from "./caseLook";
-import { FilmWall } from "./FilmWall";
-import { ScaleDisc } from "./ScaleDisc";
+import { Mark } from "./Mark";
 import { SectionHead } from "./SectionHead";
 import { StartLink } from "./StartLink";
+import { SlideArt } from "./stories/SlideArt";
+import { stories } from "./stories/slides";
+import { useStories } from "./stories/useStories";
 import { ArrowCircle, buttonClass } from "./ui";
 
-const tiltSpring = { stiffness: 160, damping: 18, mass: 0.6 };
+const count = stories.length;
 
-// One client's story as a full-width scene in the client's own colours: the whole scene is the link. There are three
-// stagings (see caseLook.ts), so no two stories look like the same card twice. With a mouse, the client's screen tilts
-// toward the pointer, like a phone in the hand.
-function Scene({ p }: { p: Project }) {
-  const still = useStill();
-  const { scene, lead, rest, ratio, art, films, colors } = caseLook(p);
-  const rotateX = useSpring(0, tiltSpring);
-  const rotateY = useSpring(0, tiltSpring);
-
-  const follow = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== "mouse" || still) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    rotateY.set(((e.clientX - r.left) / r.width - 0.5) * 14);
-    rotateX.set((0.5 - (e.clientY - r.top) / r.height) * 10);
-  };
-  const settle = () => {
-    rotateX.set(0);
-    rotateY.set(0);
-  };
-
-  const summary = <p className="work-summary">{p.summary}</p>;
-  const figures = rest.length > 0 && (
-    <dl className="work-figures">
-      {rest.map((m) => (
-        <div key={m.label} className="work-figure">
-          <dt>{m.label}</dt>
-          <dd>{m.value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-  const cta = (
-    <span className="work-cta">
-      {films.length ? "See them all" : "View case study"}
-      <ArrowCircle size="sm" className="work-cta-arrow" />
-    </span>
-  );
-
-  return (
-    <article onPointerMove={follow} onPointerLeave={settle} style={colors} className={`work-scene group ${scene}`}>
-      {art && (
-        <>
-          <div className="work-wings-art">
-            <Image src={art} alt="" fill sizes="(min-width: 700px) 60vw, 130vw" />
-          </div>
-          <div aria-hidden className="work-wings-shade" />
-        </>
-      )}
-      {/* `prefetch`: the whole case study is fetched while its scene is on screen, so it opens at once */}
-      <Link href={`/work/${p.slug}`} prefetch className="work-scene-link">
-        <div className="work-head">
-          <p className="work-meta">
-            <span className="font-medium">{p.client}</span>
-            {p.year && <span>{p.year}</span>}
-          </p>
-          <h3 className="title-inner">
-            {titleLines(p.title).map((line) => (
-              // (one string, or a screen reader runs the lines into each other: "views ona 3.8K page")
-              <span key={line} className="work-title-line">{`${line} `}</span>
-            ))}
-          </h3>
-          {(films.length > 0 || !ratio) && summary}
-          {films.length > 0 && cta}
-        </div>
-        {films.length > 0 ? (
-          <FilmWall list={films.map((f) => f.piece)} name={p.slug} />
-        ) : ratio && lead ? (
-          <>
-            <ScaleDisc value={lead.value} ratio={ratio} label={lead.label} />
-            <div className="work-side">
-              {summary}
-              {figures}
-              {cta}
-            </div>
-          </>
-        ) : (
-          <div className="work-count">
-            <div className="work-tally">
-              {lead && (
-                <dl className="work-lead">
-                  <dt>{lead.label}</dt>
-                  <dd>{lead.value}</dd>
-                </dl>
-              )}
-              {figures}
-            </div>
-            {cta}
-          </div>
-        )}
-        {p.cover && !films.length && (
-          // Shares its name with the case study's own cover, so opening the case study morphs this screen into that one
-          // instead of cutting to a new page.
-          <ViewTransition name={`cover-${p.slug}`} share="cover-morph" default="none">
-            <div className="work-screen">
-              <motion.div style={{ rotateX, rotateY }} className="work-screen-face">
-                <Image src={p.cover} alt={`${p.client} on Instagram`} fill sizes="(min-width: 900px) 30vw, 90vw" className="object-cover object-top" />
-              </motion.div>
-            </div>
-          </ViewTransition>
-        )}
-      </Link>
-    </article>
-  );
+// The client's round picture in its ring.
+function Face({ src, size }: { src?: string; size: number }) {
+  return <span className="stories-ring">{src && <Image src={src} alt="" width={size} height={size} />}</span>;
 }
 
+// The case studies as the stories on Instagram, the place the work was made for: a circle for every client, and their work
+// in a tall card that plays by itself, slide after slide, then on to the next client. A tap goes on, one at the left goes
+// back, a finger held on it holds it, a swipe changes client. The next and the last client wait at its sides, and the
+// words belong to the one in the middle. Styles in stories.css, slides in stories/slides.ts.
+//
+// The bar at the top of a card is the clock: when its animation ends, the next slide comes. So whatever pauses that
+// animation (stories.css: a zoom, a layer over the page, a hand on it, the pointer on the words) pauses the story, to the
+// moment. With motion paused or reduced nothing plays by itself, and the taps still work.
 export function SelectedWork() {
+  const still = useStill();
+  const { view, place, live, said, playing, full, auto, toggle, open, tap, peek, hands } = useStories();
+  const { now, at, turn } = place;
+
   return (
-    <section id="work" className="section relative px-0!">
-      <div className="mx-auto box-content max-w-7xl px-5 sm:px-10">
-        <SectionHead id="work" lines={["Stories we put", "in orbit."]} wide>
-          {workIntro}
-        </SectionHead>
-      </div>
+    <section id="work" className="section relative" aria-labelledby="work-title">
+      <div className="mx-auto max-w-7xl">
+        <div className="stories">
+          <div className="stories-head">
+            <SectionHead id="work" titleId="work-title" lines={["Stories we", "put in orbit."]} />
+            <div className="stories-clients">
+              {stories.map(({ p, face }, i) => (
+                <button key={p.slug} type="button" aria-label={p.client} aria-pressed={i === now} onClick={() => open(i)} className="stories-client">
+                  <Face src={face} size={72} />
+                  {p.short ?? p.client}
+                </button>
+              ))}
+              <StartLink from="work" className="stories-client stories-you">
+                <span className="stories-ring">
+                  <Mark width={48} height={48} />
+                  <i aria-hidden>+</i>
+                </span>
+                <span>
+                  Your story<span className="sr-only"> goes here next: start a project</span>
+                </span>
+              </StartLink>
+            </div>
+          </div>
 
-      {/* wider than the text column: each scene runs almost to the edges of the screen */}
-      <div className="section-body mx-auto flex max-w-[100rem] flex-col gap-4 px-2 sm:gap-6 sm:px-5">
-        {projects.map((p) => (
-          <Scene key={p.slug} p={p} />
-        ))}
-      </div>
+          <div
+            ref={view}
+            role="group"
+            aria-roledescription="carousel"
+            aria-label="Client stories"
+            data-live={(live && !still) || undefined}
+            data-held={!playing || undefined}
+            className="stories-view"
+            {...hands}
+          >
+            {stories.map(({ p, slides, face, colors }, i) => {
+              const from = (i - now + count) % count;
+              const side = from === 0 ? "middle" : from === 1 ? "right" : from === count - 1 ? "left" : "away";
+              const middle = side === "middle";
+              return (
+                <article key={p.slug} aria-label={`${p.client}, ${at[i] + 1} of ${slides.length}`} aria-hidden={!middle || undefined} data-side={side} style={colors} className="stories-card">
+                  {/* Shares its name with the top of the case study, so opening that morphs this card into it. */}
+                  <ViewTransition name={`cover-${p.slug}`} share="cover-morph" default="none">
+                    <div className="stories-slides">
+                      {slides.map((s, k) => (
+                        // (a client at the side only needs the slide it's on; the rest are fetched once it's in the middle)
+                        <div key={k} data-on={k === at[i] || undefined} data-kind={s.kind} className="stories-slide">
+                          {(middle || k === at[i]) && <SlideArt s={s} on={middle && live && k === at[i]} />}
+                        </div>
+                      ))}
+                    </div>
+                  </ViewTransition>
+                  <div aria-hidden className="stories-bars">
+                    {slides.map((_, k) => (
+                      <span key={k} data-done={k < at[i] || undefined}>
+                        {middle && k === at[i] && <b key={turn} data-full={full || still || undefined} data-film={slides[k].kind === "piece" || undefined} onAnimationEnd={auto} />}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="stories-by">
+                    {face && <Image src={face} alt="" width={32} height={32} />}
+                    {p.client}
+                  </p>
+                  {/* (for the mouse and fingers: the circles do the same for the keyboard and screen readers) */}
+                  {!middle && (
+                    <button type="button" tabIndex={-1} onClick={peek(i)} className="stories-peek">
+                      <Face src={face} size={104} />
+                      <span>{p.client}</span>
+                    </button>
+                  )}
+                </article>
+              );
+            })}
+            {/* One set, over whichever card is in the middle, so the keyboard keeps its place as the clients change. */}
+            <div className="stories-controls">
+              <button type="button" aria-label="Back" onClick={tap(-1)} className="stories-tap" />
+              <button type="button" aria-label="Next" onClick={tap(1)} className="stories-tap stories-tap-next" />
+              {!still && (
+                <button type="button" aria-label={playing ? "Pause" : "Play"} onClick={toggle} className="stories-pause">
+                  {playing ? <Pause aria-hidden size={22} fill="currentColor" strokeWidth={0} /> : <Play aria-hidden size={22} fill="currentColor" strokeWidth={0} />}
+                </button>
+              )}
+            </div>
+          </div>
+          <p aria-live="polite" className="sr-only">
+            {said}
+          </p>
 
-      <div className="mx-auto mt-6 box-content max-w-7xl px-5 sm:px-10">
-        <StartLink from="work" className="group flex items-center justify-between gap-6 border-b border-line py-10 sm:py-14">
-          <span className="title-inner">Your story goes here next.</span>
-          <ArrowCircle size="lg" tone="outline" />
-        </StartLink>
+          <div className="stories-words">
+            {stories.map(({ p, figures, cta }, i) => (
+              <div key={p.slug} data-on={i === now || undefined} className="stories-text">
+                <h3>
+                  <span className="sr-only">{p.client}: </span>
+                  {p.title}
+                </h3>
+                <p>{p.summary}</p>
+                {figures.length > 0 && (
+                  <dl className="stories-figures">
+                    {figures.map((m) => (
+                      <div key={m.label}>
+                        <dt>{m.label}</dt>
+                        <dd>{m.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {/* `prefetch`: the whole case study is fetched while the stories are on screen, so it opens at once */}
+                <Link href={`/work/${p.slug}`} prefetch className="work-cta group">
+                  {cta}
+                  <span className="sr-only">: {p.client}</span>
+                  <ArrowCircle size="sm" className="work-cta-arrow" />
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
 
-        <div className="mt-6 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-lg text-balance text-paper/80">Want this for your brand? Get 3 fixes for your Instagram within 48 hours, free.</p>
+        <div className="stories-foot">
+          <p>Want this for your brand? Get 3 fixes for your Instagram within 48 hours, free.</p>
           <button
             type="button"
             onClick={() => {
               track("Free audit", { from: "work" });
               openOrbitCheck();
             }}
-            className={buttonClass("primary", "lg", "min-h-13 shrink-0 px-7 text-base!")}
+            className={buttonClass("outline", "lg", "shrink-0 border-paper/40 text-base! text-paper")}
           >
             Get your free audit
           </button>

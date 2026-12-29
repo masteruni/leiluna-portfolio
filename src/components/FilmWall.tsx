@@ -15,7 +15,7 @@ const widths = {
 };
 
 // The pieces made for one client, hung as one wall (work.css): the first giant, the others beside it in two columns that
-// run off the edges. It's the picture of the story, on its homepage scene and at the top of its page, so screen readers
+// run off the edges. It's the picture of the story, at the top of its page and on the pages for employers, so screen readers
 // and the keyboard skip it: the words are beside it, and the page lists every piece below. `open`: a press plays the film.
 // The giant one keeps its name from one page to the next, so opening the story carries it over instead of cutting.
 export function FilmWall({ list, name, open = false }: { list: Piece[]; name: string; open?: boolean }) {

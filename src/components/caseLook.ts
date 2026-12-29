@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { Project } from "@/content/projects";
 import { clientPieces } from "@/content/recent";
 
-// How a case study is staged, read from its own content in src/content/projects.ts, so its homepage scene and its
+// How a case study is staged, read from its own content in src/content/projects.ts, so its homepage story and its
 // page always match:
 //   - "films": a client whose story is the work itself: the pieces, hung as a wall (FilmWall.tsx). (Without any of them
 //     left in recent.ts it's told like the others.)

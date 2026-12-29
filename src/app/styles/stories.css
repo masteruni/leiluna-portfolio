@@ -1,0 +1,148 @@
+/* Selected work: the case studies as Instagram stories (SelectedWork.tsx, components/stories). Plain CSS, loaded after
+   globals.css. --h is the height of the card in the middle, and what stands on a card is sized in shares of it; --c1 is the
+   client's bright colour, --c2 their dark one (`palette` in src/content/projects.ts). */
+#work { --ring: var(--accent); }
+.stories { --h: min(31rem, 132vw); --w: calc(var(--h) * 9 / 16); display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.stories .title-section { font-size: min(9vw, 3rem); }
+.stories .title-section > span > span { display: inline-block; margin-right: 0.155em; vertical-align: top; }
+
+/* ── The clients, as circles ── */
+.stories-clients { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; margin-top: 1.5rem; }
+.stories-client { display: grid; justify-items: center; gap: 0.45rem; font-size: clamp(0.8125rem, 3.9vw, 0.9375rem); line-height: 1.3; color: color-mix(in srgb, var(--paper) 72%, transparent); transition: color 0.2s ease; }
+.stories-client[aria-pressed="true"] { color: var(--paper); font-weight: 500; }
+.stories-ring { position: relative; display: block; width: min(4.5rem, 18.5vw); aspect-ratio: 1; padding: 3px; border-radius: 50%; background: color-mix(in srgb, var(--paper) 30%, transparent); }
+.stories-ring > img { width: 100%; height: 100%; border: 3px solid var(--ink); border-radius: 50%; background: var(--ink); object-fit: cover; }
+.stories-client[aria-pressed="true"] > .stories-ring { background: conic-gradient(from 210deg, var(--brand-3), var(--brand) 35%, var(--brand-2) 60%, var(--brand) 80%, var(--brand-3)); }
+.stories-you > .stories-ring { background: var(--ink-2); }
+.stories-you > .stories-ring > img { padding: 0.8rem; border: 0; background: none; object-fit: contain; }
+.stories-you i { position: absolute; right: -0.15rem; bottom: -0.15rem; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border: 3px solid var(--ink); border-radius: 50%; background: var(--brand); color: var(--on-brand); font: 700 1.05rem/1 var(--font-display); }
+
+/* ── The cards ── */
+/* (across the whole screen on a phone. Sideways strokes are ours, the rest of the gestures are the browser's.) */
+.stories-view { position: relative; height: var(--h); margin-inline: -1.25rem; overflow: hidden; }
+.stories-view, .stories-view button { touch-action: pan-y pinch-zoom; }
+.stories-card, .stories-controls { position: absolute; top: 0; left: calc(50% - var(--w) / 2); width: var(--w); height: 100%; }
+.stories-card { border-radius: 1.25rem; background: #0e0d11; color: #f6f2ef; transition: transform 0.6s var(--ease-out); }
+.stories-card[data-side="middle"] { z-index: 2; }
+.stories-card[data-side="left"] { transform: translateX(-82.5%) scale(0.58); }
+.stories-card[data-side="right"] { transform: translateX(82.5%) scale(0.58); }
+.stories-card[data-side="away"] { transform: scale(0.5); visibility: hidden; }
+.stories-slides { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.stories-slide { position: absolute; inset: 0; visibility: hidden; }
+.stories-slide[data-on] { visibility: inherit; }
+/* (so the name and the bars read on any picture, a white one too) */
+.stories-slide::after { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 7rem; background: linear-gradient(rgb(5 5 6 / 0.74), rgb(5 5 6 / 0.56) 48%, transparent); }
+.stories-slide[data-kind="scale"]::after { background: linear-gradient(var(--c2), color-mix(in srgb, var(--c2) 74%, transparent) 50%, transparent); }
+.stories-slide:is([data-kind="picture"], [data-kind="reels"])::after { content: none; }
+/* (a hairline, so a dark card keeps its edge on the dark page) */
+.stories-card::before { content: ""; position: absolute; z-index: 3; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13); pointer-events: none; }
+
+/* the client's own page, under their name */
+.stories-picture { position: absolute; inset: 4.25rem 0 auto; height: 100%; }
+/* a number over the client's artwork */
+.stories-number { position: absolute; inset: 0; background: #020308; }
+.stories-number > img { height: 78%; object-fit: cover; object-position: 50% 40%; }
+.stories-number > p { position: absolute; inset: auto 1.1rem 9%; }
+.stories-number b { display: block; margin-left: -0.05em; font-size: calc(var(--h) * 0.205); font-weight: 700; line-height: 0.95; letter-spacing: -0.055em; }
+.stories-number span { font-size: calc(var(--h) * 0.036); }
+/* a number drawn to scale */
+.stories-scale { position: absolute; inset: 0; background: var(--c1); color: #04070d; }
+.stories-disc { position: absolute; left: -9%; top: 17%; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 118%; aspect-ratio: 1; border-radius: 50%; background: var(--c2); color: #f6f2ef; text-align: center; }
+.stories-disc b { font-size: calc(var(--h) * 0.19); font-weight: 700; line-height: 1; letter-spacing: -0.05em; }
+.stories-disc span { width: 48%; margin-top: 0.4rem; font-size: calc(var(--h) * 0.034); line-height: 1.25; text-wrap: balance; }
+.stories-dot { position: absolute; left: 1.1rem; bottom: 4.5%; display: flex; align-items: center; gap: 0.6rem; font-size: calc(var(--h) * 0.032); font-weight: 500; }
+.stories-dot::before { content: ""; flex-shrink: 0; width: calc(var(--w) * 1.18 * var(--dot)); aspect-ratio: 1; border-radius: 50%; background: var(--c2); }
+/* the best reels, by the first words of their captions */
+.stories-reels { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--h) * 0.15) 1.1rem 1.4rem; background: color-mix(in oklab, var(--c2) 45%, #020308); }
+.stories-reels li { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; padding-block: calc(var(--h) * 0.0135); border-bottom: 1px solid rgb(246 242 239 / 0.16); font-size: calc(var(--h) * 0.0275); line-height: 1.25; }
+.stories-reels b { flex-shrink: 0; color: var(--c1); font-size: 1.15em; font-weight: 600; }
+.stories-reels > p { font-size: max(0.75rem, var(--h) * 0.0235); line-height: 1.4; color: rgb(246 242 239 / 0.8); }
+
+/* ── What lies on a card ── */
+.stories-bars { position: absolute; z-index: 2; inset: 0.8rem 0.8rem auto; display: flex; gap: 4px; }
+.stories-bars > span { flex: 1; height: 3px; border-radius: 9px; overflow: hidden; background: rgb(255 255 255 / 0.4); }
+.stories-bars > [data-done] { background: #fff; }
+.stories-bars b { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
+/* The clock. (A film gets a little longer.) It holds, to the moment, for a hand on the card, the pause button, a zoom, a
+   layer over the page, a pointer on the words, and a keyboard anywhere in here; off screen it holds too. */
+@keyframes stories-clock { to { transform: none; } }
+[data-live] .stories-bars b { animation: stories-clock 5s linear forwards; }
+[data-live] .stories-bars b[data-film] { animation-duration: 7s; }
+:is([data-held], [data-pressed], [data-away]) > .stories-card .stories-bars b { animation-play-state: paused; }
+:is([data-zoomed], [data-overlay]) .stories-bars b { animation-play-state: paused; }
+@media (hover: hover) { .stories:has(.stories-words:hover) .stories-bars b { animation-play-state: paused; } }
+.stories:has(:focus-visible) .stories-bars b { animation-play-state: paused; }
+.stories-bars b[data-full] { animation: none !important; transform: none; }
+.stories-by { position: absolute; z-index: 2; inset: 1.5rem 3.4rem auto 0.9rem; display: flex; align-items: center; gap: 0.6rem; min-height: 2rem; font-size: 0.9375rem; font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; }
+.stories-by > img { flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 50%; }
+.stories-controls { z-index: 3; color: #f6f2ef; }
+.stories-tap { position: absolute; inset: 0 64% 0 0; }
+.stories-tap-next { inset: 0 0 0 36%; }
+.stories-pause { position: absolute; top: 1.1rem; right: 0.4rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; }
+/* (a ring that shows on any picture) */
+.stories-tap:focus-visible { border-radius: 1.25rem; outline: 3px solid #fff; outline-offset: -4px; box-shadow: inset 0 0 0 7px #050506; }
+.stories-pause:focus-visible { outline: 3px solid #fff; outline-offset: -3px; background: #050506; }
+.stories-peek { position: absolute; z-index: 4; inset: 0; border-radius: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem; padding: 1rem; background: rgb(5 5 6 / 0.74); font-size: calc(var(--h) * 0.044); font-weight: 500; line-height: 1.15; transition: background-color 0.3s ease; }
+.stories-peek > .stories-ring { width: calc(var(--h) * 0.18); padding: 4px; background: var(--brand); }
+.stories-peek img { border: 4px solid #050506; }
+.stories-card:not([data-side="middle"]) :is(.stories-bars, .stories-by) { visibility: hidden; }
+
+/* ── The words of the client in the middle ── */
+/* All of them share one place, as tall as the longest, so nothing below moves as the clients change. */
+.stories-words { display: grid; }
+.stories-text { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; align-content: start; justify-items: start; gap: 1rem; visibility: hidden; opacity: 0; transition: opacity 0.3s ease; }
+.stories-text[data-on] { visibility: visible; opacity: 1; }
+.stories-words h3 { font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.035em; }
+.stories-words p { font-size: 1.0625rem; line-height: 1.5; color: color-mix(in srgb, var(--paper) 80%, transparent); }
+.stories-figures { display: flex; flex-wrap: wrap; gap: 1rem 1.6rem; }
+.stories-figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.stories-figures dt { margin-top: 0.35rem; font-size: 0.9375rem; line-height: 1.3; color: color-mix(in srgb, var(--paper) 78%, transparent); }
+.stories-figures dd { font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1; letter-spacing: -0.035em; }
+.stories-words .work-cta { margin-top: 0.25rem; }
+.stories-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; margin-top: 2.5rem; }
+.stories-foot > p { font-size: 1.0625rem; line-height: 1.5; color: color-mix(in srgb, var(--paper) 80%, transparent); }
+
+@media (hover: hover) and (pointer: fine) {
+  .stories-client:hover { color: var(--paper); }
+  .stories-peek:hover { background: rgb(5 5 6 / 0.58); }
+  .stories-words .work-cta:hover { background: var(--brand); color: var(--on-brand); }
+}
+
+@media (min-width: 40rem) {
+  .stories { --h: 36rem; }
+  .stories .title-section { font-size: clamp(3rem, 6.4vw, 3.5rem); }
+  .stories-clients { justify-content: flex-start; gap: 1.5rem; }
+  .stories-view { margin-inline: -2.5rem; }
+  .stories-foot { flex-direction: row; align-items: center; justify-content: space-between; }
+}
+/* the words at the left, the cards at the right, in the middle of each other */
+@media (min-width: 60rem) {
+  .stories { --h: clamp(30rem, 78svh, 39rem); grid-template: ". view" 1fr "head view" auto "words view" auto ". view" 1fr / 27rem minmax(0, 1fr); gap: 0 clamp(2rem, 3.4vw, 3.5rem); }
+  .stories-head { grid-area: head; }
+  .stories-view { grid-area: view; margin-inline: 0; }
+  .stories-words { grid-area: words; margin-top: 1.6rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+  .stories .title-section { font-size: clamp(3rem, 3.9vw, 3.5rem); }
+  .stories .title-section > span > span { display: block; margin-right: 0; }
+  .stories .section-head > .title-section { margin-top: 0.9rem; }
+  .stories-foot { margin-top: 1.75rem; }
+}
+
+/* (a tablet on its side: the whole of it on one screen, or nearly) */
+@media (min-width: 60rem) and (max-height: 48rem) { #work { padding-block: 3.5rem; } .stories-words { margin-top: 1.25rem; padding-top: 1.25rem; } .stories-foot { margin-top: 1.25rem; } }
+
+/* the browser's own high-contrast colours */
+@media (forced-colors: active) {
+  .stories-client[aria-pressed="true"] > .stories-ring, .stories-bars > [data-done], .stories-bars b { background: Highlight; forced-color-adjust: none; }
+  .stories-disc, .stories-dot::before { forced-color-adjust: none; }
+}
+
+/* ── Without JavaScript ── */
+/* nothing can play or change, so every client's first slide stands in a row, and every story's words below */
+@media (scripting: none) {
+  .stories-view { display: flex; gap: 0.75rem; overflow-x: auto; }
+  .stories-card { position: relative; left: auto; flex: none; transform: none !important; }
+  .stories-card:not([data-side="middle"]) .stories-by { visibility: visible; }
+  .stories-peek, .stories-controls, .stories-bars, button.stories-client { display: none; }
+  .stories-words { gap: 2.5rem; }
+  .stories-text { grid-area: auto; visibility: visible; opacity: 1; }
+}

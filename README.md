@@ -9,7 +9,7 @@ Built with Next.js, Tailwind CSS, Motion and Lenis, and deployed on Vercel at [l
 | What | Where |
 | --- | --- |
 | Email, headline, services, stats, the price plans start from, process, founders, questions, testimonials, reply time, `updated` date | `src/content/site.ts` |
-| Case studies (one per client: a scene on the homepage and a page of its own) | `src/content/projects.ts` (pictures go in `public/work/<slug>/`) |
+| Case studies (one per client: a story on the homepage and a page of its own) | `src/content/projects.ts` (pictures go in `public/work/<slug>/`) |
 | Recent work: the newest pieces made for clients | `src/content/recent.ts` (files go in `public/recent/`) |
 | The Library: single reels, videos and graphics by format, kind of work and industry | `src/content/library.ts` (files go in `public/library/`) |
 | The pages for employers (`/hire` and one per role): who leads the role, what they take on, which work is shown | `src/content/hire.ts` (how to add a role is at the top of the file) |
@@ -39,7 +39,7 @@ Every one of these shows its own picture when it's pasted into a chat or a post.
 2. **Hero:** a wall of our own reel covers riding slow arcs over a pink horizon, behind the headline (`src/components/HeroWall.tsx`). It holds still on touch screens.
 3. **Trusted by:** the brands we've worked with, over two rows drifting in opposite directions. Each name leads to what we made for them.
 4. **Recent work:** the newest client films, as a row to swipe. A whole film with its title and client fits on the first screen.
-5. **Selected work:** each case study as a full-width scene in the client's own colours (`src/components/caseLook.ts` picks the staging from what the project has: the client's artwork under a giant number, two numbers drawn to scale, or a wall of their films).
+5. **Selected work:** the case studies as Instagram stories (`src/components/SelectedWork.tsx`). A circle for every client, and their work in a tall card that plays by itself and can be tapped, swiped, held and paused. The slides come from the project's own content (`src/components/stories/slides.ts`): the client's page, their number over their artwork or drawn to scale, our films and pictures, and the list of their best reels.
 6. **Founders:** Mj and Sven side by side, each in front of the moon, with tabs.
 7. **A month with us:** a sample content calendar on paper, for all kinds of brands or for one kind. Pick a day to see its production sheet.
 8. **Services ("five orbits"):** a pinned orbital system around a round window onto a real piece of the service in view, each service ending in "Ask about this". On phones, rows that open.
