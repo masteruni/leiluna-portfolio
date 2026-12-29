@@ -107,7 +107,7 @@ export function OrbitStage({ active, turn, onPick }: { active: number; turn: Mot
       {services.map((s, i) => (
         <OrbitPlanet key={s.id} i={i} active={i === active} turn={turn} onPick={() => onPick(i)} />
       ))}
-      <OrbitWindow active={active} />
+      <OrbitWindow />
     </div>
   );
 }

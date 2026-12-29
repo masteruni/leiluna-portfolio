@@ -18,7 +18,7 @@ import { StartLink } from "./StartLink";
 import { buttonClass } from "./ui";
 
 // The five services. On a computer or a tablet held sideways: one pinned screen where scrolling turns five planets, one
-// per service, round a window onto our work. On a phone, an upright tablet or in a low window: five rows that open.
+// per service, round the studio's mark. On a phone, an upright tablet or in a low window: five rows that open.
 export function Orbits() {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -28,7 +28,7 @@ export function Orbits() {
   const anchor = useAnchor();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   // How far the system has turned, in services. It turns once per service, when that service takes over, and runs on by
-  // itself from there: it never stutters behind a finger or a wheel, and never stops with a planet across the window.
+  // itself from there: it never stutters behind a finger or a wheel, and never stops with a planet across the middle.
   const wanted = useMotionValue(0);
   const turn = useSpring(wanted, { stiffness: 70, damping: 19 });
   useMotionValueEvent(scrollYProgress, "change", (p) => {

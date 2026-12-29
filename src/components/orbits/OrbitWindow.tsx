@@ -1,62 +1,20 @@
-"use client";
-
-import Image from "next/image";
-import { useEffect, useState, type CSSProperties } from "react";
-import { services } from "@/content/site";
-import { LoopVideo } from "../LoopVideo";
 import { Mark } from "../Mark";
-import { ArrowCircle } from "../ui";
-import { examples, isStory, pictureOf, wordsFor } from "./examples";
-import { ExampleLink } from "./ExampleLink";
 
-// The light at the centre of the system: a round window onto a real piece of the service in view, its silent preview
-// playing over its still, half a crescent of shade on the side away from the light. A service without an example
-// has the studio's mark glowing there instead. The window and the few words under the orbits are one link to the piece.
-export function OrbitWindow({ active }: { active: number }) {
-  // One film at a time: the last one keeps playing until its picture has faded, and only then the next one is fetched.
-  const [playing, setPlaying] = useState(active);
-  useEffect(() => {
-    const id = window.setTimeout(() => setPlaying(active), 500);
-    return () => window.clearTimeout(id);
-  }, [active]);
-
-  const { shown } = examples[services[active].id];
-  const x = shown[0];
+// The light at the centre of the system: the studio's own mark on a dusk-pink moon, the same for all five services, with
+// half a crescent of shade on the side away from the light. (No work in here, by the owners' choice: only the logo.)
+export function OrbitWindow() {
   return (
-    <div className="orbit-window">
-      <div aria-hidden className="orbit-glass night">
-        {services.map((s, i) => {
-          const { shown: [e], look } = examples[s.id];
-          const picture = e && pictureOf(e);
-          return (
-            <span key={s.id} className="orbit-view" data-on={i === active || undefined} style={{ "--look": look } as CSSProperties}>
-              {picture ? (
-                <>
-                  <Image src={picture} alt="" fill sizes="24vw" className="object-cover" />
-                  {!isStory(e) && e.preview && i === playing && <LoopVideo src={e.preview} />}
-                </>
-              ) : (
-                <span className="orbit-view-mark">
-                  <Mark width={184} height={192} className="h-auto w-[46%]" />
-                </span>
-              )}
-            </span>
-          );
-        })}
+    <div aria-hidden className="orbit-window">
+      <div className="orbit-glass night">
+        <Mark width={184} height={192} className="h-auto w-[46%]" />
       </div>
       <WindowLight />
-      {x && (
-        <ExampleLink x={x} from={shown} className="orbit-see group">
-          <span data-art aria-hidden className="absolute inset-0 rounded-full" />
-          <Caption key={active} words={wordsFor(x)} />
-        </ExampleLink>
-      )}
     </div>
   );
 }
 
-// The glow round the window, the night side over its picture and its pale rim, in hundredths of its width. The first two are
-// cut to the shapes that show, a ring and a crescent, so there's half as much to draw again when someone zooms in.
+// The glow round the moon, its night side and its pale rim, in hundredths of its width. The first two are cut to the shapes
+// that show, a ring and a crescent, so there's half as much to draw again when someone zooms in.
 function WindowLight() {
   return (
     <svg aria-hidden viewBox="0 0 100 100" className="orbit-light over-night">
@@ -80,18 +38,5 @@ function WindowLight() {
       <path d="M41.3 0.5A50.25 50.25 0 1 0 99.9 56.1A43.1 43.1 0 1 1 41.3 0.5Z" fill="url(#orbit-night)" />
       <circle cx="50" cy="50" r="50" fill="none" stroke="url(#orbit-rim)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
     </svg>
-  );
-}
-
-function Caption({ words: [name, line] }: { words: [string, string] }) {
-  return (
-    <span className="orbit-caption fade-in">
-      <span>
-        <span className="orbit-caption-name">{name}</span>
-        <span className="sr-only">, </span>
-        <span className="orbit-caption-line">{line}</span>
-      </span>
-      <ArrowCircle size="sm" tone="outline" />
-    </span>
   );
 }

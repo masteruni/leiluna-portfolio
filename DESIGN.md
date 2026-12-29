@@ -249,7 +249,7 @@ Soft and round, with no sharp corners anywhere. Every control is a full pill (99
 
 Borders are a single 1px hairline at 10% of the text colour. There are no thick or coloured side borders. Form fields are the exception to the pill: they have no box at all, only a 1px line along the bottom, at 50% of the text colour.
 
-The recurring geometry is the circle and its parts: crescents (the mark, the phase markers), full orbits (services, the scroll indicator), a round window onto real work at the centre of the service orbits and long shallow arcs (the horizon that closes the hero, the curved edges of the paper sections, the moon that rises in the contact section).
+The recurring geometry is the circle and its parts: crescents (the mark, the phase markers), full orbits (services, the scroll indicator), the studio's own mark on a dusk-pink moon at the centre of the service orbits (only the mark: no work, no caption) and long shallow arcs (the horizon that closes the hero, the curved edges of the paper sections, the moon that rises in the contact section).
 
 Wherever the moon itself is shown (the founders, how we work, the services, the menu) it is the same moon: still pictures drawn once by `src/assets/moons/draw.py`, one cratered ground under a light that moves. The contact section's is the same kind of surface seen up close, in Eclipse Pink.
 
