@@ -149,14 +149,16 @@ export const stats: { value: number; suffix: string; label: string; short: strin
 // Clients, for "Trusted by". Add one with { name }, newest first: the name is then set as a signature. To show a logo beside
 // it, put a one-color version, white on a see-through background, in /public/clients/marks/ and name it in `mark`. `logo`
 // is their square profile picture in full color (/public/clients/), for the small round pictures elsewhere on the site.
+// A person without a logo can have a `photo` instead: a square portrait in black and white, 240px, shown in a ring.
 // `short` is an optional shorter name for tight spots.
 // Each name leads to their story, or to a piece made for them (recent.ts); `piece` names one from library.ts instead.
-export const clients: { name: string; short?: string; logo?: string; mark?: string; piece?: string }[] = [
+export const clients: { name: string; short?: string; logo?: string; mark?: string; photo?: string; piece?: string }[] = [
   { name: "Kabogera Beauty", logo: "/clients/kabogera-beauty.webp", mark: "/clients/marks/kabogera-beauty.webp" },
   { name: "MD Raymundo Consulting Services", short: "MD Raymundo", logo: "/clients/md-raymundo.webp", mark: "/clients/marks/md-raymundo.webp" },
   { name: "Business Resilience Mindset", logo: "/clients/business-resilience-mindset-v2.webp", mark: "/clients/marks/business-resilience-mindset-v2.webp" },
   { name: "The AI Edge Daily", logo: "/clients/the-ai-edge-daily.webp", mark: "/clients/marks/the-ai-edge-daily.webp" },
-  { name: "Kellsie Bain", piece: "bk-beauty-week" },
+  // (the photo is a frame of the vlog we edited, from the goodbye at the end)
+  { name: "Kellsie Bain", photo: "/clients/kellsie-bain.webp", piece: "bk-beauty-week" },
 ];
 
 // Questions people ask before booking. Answers only use what the studio already states on this site.
