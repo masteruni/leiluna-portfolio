@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: site.url, lastModified, changeFrequency: "monthly", priority: 1 },
     ...["/hire", ...roles.map(hrefOf)].map((path) => ({ url: `${site.url}${path}`, lastModified, changeFrequency: "yearly" as const, priority: 0.8 })),
+    { url: `${site.url}/privacy`, lastModified, changeFrequency: "yearly", priority: 0.2 },
     ...projects.map((p) => ({ url: `${site.url}/work/${p.slug}`, lastModified, changeFrequency: "yearly" as const, priority: 0.8 })),
     ...pieces.filter((p) => !p.sample).map((p) => ({ url: `${site.url}/library/${p.id}`, lastModified, changeFrequency: "yearly" as const, priority: 0.5 })),
   ];

@@ -14,6 +14,7 @@ const explore = [
   { href: "/#founders", label: "Studio" },
   { href: "/hire", label: "For employers" },
   { href: "/#contact", label: "Contact" },
+  { href: "/privacy", label: "Privacy" },
 ];
 
 // The year is read on the client only: a prerendered page may not read the clock (cacheComponents).
