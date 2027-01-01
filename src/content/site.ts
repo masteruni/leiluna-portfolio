@@ -157,7 +157,7 @@ export const clients: { name: string; short?: string; logo?: string; mark?: stri
   { name: "MD Raymundo Consulting Services", short: "MD Raymundo", logo: "/clients/md-raymundo.webp", mark: "/clients/marks/md-raymundo.webp" },
   { name: "Business Resilience Mindset", logo: "/clients/business-resilience-mindset-v2.webp", mark: "/clients/marks/business-resilience-mindset-v2.webp" },
   { name: "The AI Edge Daily", logo: "/clients/the-ai-edge-daily.webp", mark: "/clients/marks/the-ai-edge-daily.webp" },
-  // (the photo is a frame of the vlog we edited, from the goodbye at the end)
+  // (the photo is her profile picture, cropped and in black and white)
   { name: "Kellsie Bain", photo: "/clients/kellsie-bain.webp", piece: "bk-beauty-week" },
 ];
 
